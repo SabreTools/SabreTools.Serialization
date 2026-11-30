@@ -57,14 +57,14 @@ namespace SabreTools.Serialization.Readers
                 volume.PathTableGroups = ptgs;
 
                 // Parse the root directory descriptor(s) for each base volume descriptor
-                var dirs = ParseDirectoryDescriptors(data, sectorLength, volume.VolumeDescriptorSet);
-                if (dirs is null || dirs.Count == 0)
-                    return null;
-
-                volume.DirectoryDescriptors = dirs;
+                var dirs = ParseDirectoryDescriptors(data, sectorLength, volume.VolumeDescriptorSet) ?? new Dictionary<int, FileExtent>();
 
                 // Parse the directories that are only recorded in a path table
                 ParsePathTableDirectories(data, sectorLength, volume.VolumeDescriptorSet, ptgs, dirs);
+                if (dirs.Count == 0)
+                    return null;
+
+                volume.DirectoryDescriptors = dirs;
 
                 return volume;
             }
@@ -997,7 +997,7 @@ namespace SabreTools.Serialization.Readers
                     foreach (var pathTable in new[] { group.PathTableL, group.OptionalPathTableL, group.PathTableM, group.OptionalPathTableM })
                     {
                         // The path tables of a directory hierarchy start with its root directory
-                        if (pathTable is null || pathTable[0].ExtentLocation != bvd.RootDirectoryRecord.ExtentLocation.LittleEndian)
+                        if (pathTable is null || !PathTableBelongsTo(pathTable, bvd.RootDirectoryRecord, vdSet, directories))
                             continue;
 
                         foreach (var record in pathTable)
@@ -1007,6 +1007,38 @@ namespace SabreTools.Serialization.Readers
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Indicates if a path table belongs to the directory hierarchy of a volume descriptor
+        /// </summary>
+        /// <remarks>
+        /// The path tables of a directory hierarchy start with its root directory.
+        /// If the root directory of the volume descriptor could not be read, a path table that starts with a directory
+        /// no volume descriptor points to belongs to it as well
+        /// </remarks>
+        /// <param name="pathTable">Path table to check</param>
+        /// <param name="rootDirectoryRecord">Root directory record of the volume descriptor</param>
+        /// <param name="vdSet">Set of volume descriptors for a volume</param>
+        /// <param name="directories">Map of sector numbers to parsed extents</param>
+        /// <returns>True if the path table belongs to the volume descriptor, false otherwise</returns>
+        public static bool PathTableBelongsTo(PathTableRecord[] pathTable, DirectoryRecord rootDirectoryRecord, VolumeDescriptor[] vdSet, Dictionary<int, FileExtent> directories)
+        {
+            int root = pathTable[0].ExtentLocation;
+            if (root == rootDirectoryRecord.ExtentLocation.LittleEndian)
+                return true;
+
+            // A root directory that was read has path tables of its own
+            if (directories.TryGetValue(rootDirectoryRecord.ExtentLocation.LittleEndian, out var extent) && extent is DirectoryExtent)
+                return false;
+
+            foreach (var vd in vdSet)
+            {
+                if (vd is BaseVolumeDescriptor bvd && bvd.RootDirectoryRecord.ExtentLocation.LittleEndian == root)
+                    return false;
+            }
+
+            return true;
         }
 
         /// <summary>

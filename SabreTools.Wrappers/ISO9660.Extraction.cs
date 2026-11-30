@@ -160,8 +160,13 @@ namespace SabreTools.Wrappers
                 foreach (var pathTable in new[] { group.PathTableL, group.OptionalPathTableL, group.PathTableM, group.OptionalPathTableM })
                 {
                     // The path tables of a directory hierarchy start with its root directory
-                    if (pathTable is null || pathTable[0].ExtentLocation != rootDirectoryRecord.ExtentLocation.LittleEndian)
+                    if (pathTable is null || !Serialization.Readers.ISO9660.PathTableBelongsTo(pathTable, rootDirectoryRecord, VolumeDescriptorSet, DirectoryDescriptors))
                         continue;
+
+                    // A root directory that is only recorded in the path table is extracted into the output directory
+                    int rootLocation = pathTable[0].ExtentLocation;
+                    if (!extractedDirectories.Contains(rootLocation))
+                        ExtractExtent(rootLocation, encoding, blockLength, outputDirectory, includeDebug);
 
                     // Each directory follows its parent directory, which is numbered from 1 in path table order
                     var paths = new string?[pathTable.Length];
