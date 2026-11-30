@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using SabreTools.Data.Models.ISO9660;
 
 namespace SabreTools.Wrappers
@@ -26,6 +27,19 @@ namespace SabreTools.Wrappers
 
         /// <inheritdoc cref="Volume.DirectoryDescriptors"/>
         public Dictionary<int, FileExtent> DirectoryDescriptors => Model.DirectoryDescriptors;
+
+        #endregion
+
+        #region Constants
+
+        /// <summary>
+        /// Encoding of the names in a primary or High Sierra volume
+        /// </summary>
+        /// <remarks>
+        /// A name that is not valid UTF-8 is decoded as ISO 8859-1 instead of replacing its invalid bytes with U+FFFD,
+        /// so names in a single-byte code page keep every byte and stay distinct
+        /// </remarks>
+        protected static readonly Encoding UTF8OrLatin1 = new UTF8OrLatin1Encoding();
 
         #endregion
 
@@ -133,6 +147,68 @@ namespace SabreTools.Wrappers
             catch
             {
                 return null;
+            }
+        }
+
+        #endregion
+
+        #region Helper Classes
+
+        /// <summary>
+        /// Encoding that decodes bytes as UTF-8 if they are valid UTF-8, and as ISO 8859-1 otherwise
+        /// </summary>
+        /// <remarks>Characters are encoded as UTF-8</remarks>
+        private sealed class UTF8OrLatin1Encoding : Encoding
+        {
+            /// <summary>
+            /// UTF-8 that throws for bytes that are not valid UTF-8
+            /// </summary>
+            private static readonly Encoding StrictUTF8 = new UTF8Encoding(false, true);
+
+            /// <summary>
+            /// ISO 8859-1, which decodes each byte as the character of the same value
+            /// </summary>
+            private static readonly Encoding ISOLatin1 = GetEncoding(28591);
+
+            /// <inheritdoc/>
+            public override int GetByteCount(char[] chars, int index, int count)
+                => UTF8.GetByteCount(chars, index, count);
+
+            /// <inheritdoc/>
+            public override int GetBytes(char[] chars, int charIndex, int charCount, byte[] bytes, int byteIndex)
+                => UTF8.GetBytes(chars, charIndex, charCount, bytes, byteIndex);
+
+            /// <inheritdoc/>
+            public override int GetCharCount(byte[] bytes, int index, int count)
+                => GetString(bytes, index, count).Length;
+
+            /// <inheritdoc/>
+            public override int GetChars(byte[] bytes, int byteIndex, int byteCount, char[] chars, int charIndex)
+            {
+                string decoded = GetString(bytes, byteIndex, byteCount);
+                decoded.CopyTo(0, chars, charIndex, decoded.Length);
+                return decoded.Length;
+            }
+
+            /// <inheritdoc/>
+            public override int GetMaxByteCount(int charCount)
+                => UTF8.GetMaxByteCount(charCount);
+
+            /// <inheritdoc/>
+            public override int GetMaxCharCount(int byteCount)
+                => UTF8.GetMaxCharCount(byteCount);
+
+            /// <inheritdoc/>
+            public override string GetString(byte[] bytes, int index, int count)
+            {
+                try
+                {
+                    return StrictUTF8.GetString(bytes, index, count);
+                }
+                catch (DecoderFallbackException)
+                {
+                    return ISOLatin1.GetString(bytes, index, count);
+                }
             }
         }
 

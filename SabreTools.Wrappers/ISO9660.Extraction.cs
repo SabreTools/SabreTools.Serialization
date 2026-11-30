@@ -70,7 +70,7 @@ namespace SabreTools.Wrappers
                 var blockLength = vd.GetLogicalBlockSize(sectorLength);
 
                 // TODO: Better encoding detection (EscapeSequences)
-                var encoding = Encoding.UTF8;
+                var encoding = UTF8OrLatin1;
                 if (vd is SupplementaryVolumeDescriptor)
                     encoding = Encoding.BigEndianUnicode;
 
