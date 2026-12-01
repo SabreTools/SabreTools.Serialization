@@ -43,7 +43,7 @@ namespace SabreTools.Wrappers
             Print(builder, Model.VolumeDescriptorSet);
 
             // TODO: Parse the volume descriptors to print the Path Table Groups and Directory Descriptors with proper encoding
-            Encoding encoding = Encoding.UTF8;
+            Encoding encoding = UTF8OrLatin1;
             Print(builder, Model.PathTableGroups);
             Print(builder, Model.DirectoryDescriptors, encoding);
 
@@ -76,7 +76,7 @@ namespace SabreTools.Wrappers
                     var blockLength = vd.GetLogicalBlockSize(sectorLength);
 
                     // TODO: Better encoding detection (EscapeSequences)
-                    encoding = Encoding.UTF8;
+                    encoding = UTF8OrLatin1;
                     if (vd is SupplementaryVolumeDescriptor)
                         encoding = Encoding.BigEndianUnicode;
 
@@ -266,7 +266,7 @@ namespace SabreTools.Wrappers
             builder.AppendLine("    -------------------------");
 
             // Default to UTF-8 deocding (note: Spec says PVD uses subset of ASCII, but UTF-8 is used here as it is a strict superset)
-            Encoding encoding = Encoding.UTF8;
+            Encoding encoding = UTF8OrLatin1;
             if (vd is PrimaryVolumeDescriptor pvd)
             {
                 builder.AppendLine(pvd.UnusedByte, "    Unused Byte");
@@ -415,7 +415,7 @@ namespace SabreTools.Wrappers
             builder.AppendLine("    -------------------------");
 
             // Default to UTF-8 decoding, as for the Primary Volume Descriptor
-            Encoding encoding = Encoding.UTF8;
+            Encoding encoding = UTF8OrLatin1;
 
             builder.AppendLineBothEndian(vd.LogicalBlockNumber, "    Logical Block Number");
             builder.AppendLine(vd.UnusedByte, "    Unused Byte");
