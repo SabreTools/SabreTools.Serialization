@@ -1,17 +1,25 @@
 ﻿using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+using JsonPropertyNameAttribute = Newtonsoft.Json.JsonPropertyAttribute;
+#else
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents the OpenMSX original value
     /// </summary>
-    [JsonObject("original"), XmlRoot("original")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("original")]
+#endif
+    [XmlRoot("original")]
     public sealed class Original
     {
         #region Properties
 
-        [JsonProperty("content"), XmlElement("content")]
+        [JsonPropertyName("content"), XmlElement("content")]
         public string? Content
         {
             get => _internal.Content;
@@ -22,7 +30,7 @@ namespace SabreTools.Metadata.DatItems.Formats
         public Data.Models.Metadata.ItemType ItemType
             => Data.Models.Metadata.ItemType.Original;
 
-        [JsonProperty("value"), XmlElement("value")]
+        [JsonPropertyName("value"), XmlElement("value")]
         public bool? Value
         {
             get => _internal.Value;

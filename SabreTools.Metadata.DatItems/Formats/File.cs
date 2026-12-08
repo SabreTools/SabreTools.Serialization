@@ -1,6 +1,11 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
+#else
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Data.Extensions;
 using SabreTools.Hashing;
 using SabreTools.IO.Extensions;
@@ -14,7 +19,10 @@ namespace SabreTools.Metadata.DatItems.Formats
     /// <summary>
     /// Represents a single file item
     /// </summary>
-    [JsonObject("file"), XmlRoot("file")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("file")]
+#endif
+    [XmlRoot("file")]
     public sealed class File : DatItem
     {
         #region Private instance variables
@@ -34,25 +42,45 @@ namespace SabreTools.Metadata.DatItems.Formats
         /// <summary>
         /// ID value
         /// </summary>
-        [JsonProperty("id", DefaultValueHandling = DefaultValueHandling.Ignore), XmlElement("id")]
+#if NET20 || NET35 || NET40 || NET452
+        [JsonProperty("id", DefaultValueHandling = DefaultValueHandling.Ignore)]
+#else
+        [JsonPropertyName("id"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+#endif
+        [XmlElement("id")]
         public string? Id { get; set; }
 
         /// <summary>
         /// Extension value
         /// </summary>
-        [JsonProperty("extension", DefaultValueHandling = DefaultValueHandling.Ignore), XmlElement("extension")]
+#if NET20 || NET35 || NET40 || NET452
+        [JsonProperty("extension", DefaultValueHandling = DefaultValueHandling.Ignore)]
+#else
+        [JsonPropertyName("extension"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+#endif
+        [XmlElement("extension")]
         public string? Extension { get; set; }
 
         /// <summary>
         /// Byte size of the rom
         /// </summary>
-        [JsonProperty("size", DefaultValueHandling = DefaultValueHandling.Ignore), XmlElement("size")]
+#if NET20 || NET35 || NET40 || NET452
+        [JsonProperty("size", DefaultValueHandling = DefaultValueHandling.Ignore)]
+#else
+        [JsonPropertyName("size"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+#endif
+        [XmlElement("size")]
         public long? Size { get; set; } = null;
 
         /// <summary>
         /// File CRC32 hash
         /// </summary>
-        [JsonProperty("crc", DefaultValueHandling = DefaultValueHandling.Ignore), XmlElement("crc")]
+#if NET20 || NET35 || NET40 || NET452
+        [JsonProperty("crc", DefaultValueHandling = DefaultValueHandling.Ignore)]
+#else
+        [JsonPropertyName("crc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+#endif
+        [XmlElement("crc")]
         public string? CRC
         {
             get { return _crc.ToHexString(); }
@@ -62,7 +90,12 @@ namespace SabreTools.Metadata.DatItems.Formats
         /// <summary>
         /// File MD5 hash
         /// </summary>
-        [JsonProperty("md5", DefaultValueHandling = DefaultValueHandling.Ignore), XmlElement("md5")]
+#if NET20 || NET35 || NET40 || NET452
+        [JsonProperty("md5", DefaultValueHandling = DefaultValueHandling.Ignore)]
+#else
+        [JsonPropertyName("md5"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+#endif
+        [XmlElement("md5")]
         public string? MD5
         {
             get { return _md5.ToHexString(); }
@@ -72,7 +105,12 @@ namespace SabreTools.Metadata.DatItems.Formats
         /// <summary>
         /// File SHA-1 hash
         /// </summary>
-        [JsonProperty("sha1", DefaultValueHandling = DefaultValueHandling.Ignore), XmlElement("sha1")]
+#if NET20 || NET35 || NET40 || NET452
+        [JsonProperty("sha1", DefaultValueHandling = DefaultValueHandling.Ignore)]
+#else
+        [JsonPropertyName("sha1"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+#endif
+        [XmlElement("sha1")]
         public string? SHA1
         {
             get { return _sha1.ToHexString(); }
@@ -82,7 +120,12 @@ namespace SabreTools.Metadata.DatItems.Formats
         /// <summary>
         /// File SHA-256 hash
         /// </summary>
-        [JsonProperty("sha256", DefaultValueHandling = DefaultValueHandling.Ignore), XmlElement("sha256")]
+#if NET20 || NET35 || NET40 || NET452
+        [JsonProperty("sha256", DefaultValueHandling = DefaultValueHandling.Ignore)]
+#else
+        [JsonPropertyName("sha256"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+#endif
+        [XmlElement("sha256")]
         public string? SHA256
         {
             get { return _sha256.ToHexString(); }
@@ -92,7 +135,12 @@ namespace SabreTools.Metadata.DatItems.Formats
         /// <summary>
         /// Format value
         /// </summary>
-        [JsonProperty("format", DefaultValueHandling = DefaultValueHandling.Ignore), XmlElement("format")]
+#if NET20 || NET35 || NET40 || NET452
+        [JsonProperty("format", DefaultValueHandling = DefaultValueHandling.Ignore)]
+#else
+        [JsonPropertyName("format"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+#endif
+        [XmlElement("format")]
         public string? Format { get; set; }
 
         #endregion

@@ -1,5 +1,7 @@
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 using SabreTools.Data.Extensions;
 using SabreTools.Data.Models.Metadata;
 using SabreTools.Metadata.Filter;
@@ -10,7 +12,10 @@ namespace SabreTools.Metadata.DatItems.Formats
     /// <summary>
     /// Represents Compressed Hunks of Data (CHD) formatted disks which use internal hashes
     /// </summary>
-    [JsonObject("disk"), XmlRoot("disk")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("disk")]
+#endif
+    [XmlRoot("disk")]
     public sealed class Disk : DatItem<Data.Models.Metadata.Disk>
     {
         #region Properties

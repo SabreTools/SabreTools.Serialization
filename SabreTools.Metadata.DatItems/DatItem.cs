@@ -1,6 +1,8 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 using SabreTools.Hashing;
 using SabreTools.Metadata.DatItems.Formats;
 using SabreTools.Metadata.Filter;
@@ -10,7 +12,10 @@ namespace SabreTools.Metadata.DatItems
     /// <summary>
     /// Base class for all items included in a set
     /// </summary>
-    [JsonObject("datitem"), XmlRoot("datitem")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("datitem")]
+#endif
+    [XmlRoot("datitem")]
     [XmlInclude(typeof(Adjuster))]
     [XmlInclude(typeof(Archive))]
     [XmlInclude(typeof(BiosSet))]

@@ -1,6 +1,10 @@
 ﻿using System.IO;
 using System.Text;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json;
+#endif
 
 namespace SabreTools.Serialization.Readers
 {
@@ -96,6 +100,7 @@ namespace SabreTools.Serialization.Readers
 
             try
             {
+#if NET20 || NET35 || NET40 || NET452
                 // Setup the serializer and the reader
                 var serializer = JsonSerializer.Create();
                 var streamReader = new StreamReader(data, encoding);
@@ -103,6 +108,10 @@ namespace SabreTools.Serialization.Readers
 
                 // Perform the deserialization and return
                 return serializer.Deserialize<T>(jsonReader);
+#else
+                // TODO: Figure out how to use the encoding here
+                return JsonSerializer.Deserialize<T>(data);
+#endif
             }
             catch
             {
