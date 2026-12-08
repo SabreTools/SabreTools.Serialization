@@ -2,6 +2,8 @@ using System;
 using System.Xml.Serialization;
 #if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json.Serialization;
 #endif
 using SabreTools.Hashing;
 using SabreTools.Metadata.DatItems.Formats;
@@ -9,6 +11,15 @@ using SabreTools.Metadata.Filter;
 
 namespace SabreTools.Metadata.DatItems
 {
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    /// <summary>
+    /// Serialization context for <see cref="DatItem"/>
+    /// </summary>
+    [JsonSerializable(typeof(DatItem))]
+    [JsonSourceGenerationOptions(WriteIndented = true)]
+    public partial class DatItemContext : JsonSerializerContext { }
+#endif
+
     /// <summary>
     /// Base class for all items included in a set
     /// </summary>
