@@ -985,8 +985,7 @@ namespace SabreTools.Metadata.DatFiles
 #if NET20 || NET35 || NET40 || NET452
                 string itemString = JsonConvert.SerializeObject(datItem, Formatting.None);
 #else
-                var typeInfo = DatItemContext.Default.DatItem;
-                typeInfo.Options.WriteIndented = false;
+                var typeInfo = new DatItemContext(new JsonSerializerOptions { WriteIndented = false }).DatItem;
                 string itemString = JsonSerializer.Serialize(datItem, typeInfo);
 #endif
                 _logger.Verbose($"Item '{itemString}' was skipped because it was marked for removal");
@@ -999,8 +998,7 @@ namespace SabreTools.Metadata.DatFiles
 #if NET20 || NET35 || NET40 || NET452
                 string itemString = JsonConvert.SerializeObject(datItem, Formatting.None);
 #else
-                var typeInfo = DatItemContext.Default.DatItem;
-                typeInfo.Options.WriteIndented = false;
+                var typeInfo = new DatItemContext(new JsonSerializerOptions { WriteIndented = false }).DatItem;
                 string itemString = JsonSerializer.Serialize(datItem, typeInfo);
 #endif
                 _logger.Verbose($"Item '{itemString}' was skipped because it was of type 'Blank'");
@@ -1017,8 +1015,7 @@ namespace SabreTools.Metadata.DatFiles
 #if NET20 || NET35 || NET40 || NET452
                     string itemString = JsonConvert.SerializeObject(datItem, Formatting.None);
 #else
-                    var typeInfo = DatItemContext.Default.DatItem;
-                    typeInfo.Options.WriteIndented = false;
+                var typeInfo = new DatItemContext(new JsonSerializerOptions { WriteIndented = false }).DatItem;
                     string itemString = JsonSerializer.Serialize(datItem, typeInfo);
 #endif
                     _logger.Verbose($"Item '{itemString}' was skipped because it had an invalid size");
@@ -1048,8 +1045,7 @@ namespace SabreTools.Metadata.DatFiles
 #if NET20 || NET35 || NET40 || NET452
                 string itemString = JsonConvert.SerializeObject(datItem, Formatting.None);
 #else
-                var typeInfo = DatItemContext.Default.DatItem;
-                typeInfo.Options.WriteIndented = false;
+                var typeInfo = new DatItemContext(new JsonSerializerOptions { WriteIndented = false }).DatItem;
                 string itemString = JsonSerializer.Serialize(datItem, typeInfo);
 #endif
 #if NET20 || NET35
