@@ -354,8 +354,8 @@ namespace SabreTools.Wrappers
 
                 _dataSource.SeekIfPossible(fileOffset, SeekOrigin.Begin);
 
-                // CD-DA files in one extent are extracted as WAVE files of their raw sectors, if the volume was read from raw sectors
-                if (RawSectorSource is not null && dr.IsCDDA() && !multiExtentFiles.Exists(item => item.EqualsExactly(dr.FileIdentifier)))
+                // CD-DA files in one extent that is not interleaved are extracted as WAVE files of their raw sectors, if the volume was read from raw sectors
+                if (RawSectorSource is not null && dr.IsCDDA() && !interleaved && !multiExtentFiles.Exists(item => item.EqualsExactly(dr.FileIdentifier)))
                     return ExtractCDDAFile(RawSectorSource, dr, extentLocation, fileOffset, filepath, includeDebug);
 
                 // Get the length, and make sure it won't EOF

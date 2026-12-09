@@ -111,6 +111,21 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_InterleavedCDDAFile_WritesUserDataOfEachFileUnit()
+        {
+            // An interleaved file is written as before, as the user data of its file units
+            byte[] image = BuildImage(5, ("TRACK02.CDA", 22, 2 * BlockLength, NoFlags, XASystemUse(0x4111)));
+
+            // File units of 1 block with a gap of 1 block, in the record after the two root directory records
+            image[(RootDirectory * SectorLength) + 16 + 68 + 26] = 1;
+            image[(RootDirectory * SectorLength) + 16 + 68 + 27] = 1;
+            string outputDirectory = Extract(image, expected: true);
+
+            Assert.Equal([.. ExpectedData(22, BlockLength), .. ExpectedData(24, BlockLength)], File.ReadAllBytes(Path.Combine(outputDirectory, "TRACK02.CDA")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_CDDAFileListedTwice_WritesItOnce()
         {
             // As for other files, a second record of the same extent is not written again
