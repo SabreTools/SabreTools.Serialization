@@ -7,7 +7,7 @@
         <CheckEolTargetFramework>false</CheckEolTargetFramework>
         <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
         <IncludeSymbols>true</IncludeSymbols>
-        <IsAotCompatible>false</IsAotCompatible> <!-- Enable when IO is updated, add WarningsNotAsErrors for other libraries -->
+        <IsAotCompatible>false</IsAotCompatible> <!-- Enable when all serializers have contexts available -->
         <LangVersion>latest</LangVersion>
         <NoWarn>NU1902;NU1903</NoWarn>
         <Nullable>enable</Nullable>
