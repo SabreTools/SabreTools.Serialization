@@ -13,7 +13,7 @@ namespace SabreTools.Serialization.Readers
     /// </summary>
     [JsonSerializable(typeof(Data.Models.Xbox.Catalog))]
     [JsonSourceGenerationOptions(WriteIndented = true)]
-    internal partial class DataModelsXboxCatalogContext : JsonSerializerContext { }
+    internal partial class DataModelsXboxCatalogReaderContext : JsonSerializerContext { }
 #endif
 
     public class Catalog : JsonFile<Data.Models.Xbox.Catalog>
@@ -25,7 +25,7 @@ namespace SabreTools.Serialization.Readers
         /// Type info for the serializing type
         /// </summary>
         internal override JsonTypeInfo<Data.Models.Xbox.Catalog> GetTypeInfo()
-            => DataModelsXboxCatalogContext.Default.Catalog;
+            => DataModelsXboxCatalogReaderContext.Default.Catalog;
 #endif
 
         #endregion
