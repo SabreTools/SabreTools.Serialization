@@ -8,12 +8,12 @@ namespace SabreTools.Wrappers
 {
     public partial class CHD : IPrintable
     {
-#if NETCOREAPP
-        /// <inheritdoc/>
-        public string ExportJSON(bool recursive) => System.Text.Json.JsonSerializer.Serialize(Model, _jsonSerializerOptions);
-#else
+#if NET20 || NET35 || NET40 || NET452
         /// <inheritdoc/>
         public string ExportJSON(bool recursive) => Newtonsoft.Json.JsonConvert.SerializeObject(Model, _jsonSerializerOptions);
+#else
+        /// <inheritdoc/>
+        public string ExportJSON(bool recursive) => System.Text.Json.JsonSerializer.Serialize(Model, _jsonSerializerOptions);
 #endif
 
         /// <inheritdoc/>

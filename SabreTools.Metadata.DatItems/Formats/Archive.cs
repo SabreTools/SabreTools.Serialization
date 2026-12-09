@@ -1,12 +1,17 @@
 ﻿using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents generic archive files to be included in a set
     /// </summary>
-    [JsonObject("archive"), XmlRoot("archive")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("archive")]
+#endif
+    [XmlRoot("archive")]
     public sealed class Archive : DatItem<Data.Models.Metadata.Archive>
     {
         #region Properties

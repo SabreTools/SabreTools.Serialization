@@ -1,5 +1,7 @@
 ﻿using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 using SabreTools.Metadata.Filter;
 
 namespace SabreTools.Metadata.DatItems.Formats
@@ -7,7 +9,10 @@ namespace SabreTools.Metadata.DatItems.Formats
     /// <summary>
     /// Represents one part feature object
     /// </summary>
-    [JsonObject("part_feature"), XmlRoot("part_feature")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("part_feature")]
+#endif
+    [XmlRoot("part_feature")]
     public sealed class PartFeature : DatItem<Data.Models.Metadata.Feature>
     {
         #region Properties

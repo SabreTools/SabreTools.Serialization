@@ -2,10 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using System.Text.RegularExpressions;
+using SabreTools.Data.Extensions;
 using SabreTools.Data.Models.CueSheets;
 
-#pragma warning disable SYSLIB1045 // Convert to 'GeneratedRegexAttribute'
 namespace SabreTools.Serialization.Readers
 {
     public class CueSheet : BaseBinaryReader<Data.Models.CueSheets.CueSheet>
@@ -20,15 +19,18 @@ namespace SabreTools.Serialization.Readers
             try
             {
                 // Setup the reader and output
-                var reader = new StreamReader(data, Encoding.UTF8);
+                var reader = new StreamReader(data, GetEncoding(data));
                 var cueSheet = new Data.Models.CueSheets.CueSheet();
                 var cueFiles = new List<CueFile>();
+                int session = 0;
+                var densityArea = CueDensityArea.None;
+                List<string> sheetRemarks = [];
 
                 // Read the next line from the input
                 string? lastLine = null;
-                while (!reader.EndOfStream)
+                while (lastLine is not null || !reader.EndOfStream)
                 {
-                    string? line = lastLine ?? ReadQuotedString(reader);
+                    string? line = lastLine ?? reader.ReadLine();
                     lastLine = null;
 
                     // If we have a null line, break from the loop
@@ -36,16 +38,17 @@ namespace SabreTools.Serialization.Readers
                         break;
 
                     // If we have an empty line, we skip
-                    if (string.IsNullOrEmpty(line))
+                    var splitLine = CueSheetExtensions.SplitLine(line);
+                    if (splitLine.Length == 0)
                         continue;
 
-                    // http://stackoverflow.com/questions/554013/regular-expression-to-split-on-spaces-unless-in-quotes
-                    var splitLine = Regex.Split(line, @"[^\s""]+|""[^""]*""");
                     switch (splitLine[0])
                     {
                         // Read comments
                         case "REM":
-                            // We ignore all comments for now
+                            string remark = GetRemark(line);
+                            CueSheetExtensions.ReadRemark(remark, ref session, ref densityArea);
+                            sheetRemarks.Add(remark);
                             break;
 
                         // Read MCN
@@ -66,26 +69,17 @@ namespace SabreTools.Serialization.Readers
 
                         // Read CD-Text enhanced performer
                         case "PERFORMER":
-                            if (splitLine.Length < 2)
-                                throw new FormatException($"PERFORMER line malformed: {line}");
-
-                            cueSheet.Performer = splitLine[1].Trim('"');
+                            cueSheet.Performer = GetTextValue(line, splitLine[0], reader, out lastLine);
                             break;
 
                         // Read CD-Text enhanced songwriter
                         case "SONGWRITER":
-                            if (splitLine.Length < 2)
-                                throw new FormatException($"SONGWRITER line malformed: {line}");
-
-                            cueSheet.Songwriter = splitLine[1].Trim('"');
+                            cueSheet.Songwriter = GetTextValue(line, splitLine[0], reader, out lastLine);
                             break;
 
                         // Read CD-Text enhanced title
                         case "TITLE":
-                            if (splitLine.Length < 2)
-                                throw new FormatException($"TITLE line malformed: {line}");
-
-                            cueSheet.Title = splitLine[1].Trim('"');
+                            cueSheet.Title = GetTextValue(line, splitLine[0], reader, out lastLine);
                             break;
 
                         // Read file information
@@ -93,7 +87,7 @@ namespace SabreTools.Serialization.Readers
                             if (splitLine.Length < 3)
                                 throw new FormatException($"FILE line malformed: {line}");
 
-                            var file = CreateCueFile(splitLine[1], splitLine[2], reader, out lastLine);
+                            var file = CreateCueFile(splitLine[1], splitLine[2], reader, ref session, ref densityArea, out lastLine);
                             if (file == default)
                                 throw new FormatException($"FILE line malformed: {line}");
 
@@ -109,6 +103,7 @@ namespace SabreTools.Serialization.Readers
                 if (cueFiles.Count == 0)
                     return null;
 
+                cueSheet.Remarks = [.. sheetRemarks];
                 cueSheet.Files = [.. cueFiles];
                 return cueSheet;
             }
@@ -125,21 +120,23 @@ namespace SabreTools.Serialization.Readers
         /// <param name="fileName">File name to set</param>
         /// <param name="fileType">File type to set</param>
         /// <param name="reader">StreamReader to get lines from</param>
-        private static CueFile? CreateCueFile(string fileName, string fileType, StreamReader reader, out string? lastLine)
+        /// <param name="session">Session from the REM lines read so far</param>
+        /// <param name="densityArea">Density area from the REM lines read so far</param>
+        private static CueFile? CreateCueFile(string fileName, string fileType, StreamReader reader, ref int session, ref CueDensityArea densityArea, out string? lastLine)
         {
             // Check the required parameters
             if (reader is null || reader.BaseStream.Length == 0 || !reader.BaseStream.CanRead)
                 throw new ArgumentNullException(nameof(reader));
-            if (reader.BaseStream.Position < 0 || reader.BaseStream.Position >= reader.BaseStream.Length)
-                throw new IndexOutOfRangeException();
 
             // Create the holding objects
             lastLine = null;
             var cueTracks = new List<CueTrack>();
+            List<string> fileRemarks = [];
+            List<CueIndex> fileIndices = [];
 
-            while (!reader.EndOfStream)
+            while (lastLine is not null || !reader.EndOfStream)
             {
-                string? line = lastLine ?? ReadQuotedString(reader);
+                string? line = lastLine ?? reader.ReadLine();
                 lastLine = null;
 
                 // If we have a null line, break from the loop
@@ -147,16 +144,28 @@ namespace SabreTools.Serialization.Readers
                     break;
 
                 // If we have an empty line, we skip
-                if (string.IsNullOrEmpty(line))
+                var splitLine = CueSheetExtensions.SplitLine(line);
+                if (splitLine.Length == 0)
                     continue;
 
-                // http://stackoverflow.com/questions/554013/regular-expression-to-split-on-spaces-unless-in-quotes
-                var splitLine = Regex.Split(line, @"[^\s""]+|""[^""]*""");
                 switch (splitLine[0])
                 {
                     // Read comments
                     case "REM":
-                        // We ignore all comments for now
+                        string remark = GetRemark(line);
+                        CueSheetExtensions.ReadRemark(remark, ref session, ref densityArea);
+
+                        // A comment after an index belongs to that index
+                        if (fileIndices.Count == 0)
+                            fileRemarks.Add(remark);
+                        else
+                            fileIndices[fileIndices.Count - 1].Remarks = [.. fileIndices[fileIndices.Count - 1].Remarks, remark];
+
+                        break;
+
+                    // Read index information of the last track of the previous file
+                    case "INDEX":
+                        fileIndices.Add(CreateCueIndex(splitLine[1], splitLine[2]));
                         break;
 
                     // Read track information
@@ -164,7 +173,7 @@ namespace SabreTools.Serialization.Readers
                         if (splitLine.Length < 3)
                             throw new FormatException($"TRACK line malformed: {line}");
 
-                        var track = CreateCueTrack(splitLine[1], splitLine[2], reader, out lastLine);
+                        var track = CreateCueTrack(splitLine[1], splitLine[2], reader, ref session, ref densityArea, out lastLine);
                         if (track == default)
                             throw new FormatException($"TRACK line malformed: {line}");
 
@@ -174,13 +183,15 @@ namespace SabreTools.Serialization.Readers
                     // Next file found, return
                     case "FILE":
                         lastLine = line;
-                        if (cueTracks.Count == 0)
+                        if (cueTracks.Count == 0 && fileIndices.Count == 0)
                             return null;
 
                         return new CueFile
                         {
                             FileName = fileName.Trim('"'),
                             FileType = GetFileType(fileType),
+                            Remarks = [.. fileRemarks],
+                            Indices = [.. fileIndices],
                             Tracks = [.. cueTracks],
                         };
 
@@ -194,18 +205,22 @@ namespace SabreTools.Serialization.Readers
                         {
                             FileName = fileName.Trim('"'),
                             FileType = GetFileType(fileType),
+                            Remarks = [.. fileRemarks],
+                            Indices = [.. fileIndices],
                             Tracks = [.. cueTracks],
                         };
                 }
             }
 
-            if (cueTracks.Count == 0)
+            if (cueTracks.Count == 0 && fileIndices.Count == 0)
                 return null;
 
             return new CueFile
             {
                 FileName = fileName.Trim('"'),
                 FileType = GetFileType(fileType),
+                Remarks = [.. fileRemarks],
+                Indices = [.. fileIndices],
                 Tracks = [.. cueTracks],
             };
         }
@@ -216,12 +231,14 @@ namespace SabreTools.Serialization.Readers
         /// <param name="number">Number to set</param>
         /// <param name="dataType">Data type to set</param>
         /// <param name="reader">StreamReader to get lines from</param>
-        private static CueTrack? CreateCueTrack(string number, string dataType, StreamReader reader, out string? lastLine)
+        /// <param name="session">Session from the REM lines read so far</param>
+        /// <param name="densityArea">Density area from the REM lines read so far</param>
+        private static CueTrack? CreateCueTrack(string number, string dataType, StreamReader reader, ref int session, ref CueDensityArea densityArea, out string? lastLine)
         {
             // Check the required parameters
             if (reader is null || reader.BaseStream.Length == 0 || !reader.BaseStream.CanRead)
                 throw new ArgumentNullException(nameof(reader));
-            if (reader.BaseStream.Position < 0 || reader.BaseStream.Position >= reader.BaseStream.Length)
+            if (reader.EndOfStream)
                 throw new IndexOutOfRangeException();
 
             // Set the current fields
@@ -234,13 +251,21 @@ namespace SabreTools.Serialization.Readers
             lastLine = null;
             var cueTrack = new CueTrack();
             var cueIndices = new List<CueIndex>();
+            List<string> cueRemarks = [];
 
             cueTrack.Number = parsedNumber;
             cueTrack.DataType = GetDataType(dataType);
 
-            while (!reader.EndOfStream)
+            // A datatype that is not known is read as AUDIO, so keep its text
+            if (cueTrack.DataType == CueTrackDataType.AUDIO && !string.Equals(dataType, "AUDIO", StringComparison.OrdinalIgnoreCase))
+                cueTrack.UnknownDataType = dataType;
+
+            cueTrack.Session = session;
+            cueTrack.DensityArea = densityArea;
+
+            while (lastLine is not null || !reader.EndOfStream)
             {
-                string? line = lastLine ?? ReadQuotedString(reader);
+                string? line = lastLine ?? reader.ReadLine();
                 lastLine = null;
 
                 // If we have a null line, break from the loop
@@ -248,16 +273,17 @@ namespace SabreTools.Serialization.Readers
                     break;
 
                 // If we have an empty line, we skip
-                if (string.IsNullOrEmpty(line))
+                var splitLine = CueSheetExtensions.SplitLine(line);
+                if (splitLine.Length == 0)
                     continue;
 
-                // http://stackoverflow.com/questions/554013/regular-expression-to-split-on-spaces-unless-in-quotes
-                var splitLine = Regex.Split(line, @"[^\s""]+|""[^""]*""");
                 switch (splitLine[0])
                 {
                     // Read comments
                     case "REM":
-                        // We ignore all comments for now
+                        string remark = GetRemark(line);
+                        CueSheetExtensions.ReadRemark(remark, ref session, ref densityArea);
+                        cueRemarks.Add(remark);
                         break;
 
                     // Read flag information
@@ -278,26 +304,17 @@ namespace SabreTools.Serialization.Readers
 
                     // Read CD-Text enhanced performer
                     case "PERFORMER":
-                        if (splitLine.Length < 2)
-                            throw new FormatException($"PERFORMER line malformed: {line}");
-
-                        cueTrack.Performer = splitLine[1].Trim('"');
+                        cueTrack.Performer = GetTextValue(line, splitLine[0], reader, out lastLine);
                         break;
 
                     // Read CD-Text enhanced songwriter
                     case "SONGWRITER":
-                        if (splitLine.Length < 2)
-                            throw new FormatException($"SONGWRITER line malformed: {line}");
-
-                        cueTrack.Songwriter = splitLine[1].Trim('"');
+                        cueTrack.Songwriter = GetTextValue(line, splitLine[0], reader, out lastLine);
                         break;
 
                     // Read CD-Text enhanced title
                     case "TITLE":
-                        if (splitLine.Length < 2)
-                            throw new FormatException($"TITLE line malformed: {line}");
-
-                        cueTrack.Title = splitLine[1].Trim('"');
+                        cueTrack.Title = GetTextValue(line, splitLine[0], reader, out lastLine);
                         break;
 
                     // Read pregap information
@@ -321,6 +338,7 @@ namespace SabreTools.Serialization.Readers
                         if (index == default)
                             throw new FormatException($"INDEX line malformed: {line}");
 
+                        SetRemarks(cueTrack, cueIndices, cueRemarks);
                         cueIndices.Add(index);
                         break;
 
@@ -340,17 +358,20 @@ namespace SabreTools.Serialization.Readers
                     case "TRACK":
                     case "FILE":
                         lastLine = line;
+                        SetRemarks(cueTrack, cueIndices, cueRemarks);
                         cueTrack.Indices = [.. cueIndices];
                         return cueTrack;
 
                     // Default means return
                     default:
                         lastLine = line;
+                        SetRemarks(cueTrack, cueIndices, cueRemarks);
                         cueTrack.Indices = [.. cueIndices];
                         return cueTrack;
                 }
             }
 
+            SetRemarks(cueTrack, cueIndices, cueRemarks);
             if (cueIndices.Count > 0)
                 cueTrack.Indices = [.. cueIndices];
 
@@ -518,35 +539,105 @@ namespace SabreTools.Serialization.Readers
         #region Helpers
 
         /// <summary>
-        /// Read a potentially multi-line value using quotes as an indicator
+        /// Get the encoding of a cue sheet: UTF-8, or ISO 8859-1 if the bytes are not valid UTF-8
         /// </summary>
-        internal static string? ReadQuotedString(StreamReader reader)
+        /// <remarks>DiscImageCreator writes CD-Text as the bytes on the disc, which can be ISO 8859-1 (character code 0x00)</remarks>
+        private static Encoding GetEncoding(Stream data)
         {
-            // Check the required parameters
-            if (reader.BaseStream.Length == 0 || !reader.BaseStream.CanRead)
-                throw new ArgumentNullException(nameof(reader));
-            if (reader.BaseStream.Position < 0 || reader.BaseStream.Position >= reader.BaseStream.Length)
-                return null;
-
-            // Use a string builder for the line
-            var lineBuilder = new StringBuilder();
-
-            // Loop until we have completed quotes
-            int quoteCount = 0;
-            do
+            long position = data.Position;
+            var encoding = new UTF8Encoding(false, true);
+            var decoder = encoding.GetDecoder();
+            byte[] bytes = new byte[4096];
+            char[] chars = new char[encoding.GetMaxCharCount(bytes.Length)];
+            try
             {
-                // Read the next line
-                string? line = reader.ReadLine();
-                if (line is null)
-                    break;
+                // The decoder keeps a sequence that is split between two reads
+                int read;
+                while ((read = data.Read(bytes, 0, bytes.Length)) > 0)
+                {
+                    decoder.GetChars(bytes, 0, read, chars, 0, false);
+                }
 
-                // Count the number of quotes and append
-                quoteCount += Array.FindAll(line.ToCharArray(), c => c == '"').Length;
-                lineBuilder.AppendLine(line);
+                // An incomplete sequence at the end is not valid UTF-8 either
+                decoder.GetChars(bytes, 0, 0, chars, 0, true);
+                return Encoding.UTF8;
             }
-            while (quoteCount % 2 != 0);
+            catch (DecoderFallbackException)
+            {
+                return Encoding.GetEncoding(28591);
+            }
+            finally
+            {
+                data.Seek(position, SeekOrigin.Begin);
+            }
+        }
 
-            return lineBuilder.ToString().TrimEnd();
+        /// <summary>
+        /// Get the text of a REM line: the rest of the line after the keyword
+        /// </summary>
+        private static string GetRemark(string line)
+        {
+            return line.TrimStart().Substring("REM".Length).Trim();
+        }
+
+        /// <summary>
+        /// Set the REM lines read since the TRACK line or the last INDEX line on the track or on that index
+        /// </summary>
+        /// <param name="cueTrack">Track that is read</param>
+        /// <param name="cueIndices">Indices of the track read so far</param>
+        /// <param name="cueRemarks">REM lines read since the TRACK line or the last INDEX line, cleared afterwards</param>
+        private static void SetRemarks(CueTrack cueTrack, List<CueIndex> cueIndices, List<string> cueRemarks)
+        {
+            if (cueIndices.Count == 0)
+                cueTrack.Remarks = [.. cueRemarks];
+            else
+                cueIndices[cueIndices.Count - 1].Remarks = [.. cueRemarks];
+
+            cueRemarks.Clear();
+        }
+
+        /// <summary>
+        /// Get the value of a CD-Text line: the rest of the line after the keyword, without one pair of enclosing quotes
+        /// </summary>
+        /// <param name="line">Line with the keyword</param>
+        /// <param name="keyword">Keyword of the line</param>
+        /// <param name="reader">StreamReader to get the following lines of a value from</param>
+        /// <param name="nextLine">Line after the value that was read to find its end, if any</param>
+        /// <remarks>
+        /// Values can contain quotes themselves, e.g. TITLE "Symphony No. 9 "From the New World"". They can also
+        /// contain newlines, so a value that starts with a quote and does not end with one on its line goes on over
+        /// the following lines up to the next command.
+        /// </remarks>
+        private static string GetTextValue(string line, string keyword, StreamReader reader, out string? nextLine)
+        {
+            nextLine = null;
+            string value = line.TrimStart().Substring(keyword.Length).Trim();
+            if (value.Length == 0)
+                throw new FormatException($"{keyword} line malformed: {line}");
+
+            if (value[0] == '"' && (value.Length == 1 || value[value.Length - 1] != '"'))
+            {
+                var builder = new StringBuilder(line.TrimStart().Substring(keyword.Length));
+                while (!reader.EndOfStream)
+                {
+                    string next = reader.ReadLine() ?? string.Empty;
+                    var splitLine = CueSheetExtensions.SplitLine(next);
+                    if (splitLine.Length > 0 && Array.IndexOf(Constants.Commands, splitLine[0]) > -1)
+                    {
+                        nextLine = next;
+                        break;
+                    }
+
+                    builder.Append('\n').Append(next);
+                }
+
+                value = builder.ToString().Trim();
+            }
+
+            if (value.Length > 1 && value[0] == '"' && value[value.Length - 1] == '"')
+                value = value.Substring(1, value.Length - 2);
+
+            return value;
         }
 
         /// <summary>

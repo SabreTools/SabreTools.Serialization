@@ -1,4 +1,5 @@
 ﻿using System;
+#if NET20 || NET35 || NET40 || NET452
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -9,6 +10,7 @@ using Newtonsoft.Json.Serialization;
 using SabreTools.Data.Extensions;
 using SabreTools.Metadata.DatItems;
 using SabreTools.Metadata.DatItems.Formats;
+#endif
 
 namespace SabreTools.Metadata.DatFiles.Formats
 {
@@ -42,6 +44,7 @@ namespace SabreTools.Metadata.DatFiles.Formats
             bool statsOnly = false,
             bool throwOnError = false)
         {
+#if NET20 || NET35 || NET40 || NET452
             // Prepare all internal variables
             var fs = System.IO.File.Open(filename, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
             var sr = new StreamReader(fs, new UTF8Encoding(false));
@@ -92,8 +95,13 @@ namespace SabreTools.Metadata.DatFiles.Formats
             }
 
             jtr.Close();
+#else
+            // TODO: Figure this out
+            throw new NotImplementedException("JSON parsing from stream is not implemented with System.Text.Json");
+#endif
         }
 
+#if NET20 || NET35 || NET40 || NET452
         /// <summary>
         /// Read header information
         /// </summary>
@@ -382,10 +390,12 @@ namespace SabreTools.Metadata.DatFiles.Formats
                 // AddItemDB(datItem, statsOnly);
             }
         }
+#endif
 
         /// <inheritdoc/>
         public override bool WriteToFile(string outfile, bool ignoreblanks = false, bool throwOnError = false)
         {
+#if NET20 || NET35 || NET40 || NET452
             try
             {
                 _logger.User($"Writing to '{outfile}'...");
@@ -462,11 +472,16 @@ namespace SabreTools.Metadata.DatFiles.Formats
             }
 
             return true;
+#else
+            // TODO: Figure this out
+            throw new NotImplementedException("JSON writing to file is not implemented with System.Text.Json");
+#endif
         }
 
         /// <inheritdoc/>
         public override bool WriteToFileDB(string outfile, bool ignoreblanks = false, bool throwOnError = false)
         {
+#if NET20 || NET35 || NET40 || NET452
             try
             {
                 _logger.User($"Writing to '{outfile}'...");
@@ -543,8 +558,13 @@ namespace SabreTools.Metadata.DatFiles.Formats
             }
 
             return true;
+#else
+            // TODO: Figure this out
+            throw new NotImplementedException("JSON writing to file is not implemented with System.Text.Json");
+#endif
         }
 
+#if NET20 || NET35 || NET40 || NET452
         /// <summary>
         /// Write out DAT header using the supplied JsonTextWriter
         /// </summary>
@@ -703,5 +723,6 @@ namespace SabreTools.Metadata.DatFiles.Formats
                 }
             }
         }
+#endif
     }
 }

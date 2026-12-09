@@ -1,12 +1,17 @@
 ﻿using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents which BIOS(es) is associated with a set
     /// </summary>
-    [JsonObject("biosset"), XmlRoot("biosset")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("biosset")]
+#endif
+    [XmlRoot("biosset")]
     public sealed class BiosSet : DatItem<Data.Models.Metadata.BiosSet>
     {
         #region Properties

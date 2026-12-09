@@ -1,10 +1,15 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
-    [JsonObject("driver"), XmlRoot("driver")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("driver")]
+#endif
+    [XmlRoot("driver")]
     public class Driver : DatItem, ICloneable, IEquatable<Driver>
     {
         #region Properties

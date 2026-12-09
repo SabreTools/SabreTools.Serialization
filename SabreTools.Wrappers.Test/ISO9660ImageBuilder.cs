@@ -96,32 +96,6 @@ namespace SabreTools.Wrappers.Test
             => WriteDirectory(image, block, Records(encoding, files));
 
         /// <summary>
-        /// Write a directory with the given directory records after its current and parent directory records
-        /// </summary>
-        private static void WriteDirectory(byte[] image, int block, byte[][] records)
-        {
-            byte[][] all =
-            [
-                DirectoryRecord([0], block, BlockLength, FileFlags.DIRECTORY, []),
-                DirectoryRecord([1], block, BlockLength, FileFlags.DIRECTORY, []),
-                .. records,
-            ];
-
-            int position = block * BlockLength;
-            foreach (byte[] record in all)
-            {
-                record.CopyTo(image, position);
-                position += record.Length;
-            }
-        }
-
-        /// <summary>
-        /// Directory records of the given files, with their names in the given encoding
-        /// </summary>
-        private static byte[][] Records(Encoding encoding, (string Name, int Location, int Length, FileFlags Flags, byte[] SystemUse)[] files)
-            => [.. files.Select(file => DirectoryRecord(encoding.GetBytes($"{file.Name};1"), file.Location, file.Length, file.Flags, file.SystemUse))];
-
-        /// <summary>
         /// Data of a file recorded at the given block, as BuildImage fills it
         /// </summary>
         public static byte[] ExpectedData(int location, int length)
@@ -149,7 +123,33 @@ namespace SabreTools.Wrappers.Test
             BinaryPrimitives.WriteInt32BigEndian(destination[4..], value);
         }
 
-        public static void WriteBothEndian16(Span<byte> destination, short value)
+        /// <summary>
+        /// Write a directory with the given directory records after its current and parent directory records
+        /// </summary>
+        private static void WriteDirectory(byte[] image, int block, byte[][] records)
+        {
+            byte[][] all =
+            [
+                DirectoryRecord([0], block, BlockLength, FileFlags.DIRECTORY, []),
+                DirectoryRecord([1], block, BlockLength, FileFlags.DIRECTORY, []),
+                .. records,
+            ];
+
+            int position = block * BlockLength;
+            foreach (byte[] record in all)
+            {
+                record.CopyTo(image, position);
+                position += record.Length;
+            }
+        }
+
+        /// <summary>
+        /// Directory records of the given files, with their names in the given encoding
+        /// </summary>
+        private static byte[][] Records(Encoding encoding, (string Name, int Location, int Length, FileFlags Flags, byte[] SystemUse)[] files)
+            => [.. files.Select(file => DirectoryRecord(encoding.GetBytes($"{file.Name};1"), file.Location, file.Length, file.Flags, file.SystemUse))];
+
+        private static void WriteBothEndian16(Span<byte> destination, short value)
         {
             BinaryPrimitives.WriteInt16LittleEndian(destination, value);
             BinaryPrimitives.WriteInt16BigEndian(destination[2..], value);

@@ -1,4 +1,8 @@
-﻿using Newtonsoft.Json;
+﻿#if NET20 || NET35 || NET40 || NET452
+using Newtonsoft.Json;
+#else
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.Xbox
 {
@@ -13,14 +17,22 @@ namespace SabreTools.Data.Models.Xbox
         /// Known values: "default", "en", "de", "fr", "ar", "zh-hans",
         ///     "zh-hant", "zh-TW", "zh-HK", "zh-CN", "zh-SG", etc
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("locale", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("locale"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public string? Locale { get; set; }
 
         /// <summary>
         /// "title":
         /// Package title
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("title", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("title"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public string? Name { get; set; }
     }
 }

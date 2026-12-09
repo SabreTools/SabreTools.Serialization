@@ -1,12 +1,17 @@
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents one conflocation
     /// </summary>
-    [JsonObject("conflocation"), XmlRoot("conflocation")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("conflocation")]
+#endif
+    [XmlRoot("conflocation")]
     public sealed class ConfLocation : DatItem<Data.Models.Metadata.ConfLocation>
     {
         #region Properties
