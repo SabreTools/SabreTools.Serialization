@@ -7,7 +7,7 @@
         <CheckEolTargetFramework>false</CheckEolTargetFramework>
         <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
         <IncludeSymbols>true</IncludeSymbols>
-        <IsAotCompatible>false</IsAotCompatible> <!-- Enable when all serializers have contexts available -->
+        <IsAotCompatible>true</IsAotCompatible>
         <LangVersion>latest</LangVersion>
         <Nullable>enable</Nullable>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
@@ -17,6 +17,9 @@
 
         <!-- Debug Properties -->
         <VerifyReferenceTrimCompatibility>true</VerifyReferenceTrimCompatibility>
+
+        <!-- Ignore specific warnings for Blake3, BouncyCastle.Cryptography, and Nanook.GrindCore trim compatibility checks. The libraries are compatible, just not marked as such. -->
+        <WarningsNotAsErrors Condition="$(TargetFramework.StartsWith(`net10`)) OR $(TargetFramework.StartsWith(`net11`))">IL2125</WarningsNotAsErrors>
 
         <!-- Package Properties -->
         <Authors>Matt Nadareski</Authors>

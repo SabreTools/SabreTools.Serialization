@@ -18,7 +18,7 @@ namespace SabreTools.Serialization.Readers
     /// </summary>
     [JsonSerializable(typeof(Data.Models.VDF.SkuSis))]
     [JsonSourceGenerationOptions(WriteIndented = true)]
-    internal partial class DataModelsVDFSkuSisContext : JsonSerializerContext { }
+    internal partial class DataModelsVDFSkuSisReaderContext : JsonSerializerContext { }
 #endif
 
     /// <remarks>
@@ -84,7 +84,7 @@ namespace SabreTools.Serialization.Readers
             /// Type info for the serializing type
             /// </summary>
             internal override JsonTypeInfo<Data.Models.VDF.SkuSis> GetTypeInfo()
-                => DataModelsVDFSkuSisContext.Default.SkuSis;
+                => DataModelsVDFSkuSisReaderContext.Default.SkuSis;
 #endif
 
             #endregion

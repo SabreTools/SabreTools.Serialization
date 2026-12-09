@@ -1,5 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+#if NET5_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 using System.IO;
 using System.Text;
 using System.Xml;
@@ -34,6 +37,11 @@ namespace SabreTools.Metadata.DatFiles.Formats
         }
 
         /// <inheritdoc/>
+#if NET5_0_OR_GREATER
+        // TODO: Revisit these when moving to split-only approach
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL2026", Justification = "Guaranteed to only be used with types referenced in this library")]
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL3050", Justification = "Guaranteed to only be used with types referenced in this library")]
+#endif
         public override void ParseFile(string filename,
             int indexId,
             bool keep,
@@ -113,6 +121,11 @@ namespace SabreTools.Metadata.DatFiles.Formats
         /// <param name="statsOnly">True to only add item statistics while parsing, false otherwise</param>
         /// <param name="source">Source representing the DAT</param>
         /// <param name="sourceIndex">Index of the Source representing the DAT</param>
+#if NET5_0_OR_GREATER
+        // TODO: Revisit these when moving to split-only approach
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL2026", Justification = "Guaranteed to only be used with types referenced in this library")]
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL3050", Justification = "Guaranteed to only be used with types referenced in this library")]
+#endif
         private void ReadDirectory(XmlReader xtr,
             bool statsOnly,
             Source source,
@@ -175,6 +188,11 @@ namespace SabreTools.Metadata.DatFiles.Formats
         /// <param name="statsOnly">True to only add item statistics while parsing, false otherwise</param>
         /// <param name="source">Source representing the DAT</param>
         /// <param name="sourceIndex">Index of the Source representing the DAT</param>
+#if NET5_0_OR_GREATER
+        // TODO: Revisit these when moving to split-only approach
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL2026", Justification = "Guaranteed to only be used with types referenced in this library")]
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL3050", Justification = "Guaranteed to only be used with types referenced in this library")]
+#endif
         private void ReadFiles(XmlReader xtr,
             Machine? machine,
             long machineIndex,
@@ -389,6 +407,11 @@ namespace SabreTools.Metadata.DatFiles.Formats
         /// Write out DAT header using the supplied StreamWriter
         /// </summary>
         /// <param name="xtw">XmlTextWriter to output to</param>
+#if NET5_0_OR_GREATER
+        // TODO: Revisit these when moving to split-only approach
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL2026", Justification = "Guaranteed to only be used with types referenced in this library")]
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL3050", Justification = "Guaranteed to only be used with types referenced in this library")]
+#endif
         private void WriteHeader(XmlTextWriter xtw)
         {
             xtw.WriteStartDocument();
@@ -410,6 +433,11 @@ namespace SabreTools.Metadata.DatFiles.Formats
         /// </summary>
         /// <param name="xtw">XmlTextWriter to output to</param>
         /// <param name="datItem">DatItem object to be output</param>
+#if NET5_0_OR_GREATER
+        // TODO: Revisit these when moving to split-only approach
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL2026", Justification = "Guaranteed to only be used with types referenced in this library")]
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL3050", Justification = "Guaranteed to only be used with types referenced in this library")]
+#endif
         private static void WriteStartGame(XmlTextWriter xtw, DatItem datItem)
         {
             // No game should start with a path separator
@@ -447,6 +475,11 @@ namespace SabreTools.Metadata.DatFiles.Formats
         /// </summary>
         /// <param name="xtw">XmlTextWriter to output to</param>
         /// <param name="datItem">DatItem object to be output</param>
+#if NET5_0_OR_GREATER
+        // TODO: Revisit these when moving to split-only approach
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL2026", Justification = "Guaranteed to only be used with types referenced in this library")]
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL3050", Justification = "Guaranteed to only be used with types referenced in this library")]
+#endif
         private void WriteDatItem(XmlTextWriter xtw, DatItem datItem)
         {
             // Get the machine for the item
@@ -469,6 +502,11 @@ namespace SabreTools.Metadata.DatFiles.Formats
         /// </summary>
         /// <param name="xtw">XmlTextWriter to output to</param>
         /// <param name="datItem">DatItem object to be output</param>
+#if NET5_0_OR_GREATER
+        // TODO: Revisit these when moving to split-only approach
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL2026", Justification = "Guaranteed to only be used with types referenced in this library")]
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL3050", Justification = "Guaranteed to only be used with types referenced in this library")]
+#endif
         private void WriteDatItemDB(XmlTextWriter xtw, KeyValuePair<long, DatItem> datItem)
         {
             // Get the machine for the item
