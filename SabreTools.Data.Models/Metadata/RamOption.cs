@@ -1,10 +1,15 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
-    [JsonObject("ramoption"), XmlRoot("ramoption")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("ramoption")]
+#endif
+    [XmlRoot("ramoption")]
     public class RamOption : DatItem, ICloneable, IEquatable<RamOption>
     {
         #region Properties

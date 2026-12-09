@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Metadata.Filter;
 
 namespace SabreTools.Metadata.DatItems.Formats
@@ -8,7 +12,10 @@ namespace SabreTools.Metadata.DatItems.Formats
     /// <summary>
     /// Represents which Configuration(s) is associated with a set
     /// </summary>
-    [JsonObject("configuration"), XmlRoot("configuration")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("configuration")]
+#endif
+    [XmlRoot("configuration")]
     public sealed class Configuration : DatItem<Data.Models.Metadata.Configuration>
     {
         #region Properties

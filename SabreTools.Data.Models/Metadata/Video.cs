@@ -1,10 +1,15 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
-    [JsonObject("video"), XmlRoot("video")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("video")]
+#endif
+    [XmlRoot("video")]
     public class Video : DatItem, ICloneable, IEquatable<Display>, IEquatable<Video>
     {
         #region Properties

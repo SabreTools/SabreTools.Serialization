@@ -1,12 +1,17 @@
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents a single device on the machine
     /// </summary>
-    [JsonObject("device"), XmlRoot("device")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("device")]
+#endif
+    [XmlRoot("device")]
     public sealed class Device : DatItem<Data.Models.Metadata.Device>
     {
         #region Properties

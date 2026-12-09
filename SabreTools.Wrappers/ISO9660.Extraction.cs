@@ -32,12 +32,6 @@ namespace SabreTools.Wrappers
         private readonly List<byte[]> multiExtentFiles = [];
 
         /// <summary>
-        /// List of CD-DA files written with a WAVE header, by their output path
-        /// </summary>
-        /// <remarks>Used to update the sizes in the header when a further extent is appended</remarks>
-        private readonly List<string> waveFiles = [];
-
-        /// <summary>
         /// List of extracted associated files by their output path, with their sector offset
         /// </summary>
         /// <remarks>Empty associated files can share their sector offset with each other and with an empty file</remarks>
@@ -84,7 +78,6 @@ namespace SabreTools.Wrappers
             extractedDirectories.Clear();
             extractedFiles.Clear();
             multiExtentFiles.Clear();
-            waveFiles.Clear();
             extractedAssociatedFiles.Clear();
             extractedAssociatedFileLocations.Clear();
             extractedLinks.Clear();
@@ -154,19 +147,16 @@ namespace SabreTools.Wrappers
         /// The file starts with the 44-byte RIFF/WAVE header that Windows (CDFS) puts in front of CD-DA files,
         /// 16-bit stereo PCM at 44100 Hz, followed by the raw sectors. The extent length counts 2048-byte units,
         /// so every sector the extent touches is written in full (2352 bytes). Sectors past the end of the source
-        /// are reported and left out. A further extent of the file is appended, and the sizes in the header are
-        /// updated if the header was written by this extraction.
+        /// are reported and left out.
         /// </remarks>
         private bool ExtractCDDAFile(Stream rawSectorSource, DirectoryRecord dr, int extentLocation, long fileOffset, string filepath, bool includeDebug)
         {
-            const long userDataSize = Data.Models.CDROM.Constants.Mode1DataSize;
-            const long sectorSize = Data.Models.CDROM.Constants.CDROMSectorSize;
             const long sectorsPerChunk = 1024;
 
             // Get the sectors of the extent, and how many of them the source holds
-            long firstSector = fileOffset / userDataSize;
-            long sectorCount = ((fileOffset + dr.ExtentLength + userDataSize - 1) / userDataSize) - firstSector;
-            long sectorsInSource = (rawSectorSource.Length / sectorSize) - firstSector;
+            long firstSector = fileOffset / Data.Models.CDROM.Constants.Mode1DataSize;
+            long sectorCount = ((fileOffset + dr.ExtentLength + Data.Models.CDROM.Constants.Mode1DataSize - 1) / Data.Models.CDROM.Constants.Mode1DataSize) - firstSector;
+            long sectorsInSource = (rawSectorSource.Length / Data.Models.CDROM.Constants.CDROMSectorSize) - firstSector;
             if (sectorsInSource <= 0)
             {
                 Console.WriteLine($"CD-DA file starts past the end of the image, cannot extract: {filepath}");
@@ -175,48 +165,33 @@ namespace SabreTools.Wrappers
 
             // Write the output file
             long sectorsToWrite = Math.Min(sectorCount, sectorsInSource);
+            uint dataSize = (uint)(sectorsToWrite * Data.Models.CDROM.Constants.CDROMSectorSize);
             if (includeDebug) Console.WriteLine($"Extracting CD-DA file as WAVE, a 44-byte header added before the raw sectors: {filepath}");
 
-            using (var fs = File.Open(filepath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite))
+            using var fs = File.Open(filepath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
+
+            // TODO: Add a model for the RIFF/WAVE header
+            fs.WriteLittleEndian(0x46464952u); // "RIFF"
+            fs.WriteLittleEndian(dataSize + 36); // Size of the file - 8
+            fs.WriteLittleEndian(0x45564157u); // "WAVE"
+            fs.WriteLittleEndian(0x20746D66u); // "fmt "
+            fs.WriteLittleEndian(16u); // Size of the format chunk
+            fs.WriteLittleEndian((ushort)1); // PCM
+            fs.WriteLittleEndian((ushort)2); // Channels
+            fs.WriteLittleEndian(44100u); // Samples per second
+            fs.WriteLittleEndian((uint)(Data.Models.CDROM.Constants.CDROMSectorSize * 75)); // Bytes per second
+            fs.WriteLittleEndian((ushort)4); // Block align
+            fs.WriteLittleEndian((ushort)16); // Bits per sample
+            fs.WriteLittleEndian(0x61746164u); // "data"
+            fs.WriteLittleEndian(dataSize); // Size of the file - 44
+
+            rawSectorSource.SeekIfPossible(firstSector * Data.Models.CDROM.Constants.CDROMSectorSize, SeekOrigin.Begin);
+            for (long written = 0; written < sectorsToWrite; written += sectorsPerChunk)
             {
-                // A new file starts with the WAVE header, its sizes are set below
-                if (fs.Length == 0)
-                {
-                    fs.WriteLittleEndian(0x46464952u); // "RIFF"
-                    fs.WriteLittleEndian(0u); // Size of the file - 8
-                    fs.WriteLittleEndian(0x45564157u); // "WAVE"
-                    fs.WriteLittleEndian(0x20746D66u); // "fmt "
-                    fs.WriteLittleEndian(16u); // Size of the format chunk
-                    fs.WriteLittleEndian((ushort)1); // PCM
-                    fs.WriteLittleEndian((ushort)2); // Channels
-                    fs.WriteLittleEndian(44100u); // Samples per second
-                    fs.WriteLittleEndian((uint)(sectorSize * 75)); // Bytes per second
-                    fs.WriteLittleEndian((ushort)4); // Block align
-                    fs.WriteLittleEndian((ushort)16); // Bits per sample
-                    fs.WriteLittleEndian(0x61746164u); // "data"
-                    fs.WriteLittleEndian(0u); // Size of the file - 44
-                    waveFiles.Add(filepath);
-                }
+                int bytesToRead = (int)(Math.Min(sectorsToWrite - written, sectorsPerChunk) * Data.Models.CDROM.Constants.CDROMSectorSize);
 
-                fs.Seek(0, SeekOrigin.End);
-                rawSectorSource.SeekIfPossible(firstSector * sectorSize, SeekOrigin.Begin);
-                for (long written = 0; written < sectorsToWrite; written += sectorsPerChunk)
-                {
-                    int bytesToRead = (int)(Math.Min(sectorsToWrite - written, sectorsPerChunk) * sectorSize);
-
-                    byte[] buffer = rawSectorSource.ReadBytes(bytesToRead);
-                    fs.Write(buffer, 0, bytesToRead);
-                }
-
-                // Set the sizes in the header to the length of the file
-                if (waveFiles.Contains(filepath))
-                {
-                    long fileLength = fs.Length;
-                    fs.Seek(4, SeekOrigin.Begin);
-                    fs.WriteLittleEndian((uint)(fileLength - 8));
-                    fs.Seek(40, SeekOrigin.Begin);
-                    fs.WriteLittleEndian((uint)(fileLength - 44));
-                }
+                byte[] buffer = rawSectorSource.ReadBytes(bytesToRead);
+                fs.Write(buffer, 0, bytesToRead);
             }
 
             // Mark the file as extracted
@@ -441,10 +416,9 @@ namespace SabreTools.Wrappers
 
                 _dataSource.SeekIfPossible(fileOffset, SeekOrigin.Begin);
 
-                // CD-DA files are extracted as WAVE files of their raw sectors, if the volume was read from raw sectors
-                var rawSectorSource = RawSectorSource;
-                if (rawSectorSource is not null && dr.IsCDDA())
-                    return ExtractCDDAFile(rawSectorSource, dr, extentLocation, fileOffset, filepath, includeDebug);
+                // CD-DA files in one extent that is not interleaved are extracted as WAVE files of their raw sectors, if the volume was read from raw sectors
+                if (RawSectorSource is not null && dr.IsCDDA() && !interleaved && !multiExtentFiles.Exists(item => item.EqualsExactly(dr.FileIdentifier)))
+                    return ExtractCDDAFile(RawSectorSource, dr, extentLocation, fileOffset, filepath, includeDebug);
 
                 // A Rock Ridge symbolic link is written as a file with the path it points to, its extent holds no data
                 byte[]? linkTarget = rockRidge ? GetSymbolicLinkTarget(dr) : null;

@@ -1,12 +1,17 @@
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents which Adjuster(s) is associated with a set
     /// </summary>
-    [JsonObject("adjuster"), XmlRoot("adjuster")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("adjuster")]
+#endif
+    [XmlRoot("adjuster")]
     public sealed class Adjuster : DatItem<Data.Models.Metadata.Adjuster>
     {
         #region Properties
@@ -90,7 +95,7 @@ namespace SabreTools.Metadata.DatItems.Formats
 
         /// <inheritdoc/>
         public override Data.Models.Metadata.Adjuster GetInternalClone()
-            =>_internal.Clone() as Data.Models.Metadata.Adjuster ?? new();
+            => _internal.Clone() as Data.Models.Metadata.Adjuster ?? new();
 
         #endregion
 

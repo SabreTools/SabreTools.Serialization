@@ -1,6 +1,11 @@
 using System.Collections.Generic;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+#else
+using System.Text.Json;
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.VDF
 {
@@ -9,7 +14,9 @@ namespace SabreTools.Data.Models.VDF
     /// Stored in a VDF file on the disc
     /// </summary>
     /// <remarks>Stored in the order it appears in the sku sis file, as it is always the same order.</remarks>
+#if NET20 || NET35 || NET40 || NET452
     [JsonObject]
+#endif
     public class Sku
     {
         // At the moment, the only keys that matter for anything in SabreTools are sku, apps, depots, and manifests
@@ -21,7 +28,11 @@ namespace SabreTools.Data.Models.VDF
         /// Name of the disc/app
         /// Known values: Arbitrary string
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("name", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("name"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public string? Name { get; set; }
 
         /// <summary>
@@ -30,7 +41,11 @@ namespace SabreTools.Data.Models.VDF
         /// Known values: Arbitrary string
         /// </summary>
         /// <remarks>sim/sid only</remarks>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("productname", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("productname"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public string? ProductName { get; set; }
 
         /// <summary>
@@ -39,7 +54,11 @@ namespace SabreTools.Data.Models.VDF
         /// Known values: Arbitrary number
         /// </summary>
         /// <remarks>sim/sid only</remarks>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("subscriptionID", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("subscriptionID"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public long? SubscriptionId { get; set; }
 
         /// <summary>
@@ -48,7 +67,11 @@ namespace SabreTools.Data.Models.VDF
         /// Known values: Arbitrary number
         /// </summary>
         /// <remarks>sim/sid only. Both appID and AppID seem to be used in practice.</remarks>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("appID", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("appID"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public long? AppId { get; set; }
 
         /// <summary>
@@ -56,7 +79,11 @@ namespace SabreTools.Data.Models.VDF
         /// Number of discs of the retail installer set
         /// Known values: 1-5? 10? Unsure what the most discs in a steam retail installer is currently known to be
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("disks", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("disks"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public uint? Disks { get; set; }
 
         /// <summary>
@@ -65,7 +92,11 @@ namespace SabreTools.Data.Models.VDF
         /// Known values: english, russian
         /// </summary>
         /// <remarks>sim/sid only</remarks>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("language", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("language"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public string? Language { get; set; }
 
         /// <summary>
@@ -74,7 +105,11 @@ namespace SabreTools.Data.Models.VDF
         /// Known values: 1-5? 10? Unsure what the most discs in a steam retail installer is currently known to be
         /// </summary>
         /// <remarks>csm/csd only</remarks>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("disk", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("disk"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public uint? Disk { get; set; }
 
         /// <summary>
@@ -82,7 +117,11 @@ namespace SabreTools.Data.Models.VDF
         /// Unknown. This is probably a boolean?
         /// Known values: 0
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("backup", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("backup"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public uint? Backup { get; set; }
 
         /// <summary>
@@ -90,7 +129,11 @@ namespace SabreTools.Data.Models.VDF
         /// Unknown.
         /// Known values: 3
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("contenttype", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("nacontenttypeme"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public uint? ContentType { get; set; }
 
         #endregion
@@ -115,7 +158,11 @@ namespace SabreTools.Data.Models.VDF
         /// </summary>
         /// <remarks>On csm/csd discs, both are used interchangeably, but never at the same time. It's usually still lowercase though.
         /// It always seems to be lowercase on sim/sid discs</remarks>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("apps", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("apps"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public Dictionary<long, long>? Apps { get; set; }
 
         /// <summary>
@@ -123,7 +170,11 @@ namespace SabreTools.Data.Models.VDF
         /// DepotIDs contained on the disc.
         /// Known values: arbitrary
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("depots", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("depots"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public Dictionary<long, long>? Depots { get; set; }
 
         // The "packages" property should go here, but it uses the second array format mentioned above, so it's more
@@ -134,7 +185,11 @@ namespace SabreTools.Data.Models.VDF
         /// DepotIDs contained on the disc.
         /// Known values: arbitrary pairs of DepotID - Manifest
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("manifests", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("manifests"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public Dictionary<long, long>? Manifests { get; set; }
 
         /// <summary>
@@ -144,14 +199,22 @@ namespace SabreTools.Data.Models.VDF
         /// </summary>
         /// <remarks>These are indexed from 1 instead of 0 for some reason.</remarks>
         /// TODO: not that it really matters, but will this parse the internal values recursively properly?
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("chunkstores", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("chunkstores"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public Dictionary<long, Dictionary<long, long>?>? Chunkstores { get; set; }
 
         /// <summary>
         /// All remaining data not matched above.
         /// </summary>
         [JsonExtensionData]
+#if NET20 || NET35 || NET40 || NET452
         public IDictionary<string, JToken>? EverythingElse { get; set; }
+#else
+        public IDictionary<string, JsonElement>? EverythingElse { get; set; }
+#endif
 
         #endregion
     }
