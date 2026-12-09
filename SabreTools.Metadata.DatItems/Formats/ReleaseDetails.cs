@@ -1,12 +1,17 @@
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents a single release details item
     /// </summary>
-    [JsonObject("release_details"), XmlRoot("release_details")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("release_details")]
+#endif
+    [XmlRoot("release_details")]
     public sealed class ReleaseDetails : DatItem<Data.Models.Metadata.ReleaseDetails>
     {
         #region Properties

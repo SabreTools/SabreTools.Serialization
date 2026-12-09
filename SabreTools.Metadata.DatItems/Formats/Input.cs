@@ -1,6 +1,10 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Metadata.Filter;
 
 namespace SabreTools.Metadata.DatItems.Formats
@@ -8,7 +12,10 @@ namespace SabreTools.Metadata.DatItems.Formats
     /// <summary>
     /// Represents one ListXML input
     /// </summary>
-    [JsonObject("input"), XmlRoot("input")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("input")]
+#endif
+    [XmlRoot("input")]
     public sealed class Input : DatItem<Data.Models.Metadata.Input>
     {
         #region Properties
