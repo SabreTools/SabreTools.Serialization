@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using Newtonsoft.Json.Linq;
 using SabreTools.Data.Models.VDF;
 
 namespace SabreTools.Wrappers
@@ -59,7 +58,11 @@ namespace SabreTools.Wrappers
         public Dictionary<long, Dictionary<long, long>?>? Chunkstores => Sku?.Chunkstores;
 
         /// <inheritdoc cref="Models.VDF.Sku.EverythingElse"/>
-        public IDictionary<string, JToken>? EverythingElse => Sku?.EverythingElse;
+#if NET20 || NET35 || NET40 || NET452
+        public IDictionary<string, Newtonsoft.Json.Linq.JToken>? EverythingElse => Sku?.EverythingElse;
+#else
+        public IDictionary<string, System.Text.Json.JsonElement>? EverythingElse => Sku?.EverythingElse;
+#endif
 
         #endregion
 

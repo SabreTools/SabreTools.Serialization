@@ -86,45 +86,30 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
-        public void Extract_MultiExtentCDDAFile_WritesAllExtents()
+        public void Extract_MultiExtentCDDAFile_WritesUserDataOfEachExtent()
         {
+            // A file in more than one extent is written as before, as the user data of its extents
             byte[] image = BuildImage(5,
-                ("TRACK02.CDA", DataSectors, 2 * BlockLength, FileFlags.MULTI_EXTENT, XASystemUse(0x4111)),
-                ("TRACK02.CDA", DataSectors + 2, 3 * BlockLength, NoFlags, XASystemUse(0x4111)));
+                ("TRACK02.CDA", 22, 2 * BlockLength, FileFlags.MULTI_EXTENT, XASystemUse(0x4111)),
+                ("TRACK02.CDA", 25, 3 * BlockLength, NoFlags, XASystemUse(0x4111)));
             string outputDirectory = Extract(image, expected: true);
 
-            Assert.Equal(Wave(RawSectors(image, DataSectors, 5)), File.ReadAllBytes(Path.Combine(outputDirectory, "TRACK02.CDA")));
+            Assert.Equal([.. ExpectedData(22, 2 * BlockLength), .. ExpectedData(25, 3 * BlockLength)], File.ReadAllBytes(Path.Combine(outputDirectory, "TRACK02.CDA")));
             Directory.Delete(outputDirectory, recursive: true);
         }
 
         [Fact]
-        public void Extract_MultiExtentFileWithDataExtentFirst_AppendsRawSectorsWithoutHeader()
+        public void Extract_InterleavedCDDAFile_WritesUserDataOfEachFileUnit()
         {
-            // The file does not start with a header written for it, so none of its bytes are changed
-            byte[] image = BuildImage(5,
-                ("TRACK02.CDA", 22, 2 * BlockLength, FileFlags.MULTI_EXTENT, []),
-                ("TRACK02.CDA", DataSectors, 3 * BlockLength, NoFlags, XASystemUse(0x4111)));
+            // An interleaved file is written as before, as the user data of its file units
+            byte[] image = BuildImage(5, ("TRACK02.CDA", 22, 2 * BlockLength, NoFlags, XASystemUse(0x4111)));
+
+            // File units of 1 block with a gap of 1 block, in the record after the two root directory records
+            image[(RootDirectory * SectorLength) + 16 + 68 + 26] = 1;
+            image[(RootDirectory * SectorLength) + 16 + 68 + 27] = 1;
             string outputDirectory = Extract(image, expected: true);
 
-            Assert.Equal([.. ExpectedData(22, 2 * BlockLength), .. RawSectors(image, DataSectors, 3)], File.ReadAllBytes(Path.Combine(outputDirectory, "TRACK02.CDA")));
-            Directory.Delete(outputDirectory, recursive: true);
-        }
-
-        [Fact]
-        public void Extract_MultiExtentCDDAFileExtractedTwice_KeepsHeaderOfFirstExtraction()
-        {
-            // The second extraction appends to the file of the first, and only updates a header it wrote itself
-            byte[] image = BuildImage(5,
-                ("TRACK02.CDA", DataSectors, 2 * BlockLength, FileFlags.MULTI_EXTENT, XASystemUse(0x4111)),
-                ("TRACK02.CDA", DataSectors + 2, 3 * BlockLength, NoFlags, XASystemUse(0x4111)));
-            var cdrom = CDROM.Create(new MemoryStream(image));
-            Assert.NotNull(cdrom);
-            string outputDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-            Directory.CreateDirectory(outputDirectory);
-            Assert.True(cdrom.Extract(outputDirectory, includeDebug: false));
-            Assert.True(cdrom.Extract(outputDirectory, includeDebug: false));
-
-            Assert.Equal([.. Wave(RawSectors(image, DataSectors, 5)), .. RawSectors(image, DataSectors, 5)], File.ReadAllBytes(Path.Combine(outputDirectory, "TRACK02.CDA")));
+            Assert.Equal([.. ExpectedData(22, BlockLength), .. ExpectedData(24, BlockLength)], File.ReadAllBytes(Path.Combine(outputDirectory, "TRACK02.CDA")));
             Directory.Delete(outputDirectory, recursive: true);
         }
 

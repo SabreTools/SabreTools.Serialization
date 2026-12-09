@@ -1,6 +1,10 @@
 ﻿using System.IO;
 using System.Text;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json;
+#endif
 using SabreTools.IO.Extensions;
 
 namespace SabreTools.Serialization.Writers
@@ -88,14 +92,22 @@ namespace SabreTools.Serialization.Writers
             if (obj is null)
                 return null;
 
+#if NET20 || NET35 || NET40 || NET452
             // Setup the serializer and the writer
             var serializer = JsonSerializer.Create();
             var stream = new MemoryStream();
             var streamWriter = new StreamWriter(stream, encoding);
             var jsonWriter = new JsonTextWriter(streamWriter);
 
-            // Perform the deserialization and return
+            // Perform the deserialization
             serializer.Serialize(jsonWriter, obj);
+#else
+            // Perform the deserialization
+            // TODO: Figure out how to use the encoding here
+            var stream = new MemoryStream();
+            JsonSerializer.Serialize(stream, obj);
+#endif
+            // Seek back to the beginning and return
             stream.SeekIfPossible(0, SeekOrigin.Begin);
             return stream;
         }

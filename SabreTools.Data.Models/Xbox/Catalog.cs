@@ -1,4 +1,8 @@
-﻿using Newtonsoft.Json;
+﻿#if NET20 || NET35 || NET40 || NET452
+using Newtonsoft.Json;
+#else
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.Xbox
 {
@@ -6,7 +10,9 @@ namespace SabreTools.Data.Models.Xbox
     /// Contains metadata information about XboxOne and XboxSX discs
     /// Stored in a JSON file on the disc at /MSXC/Metadata/catalog.js
     /// </summary>
+#if NET20 || NET35 || NET40 || NET452
     [JsonObject]
+#endif
     public class Catalog
     {
         /// <summary>
@@ -14,7 +20,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Version of this catalog.js file
         /// Known values: 1.0, 2.0, 2.1, 4.0, 4.1 (4.1 not confirmed on a disc)
         /// </summary>
-        [JsonProperty("version")]
+#if NET20 || NET35 || NET40 || NET452
+        [JsonProperty("version", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("version"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public string? Version { get; set; }
 
         /// <summary>
@@ -23,7 +33,11 @@ namespace SabreTools.Data.Models.Xbox
         /// 0 is reserved and shouldnt be used
         /// Known Versions Present: 4.0
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("discNumber", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("discNumber"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public int? DiscNumber { get; set; }
 
         /// <summary>
@@ -32,7 +46,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Same value for each disc in the set
         /// Known Versions Present: 4.0
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("discCount", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("discCount"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public int? DiscCount { get; set; }
 
         /// <summary>
@@ -41,7 +59,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Same value for each disc in the set
         /// Known Versions Present: 4.0
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("discSetId", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("discSetId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public string? DiscSetID { get; set; }
 
         /// <summary>
@@ -51,7 +73,11 @@ namespace SabreTools.Data.Models.Xbox
         ///     OneStoreProductID, Titles, VUI, Images
         /// Known Versions Present: 2.0, 2.1, 4.0
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("bundle", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("bundle"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public Package? Bundle { get; set; }
 
         /// <summary>
@@ -61,7 +87,11 @@ namespace SabreTools.Data.Models.Xbox
         /// For 4.0 onwards, object=String, representing filename
         /// Known Versions Present: 2.0, 2.1, 4.0
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("launchPackage", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("launchPackage"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public object? LaunchPackage { get; set; }
 
         /// <summary>
@@ -69,7 +99,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Package details for each package on disc
         /// Known Versions Present: 2.0, 2.1, 4.0
         /// </summary>
-        [JsonProperty("packages")]
+#if NET20 || NET35 || NET40 || NET452
+        [JsonProperty("packages", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("packages"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public Package[]? Packages { get; set; }
 
         /// <summary>
@@ -78,7 +112,11 @@ namespace SabreTools.Data.Models.Xbox
         /// The console picks the correct one to use
         /// Known Versions Present: 4.0
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("siblings", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("siblings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public string[][]? Siblings { get; set; }
 
         #region v1.0 only
@@ -92,7 +130,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Known Versions Present: 1.0
         /// Exists within Packages[].ProductID for v2.0 onwards
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("productId", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("productId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public string? ProductID { get; set; }
 
         /// <summary>
@@ -101,7 +143,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Known Versions present: 1.0
         /// Exists within Packages[].ContentID for v2.0 onwards
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("contentId", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("contentId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public string? ContentID { get; set; }
 
         /// <summary>
@@ -110,7 +156,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Known Versions Present: 1.0
         /// Exists within Packages[].TitleID for v2.0 onwards
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("titleId", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("titleId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public string? TitleID { get; set; }
 
         /// <summary>
@@ -119,7 +169,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Known Versions Present: 1.0
         /// Exists within Packages[].Titles for v2.0 onwards
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("titles", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("titles"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public Title[]? Titles { get; set; }
 
         /// <summary>
@@ -128,7 +182,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Known Versions Present: 1.0
         /// Exists within Packages[].VUI for v2.0 onwards
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("vui", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("vui"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public Title[]? VUI { get; set; }
 
         /// <summary>
@@ -137,7 +195,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Known Versions Present: 1.0
         /// Exists within Packages[].Images for v2.0 onwards
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("images", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("images"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public Image[]? Images { get; set; }
 
         /// <summary>
@@ -146,7 +208,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Known Versions Present: 1.0
         /// Exists within Packages[].Ratings for v2.0 onwards
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("ratings", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("ratings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public Rating[]? Ratings { get; set; }
 
         /// <summary>
@@ -155,7 +221,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Known Versions Present: 1.0
         /// Exists within Packages[].Size for v2.0 onwards
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("size", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("size"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public long? Size { get; set; }
 
         /// <summary>
@@ -165,7 +235,11 @@ namespace SabreTools.Data.Models.Xbox
         /// Known Versions Present: 1.0
         /// Exists within Packages[].Type for v2.0 onwards
         /// </summary>
+#if NET20 || NET35 || NET40 || NET452
         [JsonProperty("type", NullValueHandling = NullValueHandling.Ignore)]
+#else
+        [JsonPropertyName("type"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+#endif
         public string? Type { get; set; }
 
         #endregion

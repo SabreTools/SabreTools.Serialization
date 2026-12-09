@@ -1,16 +1,66 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Hashing;
 using SabreTools.Metadata.DatItems.Formats;
 using SabreTools.Metadata.Filter;
 
 namespace SabreTools.Metadata.DatItems
 {
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    /// <summary>
+    /// Serialization context for <see cref="DatItem"/>
+    /// </summary>
+    [JsonSerializable(typeof(DatItem))]
+    [JsonSerializable(typeof(Adjuster))]
+    [JsonSerializable(typeof(Archive))]
+    [JsonSerializable(typeof(BiosSet))]
+    [JsonSerializable(typeof(Blank))]
+    [JsonSerializable(typeof(Chip))]
+    [JsonSerializable(typeof(Configuration))]
+    [JsonSerializable(typeof(ConfLocation))]
+    [JsonSerializable(typeof(ConfSetting))]
+    [JsonSerializable(typeof(Control))]
+    [JsonSerializable(typeof(Device))]
+    [JsonSerializable(typeof(DeviceRef))]
+    [JsonSerializable(typeof(DipLocation))]
+    [JsonSerializable(typeof(DipSwitch))]
+    [JsonSerializable(typeof(DipValue))]
+    [JsonSerializable(typeof(Disk))]
+    [JsonSerializable(typeof(Display))]
+    [JsonSerializable(typeof(Driver))]
+    [JsonSerializable(typeof(Feature))]
+    [JsonSerializable(typeof(Info))]
+    [JsonSerializable(typeof(Input))]
+    [JsonSerializable(typeof(Media))]
+    [JsonSerializable(typeof(PartFeature))]
+    [JsonSerializable(typeof(Port))]
+    [JsonSerializable(typeof(RamOption))]
+    [JsonSerializable(typeof(Release))]
+    [JsonSerializable(typeof(ReleaseDetails))]
+    [JsonSerializable(typeof(Rom))]
+    [JsonSerializable(typeof(Sample))]
+    [JsonSerializable(typeof(SharedFeat))]
+    [JsonSerializable(typeof(Slot))]
+    [JsonSerializable(typeof(SlotOption))]
+    [JsonSerializable(typeof(SoftwareList))]
+    [JsonSerializable(typeof(Sound))]
+    [JsonSerializable(typeof(SourceDetails))]
+    [JsonSourceGenerationOptions(WriteIndented = true)]
+    public partial class DatItemContext : JsonSerializerContext { }
+#endif
+
     /// <summary>
     /// Base class for all items included in a set
     /// </summary>
-    [JsonObject("datitem"), XmlRoot("datitem")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("datitem")]
+#endif
+    [XmlRoot("datitem")]
     [XmlInclude(typeof(Adjuster))]
     [XmlInclude(typeof(Archive))]
     [XmlInclude(typeof(BiosSet))]

@@ -1,4 +1,4 @@
-#if NETCOREAPP
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
 
 using System;
 using System.Reflection;
@@ -34,14 +34,14 @@ namespace SabreTools.Wrappers
             public override void Write(Utf8JsonWriter writer, TAbstract value, JsonSerializerOptions options)
                 => JsonSerializer.Serialize<object>(writer, value!, options);
         }
-
         public override JsonConverter CreateConverter(Type type, JsonSerializerOptions options)
             => (JsonConverter)Activator.CreateInstance(
                 typeof(ConcreteAbstractSerializerOfType<>).MakeGenericType([type]),
                 BindingFlags.Instance | BindingFlags.Public,
                 binder: null,
                 args: [],
-                culture: null).ThrowOnNull();
+                culture: null)
+                .ThrowOnNull();
     }
 }
 

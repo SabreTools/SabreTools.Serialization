@@ -1,12 +1,17 @@
 ﻿using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents control for an input
     /// </summary>
-    [JsonObject("control"), XmlRoot("control")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("control")]
+#endif
+    [XmlRoot("control")]
     public sealed class Control : DatItem<Data.Models.Metadata.Control>
     {
         #region Properties
