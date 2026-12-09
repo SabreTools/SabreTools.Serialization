@@ -2,7 +2,13 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+using JsonPropertyNameAttribute = Newtonsoft.Json.JsonPropertyAttribute;
+#else
+using System.Text.Json;
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Data.Extensions;
 using SabreTools.Hashing;
 using SabreTools.Logging;
@@ -16,7 +22,10 @@ namespace SabreTools.Metadata.DatFiles
     /// <summary>
     /// Represents a format-agnostic DAT
     /// </summary>
-    [JsonObject("datfile"), XmlRoot("datfile")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("datfile")]
+#endif
+    [XmlRoot("datfile")]
     public abstract partial class DatFile
     {
         #region Properties
@@ -24,25 +33,25 @@ namespace SabreTools.Metadata.DatFiles
         /// <summary>
         /// Header values
         /// </summary>
-        [JsonProperty("header"), XmlElement("header")]
+        [JsonPropertyName("header"), XmlElement("header")]
         public DatHeader Header { get; private set; } = new DatHeader();
 
         /// <summary>
         /// Modifier values
         /// </summary>
-        [JsonProperty("modifiers"), XmlElement("modifiers")]
+        [JsonPropertyName("modifiers"), XmlElement("modifiers")]
         public DatModifiers Modifiers { get; private set; } = new DatModifiers();
 
         /// <summary>
         /// DatItems and related statistics
         /// </summary>
-        [JsonProperty("items"), XmlElement("items")]
+        [JsonPropertyName("items"), XmlElement("items")]
         public ItemDictionary Items { get; private set; } = new ItemDictionary();
 
         /// <summary>
         /// DatItems and related statistics
         /// </summary>
-        [JsonProperty("items"), XmlElement("items")]
+        [JsonPropertyName("items"), XmlElement("items")]
         public ItemDatabase ItemsDB { get; private set; } = new ItemDatabase();
 
         /// <summary>
@@ -973,7 +982,12 @@ namespace SabreTools.Metadata.DatFiles
             // If the item is supposed to be removed, we ignore
             if (datItem.RemoveFlag)
             {
+#if NET20 || NET35 || NET40 || NET452
                 string itemString = JsonConvert.SerializeObject(datItem, Formatting.None);
+#else
+                var typeInfo = new DatItemContext(new JsonSerializerOptions { WriteIndented = false }).DatItem;
+                string itemString = JsonSerializer.Serialize(datItem, typeInfo);
+#endif
                 _logger.Verbose($"Item '{itemString}' was skipped because it was marked for removal");
                 return true;
             }
@@ -981,7 +995,12 @@ namespace SabreTools.Metadata.DatFiles
             // If we have the Blank dat item, we ignore
             if (datItem is Blank)
             {
+#if NET20 || NET35 || NET40 || NET452
                 string itemString = JsonConvert.SerializeObject(datItem, Formatting.None);
+#else
+                var typeInfo = new DatItemContext(new JsonSerializerOptions { WriteIndented = false }).DatItem;
+                string itemString = JsonSerializer.Serialize(datItem, typeInfo);
+#endif
                 _logger.Verbose($"Item '{itemString}' was skipped because it was of type 'Blank'");
                 return true;
             }
@@ -993,7 +1012,12 @@ namespace SabreTools.Metadata.DatFiles
                 long? size = rom.Size;
                 if ((size == 0 || size is null) && rom.SHA1 is null && rom.SHA256 is null)
                 {
+#if NET20 || NET35 || NET40 || NET452
                     string itemString = JsonConvert.SerializeObject(datItem, Formatting.None);
+#else
+                var typeInfo = new DatItemContext(new JsonSerializerOptions { WriteIndented = false }).DatItem;
+                    string itemString = JsonSerializer.Serialize(datItem, typeInfo);
+#endif
                     _logger.Verbose($"Item '{itemString}' was skipped because it had an invalid size");
                     return true;
                 }
@@ -1003,7 +1027,13 @@ namespace SabreTools.Metadata.DatFiles
             Data.Models.Metadata.ItemType itemType = datItem.ItemType;
             if (!Array.Exists(SupportedTypes, t => t == itemType))
             {
+#if NET20 || NET35 || NET40 || NET452
                 string itemString = JsonConvert.SerializeObject(datItem, Formatting.None);
+#else
+                var typeInfo = DatItemContext.Default.DatItem;
+                typeInfo.Options.WriteIndented = false;
+                string itemString = JsonSerializer.Serialize(datItem, typeInfo);
+#endif
                 _logger.Verbose($"Item '{itemString}' was skipped because it was not supported for output");
                 return true;
             }
@@ -1012,7 +1042,12 @@ namespace SabreTools.Metadata.DatFiles
             List<string>? missingFields = GetMissingRequiredFields(datItem);
             if (missingFields is not null && missingFields.Count != 0)
             {
+#if NET20 || NET35 || NET40 || NET452
                 string itemString = JsonConvert.SerializeObject(datItem, Formatting.None);
+#else
+                var typeInfo = new DatItemContext(new JsonSerializerOptions { WriteIndented = false }).DatItem;
+                string itemString = JsonSerializer.Serialize(datItem, typeInfo);
+#endif
 #if NET20 || NET35
                 _logger.Verbose($"Item '{itemString}' was skipped because it was missing required fields: {string.Join(", ", [.. missingFields])}");
 #else

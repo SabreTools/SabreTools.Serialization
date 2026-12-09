@@ -1,10 +1,15 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
-    [JsonObject("serials"), XmlRoot("serials")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("serials")]
+#endif
+    [XmlRoot("serials")]
     public class Serials : DatItem, ICloneable, IEquatable<Serials>
     {
         #region Properties

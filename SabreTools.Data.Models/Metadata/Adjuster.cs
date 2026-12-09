@@ -1,10 +1,15 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
-    [JsonObject("adjuster"), XmlRoot("adjuster")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("adjuster")]
+#endif
+    [XmlRoot("adjuster")]
     public class Adjuster : DatItem, ICloneable, IEquatable<Adjuster>
     {
         #region Properties

@@ -1,11 +1,16 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
     // TODO: IEquatable<Rom>
-    [JsonObject("rom"), XmlRoot("rom")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("rom")]
+#endif
+    [XmlRoot("rom")]
     public class Rom : DatItem, ICloneable
     {
         #region Properties
