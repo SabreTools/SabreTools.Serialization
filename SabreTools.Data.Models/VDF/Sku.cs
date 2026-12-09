@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 #else
-using System.Text.Json.Nodes;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 #endif
 
@@ -213,7 +213,7 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         public IDictionary<string, JToken>? EverythingElse { get; set; }
 #else
-        public IDictionary<string, JsonObject>? EverythingElse { get; set; }
+        public IDictionary<string, JsonElement>? EverythingElse { get; set; }
 #endif
 
         #endregion

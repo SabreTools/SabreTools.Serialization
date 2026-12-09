@@ -61,7 +61,7 @@ namespace SabreTools.Wrappers
 #if NET20 || NET35 || NET40 || NET452
         public IDictionary<string, Newtonsoft.Json.Linq.JToken>? EverythingElse => Sku?.EverythingElse;
 #else
-        public IDictionary<string, System.Text.Json.Nodes.JsonObject>? EverythingElse => Sku?.EverythingElse;
+        public IDictionary<string, System.Text.Json.JsonElement>? EverythingElse => Sku?.EverythingElse;
 #endif
 
         #endregion

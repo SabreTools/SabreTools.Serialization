@@ -1,9 +1,11 @@
 ﻿using System.IO;
 using System.Text;
+
 #if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
 #else
 using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
 #endif
 
 namespace SabreTools.Serialization.Readers
@@ -14,6 +16,17 @@ namespace SabreTools.Serialization.Readers
     /// <typeparam name="T"></typeparam>
     public abstract class JsonFile<T> : BaseBinaryReader<T>
     {
+        #region Serialization Context
+
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+        /// <summary>
+        /// Type info for the serializing type
+        /// </summary>
+        internal abstract JsonTypeInfo<T> GetTypeInfo();
+#endif
+
+        #endregion
+
         #region IByteReader
 
         /// <inheritdoc/>
@@ -110,7 +123,8 @@ namespace SabreTools.Serialization.Readers
                 return serializer.Deserialize<T>(jsonReader);
 #else
                 // TODO: Figure out how to use the encoding here
-                return JsonSerializer.Deserialize<T>(data);
+                var typeInfo = GetTypeInfo();
+                return JsonSerializer.Deserialize(data, typeInfo);
 #endif
             }
             catch
