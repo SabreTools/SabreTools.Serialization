@@ -1,6 +1,5 @@
 ﻿using System.IO;
 using System.Text;
-
 #if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
 #else
