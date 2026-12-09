@@ -44,7 +44,7 @@ namespace SabreTools.Wrappers.Test
         /// for a volume that starts at the given block
         /// </summary>
         public static void WriteVolume(byte[] image, int start, params (string Name, int Location, int Length, FileFlags Flags, byte[] SystemUse)[] files)
-            => WriteVolume(image, start, Records(files));
+            => WriteVolume(image, start, Records(Encoding.ASCII, files));
 
         /// <summary>
         /// Write a primary volume descriptor, terminator, path tables and root directory with the given directory
@@ -88,6 +88,12 @@ namespace SabreTools.Wrappers.Test
             // Root directory
             WriteDirectory(image, rootDirectory, records);
         }
+
+        /// <summary>
+        /// Write a directory with the given records after its current and parent directory records
+        /// </summary>
+        public static void WriteDirectory(byte[] image, int block, Encoding encoding, (string Name, int Location, int Length, FileFlags Flags, byte[] SystemUse)[] files)
+            => WriteDirectory(image, block, Records(encoding, files));
 
         /// <summary>
         /// Data of a file recorded at the given block, as BuildImage fills it
@@ -138,10 +144,10 @@ namespace SabreTools.Wrappers.Test
         }
 
         /// <summary>
-        /// Directory records of the given files
+        /// Directory records of the given files, with their names in the given encoding
         /// </summary>
-        private static byte[][] Records((string Name, int Location, int Length, FileFlags Flags, byte[] SystemUse)[] files)
-            => [.. files.Select(file => DirectoryRecord(Encoding.ASCII.GetBytes($"{file.Name};1"), file.Location, file.Length, file.Flags, file.SystemUse))];
+        private static byte[][] Records(Encoding encoding, (string Name, int Location, int Length, FileFlags Flags, byte[] SystemUse)[] files)
+            => [.. files.Select(file => DirectoryRecord(encoding.GetBytes($"{file.Name};1"), file.Location, file.Length, file.Flags, file.SystemUse))];
 
         private static void WriteBothEndian16(Span<byte> destination, short value)
         {
