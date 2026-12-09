@@ -121,6 +121,22 @@ namespace SabreTools.Wrappers
             // Reset position in stream
             stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
 
+            // Try to get an Apple Partition Map disc image wrapper (discs without an ISO9660 file system)
+            var applePartitionMapDiscImageWrapper = ApplePartitionMapDiscImage.Create(stream);
+            if (applePartitionMapDiscImageWrapper is not null)
+                return applePartitionMapDiscImageWrapper;
+
+            // Reset position in stream
+            stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
+
+            // Try to get an HFS disc image wrapper (HFS volumes without an ISO9660 file system or an Apple Partition Map)
+            var hfsDiscImageWrapper = HFSDiscImage.Create(stream);
+            if (hfsDiscImageWrapper is not null)
+                return hfsDiscImageWrapper;
+
+            // Reset position in stream
+            stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
+
             // Try to get a PC Engine CDROM wrapper
             // This reads a lot for detection, do this step last
             var pcEngineDiscImageWrapper = PCEngineDiscImage.Create(stream);
@@ -165,6 +181,22 @@ namespace SabreTools.Wrappers
             var udfWrapper = UDF.Create(stream);
             if (udfWrapper is not null)
                 return udfWrapper;
+
+            // Reset position in stream
+            stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
+
+            // Try to get an Apple Partition Map wrapper (discs without an ISO9660 or UDF file system)
+            var applePartitionMapWrapper = ApplePartitionMap.Create(stream);
+            if (applePartitionMapWrapper is not null)
+                return applePartitionMapWrapper;
+
+            // Reset position in stream
+            stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
+
+            // Try to get an HFS wrapper (HFS volumes without an Apple Partition Map)
+            var hfsWrapper = HFS.Create(stream);
+            if (hfsWrapper is not null)
+                return hfsWrapper;
 
             // Reset position in stream
             stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
