@@ -22,12 +22,7 @@ namespace SabreTools.Metadata.DatFiles.Formats
         /// <param name="datFile">Parent DatFile to copy from</param>
         public Blake3File(DatFile? datFile) : base(datFile)
         {
-#if NET7_0_OR_GREATER
             _hash = HashType.BLAKE3;
-#else
-            // HACK because BLAKE3 is not supported below .NET 7
-            _hash = HashType.CRC1_ZERO;
-#endif
             Header.DatFormat = DatFormat.RedumpBLAKE3;
         }
 
