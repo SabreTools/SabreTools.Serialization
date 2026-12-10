@@ -180,6 +180,24 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_DirectoryWithAssociatedFileWrittenFromEarlierHierarchy_IsNotCreated()
+        {
+            // The supplementary volume descriptor records the associated file of README as the associated file of Read me
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("MACAPP", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("README", 41, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Mac application", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Read me", 41, Unicode, flags: FileFlags.ASSOCIATED_FILE), FileEntry("Read me", 40, Unicode)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "Mac application", "Mac application/Read me", "Mac application/Read me.associated" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_Again_CreatesTheSameDirectories()
         {
             var directories = new Dictionary<int, FileExtent>

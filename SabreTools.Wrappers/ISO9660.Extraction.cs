@@ -355,8 +355,9 @@ namespace SabreTools.Wrappers
                 else if (dr.FileFlags.HasFlag(FileFlags.ASSOCIATED_FILE))
 #endif
                 {
-                    // Don't count associated files as extracted, so their directory is always created
-                    return false;
+                    // An associated file that was already written is not written again
+                    if (!extractedAssociatedFileLocations.Contains(dr.ExtentLocation.LittleEndian))
+                        return false;
                 }
                 else if (earlierExtractedFiles.Contains(dr.ExtentLocation.LittleEndian))
                 {
