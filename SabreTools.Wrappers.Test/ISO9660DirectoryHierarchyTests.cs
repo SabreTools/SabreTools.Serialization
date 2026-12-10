@@ -145,12 +145,10 @@ namespace SabreTools.Wrappers.Test
         public void Extract_DirectoryWithAssociatedFileOfEarlierHierarchy_IsCreated()
         {
             // The supplementary volume descriptor records the associated file of README as the file Read me in resource.frk
-            var associatedFile = FileEntry("README", 41);
-            associatedFile.FileFlags = FileFlags.ASSOCIATED_FILE;
             var directories = new Dictionary<int, FileExtent>
             {
                 [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("MACAPP", 30)),
-                [30] = Listing(30, PrimaryRootDirectory, associatedFile, FileEntry("README", 40)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("README", 41, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 40)),
                 [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Mac application", 32, Unicode)),
                 [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Read me", 40, Unicode), DirectoryEntry("resource.frk", 33, Unicode)),
                 [33] = Listing(33, 32, FileEntry("Read me", 41, Unicode)),
@@ -166,12 +164,10 @@ namespace SabreTools.Wrappers.Test
         public void Extract_DirectoryWithFileBeforeAssociatedFileOfEarlierHierarchy_IsCreated()
         {
             // ICON comes before the associated file of README, the supplementary volume descriptor records all three
-            var associatedFile = FileEntry("README", 41);
-            associatedFile.FileFlags = FileFlags.ASSOCIATED_FILE;
             var directories = new Dictionary<int, FileExtent>
             {
                 [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("MACAPP", 30)),
-                [30] = Listing(30, PrimaryRootDirectory, FileEntry("ICON", 42), associatedFile, FileEntry("README", 40)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("ICON", 42), FileEntry("README", 41, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 40)),
                 [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Mac application", 32, Unicode)),
                 [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Icon", 42, Unicode), FileEntry("Read me", 40, Unicode), DirectoryEntry("resource.frk", 33, Unicode)),
                 [33] = Listing(33, 32, FileEntry("Read me", 41, Unicode)),

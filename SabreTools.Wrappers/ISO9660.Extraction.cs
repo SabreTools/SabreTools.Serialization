@@ -324,7 +324,7 @@ namespace SabreTools.Wrappers
         /// Check if all files of a directory and its subdirectories were extracted from an earlier directory hierarchy
         /// </summary>
         /// <param name="extentLocation">Extent location of the directory</param>
-        /// <param name="hasFiles">True if the directory or a subdirectory has a file, false otherwise</param>
+        /// <param name="hasFiles">True if the directory or a subdirectory has a file, only complete if the return value is true</param>
         /// <returns>False if a file was not extracted from an earlier directory hierarchy, true otherwise</returns>
         private bool HasOnlyEarlierExtractedFiles(int extentLocation, out bool hasFiles)
         {
