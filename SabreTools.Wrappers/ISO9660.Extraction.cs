@@ -317,20 +317,26 @@ namespace SabreTools.Wrappers
         /// <remarks>Such a directory is the record of an extracted directory in another directory hierarchy, like the primary volume's record of a Joliet directory</remarks>
         private bool IsExtractedDirectory(int extentLocation)
         {
-            return HasOnlyEarlierExtractedFiles(extentLocation, out bool hasFiles) && hasFiles;
+            return HasOnlyEarlierExtractedFiles(extentLocation, [], out bool hasFiles) && hasFiles;
         }
 
         /// <summary>
         /// Check if all files of a directory and its subdirectories were extracted from an earlier directory hierarchy
         /// </summary>
         /// <param name="extentLocation">Extent location of the directory</param>
+        /// <param name="checkedDirectories">Extent locations of the directories checked so far</param>
         /// <param name="hasFiles">True if the directory or a subdirectory has a file, only complete if the return value is true</param>
-        /// <returns>False if a file was not extracted from an earlier directory hierarchy, true otherwise</returns>
-        private bool HasOnlyEarlierExtractedFiles(int extentLocation, out bool hasFiles)
+        /// <returns>False if a file was not extracted from an earlier directory hierarchy or a directory is reached again, true otherwise</returns>
+        private bool HasOnlyEarlierExtractedFiles(int extentLocation, HashSet<int> checkedDirectories, out bool hasFiles)
         {
             hasFiles = false;
             if (!DirectoryDescriptors.TryGetValue(extentLocation, out FileExtent? value) || value is not DirectoryExtent dir)
                 return true;
+
+            // The checked directory is created if a directory is reached again, like a directory that records itself
+            // as its subdirectory
+            if (!checkedDirectories.Add(extentLocation))
+                return false;
 
             foreach (var dr in dir.DirectoryRecords)
             {
@@ -344,7 +350,7 @@ namespace SabreTools.Wrappers
                     if (dr.FileIdentifier.EqualsExactly(Constants.CurrentDirectory) || dr.FileIdentifier.EqualsExactly(Constants.ParentDirectory))
                         continue;
 
-                    if (!HasOnlyEarlierExtractedFiles(dr.ExtentLocation.LittleEndian, out bool subdirectoryHasFiles))
+                    if (!HasOnlyEarlierExtractedFiles(dr.ExtentLocation.LittleEndian, checkedDirectories, out bool subdirectoryHasFiles))
                         return false;
 
                     hasFiles |= subdirectoryHasFiles;

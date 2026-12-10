@@ -198,6 +198,27 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_DirectoryRecordingItself_IsCreated()
+        {
+            // BGM records itself as LOOP_BACK_TO_BGM, so it is extracted into itself until the path is too long
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("BGM", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("THEME.WAV", 40), DirectoryEntry("LOOP_BACK_TO_BGM", 30)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Background music", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Theme.wav", 40, Unicode)),
+            };
+
+            var iso = new ISO9660(CreateVolume(directories), CreateData());
+            string outputDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            Directory.CreateDirectory(outputDirectory);
+
+            Assert.ThrowsAny<IOException>(() => iso.Extract(outputDirectory, includeDebug: false));
+            Assert.True(Directory.Exists(Path.Combine(outputDirectory, "BGM")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_Again_CreatesTheSameDirectories()
         {
             var directories = new Dictionary<int, FileExtent>
