@@ -163,6 +163,27 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_DirectoryWithFileBeforeAssociatedFileOfEarlierHierarchy_IsCreated()
+        {
+            // ICON comes before the associated file of README, the supplementary volume descriptor records all three
+            var associatedFile = FileEntry("README", 41);
+            associatedFile.FileFlags = FileFlags.ASSOCIATED_FILE;
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("MACAPP", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("ICON", 42), associatedFile, FileEntry("README", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Mac application", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Icon", 42, Unicode), FileEntry("Read me", 40, Unicode), DirectoryEntry("resource.frk", 33, Unicode)),
+                [33] = Listing(33, 32, FileEntry("Read me", 41, Unicode)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.True(Directory.Exists(Path.Combine(outputDirectory, "MACAPP")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_Again_CreatesTheSameDirectories()
         {
             var directories = new Dictionary<int, FileExtent>
