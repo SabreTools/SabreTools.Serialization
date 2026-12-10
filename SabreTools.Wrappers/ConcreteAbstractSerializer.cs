@@ -31,9 +31,12 @@ namespace SabreTools.Wrappers
                 => throw new NotImplementedException();
 #endif
 
+            // TODO: Create serialization context for `object`
             public override void Write(Utf8JsonWriter writer, TAbstract value, JsonSerializerOptions options)
                 => JsonSerializer.Serialize<object>(writer, value!, options);
         }
+
+        // TODO: Figure out how to replace `MakeGenericType`
         public override JsonConverter CreateConverter(Type type, JsonSerializerOptions options)
             => (JsonConverter)Activator.CreateInstance(
                 typeof(ConcreteAbstractSerializerOfType<>).MakeGenericType([type]),
