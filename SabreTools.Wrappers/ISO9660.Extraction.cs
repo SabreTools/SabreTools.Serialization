@@ -338,8 +338,10 @@ namespace SabreTools.Wrappers
             if (!checkedDirectories.Add(extentLocation))
                 return false;
 
-            foreach (var dr in dir.DirectoryRecords)
+            var records = dir.DirectoryRecords;
+            for (int i = 0; i < records.Length; i++)
             {
+                var dr = records[i];
 #if NET20 || NET35
                 if ((dr.FileFlags & FileFlags.DIRECTORY) != 0)
 #else
@@ -361,9 +363,14 @@ namespace SabreTools.Wrappers
                 else if (dr.FileFlags.HasFlag(FileFlags.ASSOCIATED_FILE))
 #endif
                 {
-                    // An associated file that was already written is not written again
-                    if (!extractedAssociatedFileLocations.Contains(dr.ExtentLocation.LittleEndian))
+                    // An associated file that was already written is not written again, unless the record after it has
+                    // its name and was not extracted from an earlier directory hierarchy
+                    bool fileFollows = i + 1 < records.Length && records[i + 1].FileIdentifier.EqualsExactly(dr.FileIdentifier);
+                    if (!extractedAssociatedFileLocations.Contains(dr.ExtentLocation.LittleEndian)
+                        || (fileFollows && !earlierExtractedFiles.Contains(records[i + 1].ExtentLocation.LittleEndian)))
+                    {
                         return false;
+                    }
                 }
                 else if (earlierExtractedFiles.Contains(dr.ExtentLocation.LittleEndian))
                 {

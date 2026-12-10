@@ -198,6 +198,42 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_DirectoryWithAssociatedFileRecordedTwice_IsCreated()
+        {
+            // The primary volume descriptor records the associated file of README twice
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("MACAPP", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("README", 41, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 41, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Mac application", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Read me", 41, Unicode, flags: FileFlags.ASSOCIATED_FILE), FileEntry("Read me", 40, Unicode)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.True(Directory.Exists(Path.Combine(outputDirectory, "MACAPP")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_DirectoryWithAssociatedFilesWithoutTheirFiles_IsNotCreated()
+        {
+            // ICON and TRASH only have an associated file, the associated file of README follows ICON and TRASH is the last record
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("MACAPP", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("ICON", 42, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 41, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 40), FileEntry("TRASH", 43, flags: FileFlags.ASSOCIATED_FILE)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Mac application", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Icon", 42, Unicode, flags: FileFlags.ASSOCIATED_FILE), FileEntry("Read me", 41, Unicode, flags: FileFlags.ASSOCIATED_FILE), FileEntry("Read me", 40, Unicode), FileEntry("Trash", 43, Unicode, flags: FileFlags.ASSOCIATED_FILE)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "Mac application", "Mac application/Icon.associated", "Mac application/Read me", "Mac application/Read me.associated", "Mac application/Trash.associated" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_DirectoryRecordingItself_IsCreated()
         {
             // BGM records itself as LOOP_BACK_TO_BGM, so it is extracted into itself until the path is too long
