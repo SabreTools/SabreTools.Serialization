@@ -121,9 +121,17 @@ namespace SabreTools.Serialization.Readers
                 // Perform the deserialization and return
                 return serializer.Deserialize<T>(jsonReader);
 #else
-                // TODO: Figure out how to use the encoding here
+                var finalStream = data;
+
+#if NET5_0_OR_GREATER
+                // Create a transcoding stream if not already UTF-8
+                if (encoding.CodePage != Encoding.UTF8.CodePage)
+                    finalStream = Encoding.CreateTranscodingStream(data, encoding, Encoding.UTF8);
+#endif
+
+                // TODO: Figure out how to transcode in earlier .NET versions
                 var typeInfo = GetTypeInfo();
-                return JsonSerializer.Deserialize(data, typeInfo);
+                return JsonSerializer.Deserialize(finalStream, typeInfo);
 #endif
             }
             catch
