@@ -37,7 +37,25 @@ namespace SabreTools.Wrappers
         protected readonly ReadOnlyViewStream _dataSource;
 
 #pragma warning disable IDE1006 // Naming Styles
-#if NETCOREAPP
+#if NET20 || NET35 || NET40 || NET452
+        /// <summary>
+        /// JSON serializer options for output printing
+        /// </summary>
+        protected static Newtonsoft.Json.JsonSerializerSettings _jsonSerializerOptions
+        {
+            get
+            {
+                var serializer = new Newtonsoft.Json.JsonSerializerSettings
+                {
+                    Formatting = Newtonsoft.Json.Formatting.Indented,
+                };
+                // TODO: Figure out how to port ConcreteAbstractSerializer
+                // TODO: Figure out how to port ConcreteInterfaceSerializer
+                serializer.Converters.Add(new Newtonsoft.Json.Converters.StringEnumConverter());
+                return serializer;
+            }
+        }
+#else
         /// <summary>
         /// JSON serializer options for output printing
         /// </summary>
@@ -53,24 +71,6 @@ namespace SabreTools.Wrappers
                 serializer.Converters.Add(new ConcreteAbstractSerializer());
                 serializer.Converters.Add(new ConcreteInterfaceSerializer());
                 serializer.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
-                return serializer;
-            }
-        }
-#else
-        /// <summary>
-        /// JSON serializer options for output printing
-        /// </summary>
-        protected static Newtonsoft.Json.JsonSerializerSettings _jsonSerializerOptions
-        {
-            get
-            {
-                var serializer = new Newtonsoft.Json.JsonSerializerSettings
-                {
-                    Formatting = Newtonsoft.Json.Formatting.Indented,
-                };
-                // TODO: Figure out how to port ConcreteAbstractSerializer
-                // TODO: Figure out how to port ConcreteInterfaceSerializer
-                serializer.Converters.Add(new Newtonsoft.Json.Converters.StringEnumConverter());
                 return serializer;
             }
         }

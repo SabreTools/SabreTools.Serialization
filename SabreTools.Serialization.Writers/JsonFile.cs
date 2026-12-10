@@ -1,6 +1,11 @@
 ﻿using System.IO;
 using System.Text;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+#endif
 using SabreTools.IO.Extensions;
 
 namespace SabreTools.Serialization.Writers
@@ -9,8 +14,19 @@ namespace SabreTools.Serialization.Writers
     /// Base class for other JSON serializers
     /// </summary>
     /// <typeparam name="T"></typeparam>
-    public class JsonFile<T> : BaseBinaryWriter<T>
+    public abstract class JsonFile<T> : BaseBinaryWriter<T>
     {
+        #region Serialization Context
+
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+        /// <summary>
+        /// Type info for the serializing type
+        /// </summary>
+        internal abstract JsonTypeInfo<T> GetTypeInfo();
+#endif
+
+        #endregion
+
         #region IByteWriter
 
         /// <inheritdoc/>
@@ -88,14 +104,23 @@ namespace SabreTools.Serialization.Writers
             if (obj is null)
                 return null;
 
+#if NET20 || NET35 || NET40 || NET452
             // Setup the serializer and the writer
             var serializer = JsonSerializer.Create();
             var stream = new MemoryStream();
             var streamWriter = new StreamWriter(stream, encoding);
             var jsonWriter = new JsonTextWriter(streamWriter);
 
-            // Perform the deserialization and return
+            // Perform the deserialization
             serializer.Serialize(jsonWriter, obj);
+#else
+            // Perform the deserialization
+            // TODO: Figure out how to use the encoding here
+            var stream = new MemoryStream();
+            var typeInfo = GetTypeInfo();
+            JsonSerializer.Serialize(stream, obj, typeInfo);
+#endif
+            // Seek back to the beginning and return
             stream.SeekIfPossible(0, SeekOrigin.Begin);
             return stream;
         }

@@ -1,12 +1,17 @@
 ﻿using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents one machine display
     /// </summary>
-    [JsonObject("display"), XmlRoot("display")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("display")]
+#endif
+    [XmlRoot("display")]
     public sealed class Display : DatItem<Data.Models.Metadata.Display>
     {
         #region Properties

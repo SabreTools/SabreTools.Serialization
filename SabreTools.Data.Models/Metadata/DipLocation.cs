@@ -1,10 +1,15 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
-    [JsonObject("diplocation"), XmlRoot("diplocation")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("diplocation")]
+#endif
+    [XmlRoot("diplocation")]
     public class DipLocation : DatItem, ICloneable, IEquatable<DipLocation>
     {
         #region Properties
