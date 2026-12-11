@@ -114,16 +114,16 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
-        public void Extract_CDDAFileListedTwice_WritesItOnce()
+        public void Extract_CDDAFileListedTwice_WritesEach()
         {
-            // As for other files, a second record of the same extent is not written again
+            // As for other files, a second record of the same extent is written under its own name
             byte[] image = BuildImage(5,
                 ("TRACK02.CDA", DataSectors, 5 * BlockLength, NoFlags, XASystemUse(0x4111)),
                 ("TRACK2.CDA", DataSectors, 5 * BlockLength, NoFlags, XASystemUse(0x4111)));
             string outputDirectory = Extract(image, expected: true);
 
             Assert.Equal(Wave(RawSectors(image, DataSectors, 5)), File.ReadAllBytes(Path.Combine(outputDirectory, "TRACK02.CDA")));
-            Assert.False(File.Exists(Path.Combine(outputDirectory, "TRACK2.CDA")));
+            Assert.Equal(Wave(RawSectors(image, DataSectors, 5)), File.ReadAllBytes(Path.Combine(outputDirectory, "TRACK2.CDA")));
             Directory.Delete(outputDirectory, recursive: true);
         }
 
