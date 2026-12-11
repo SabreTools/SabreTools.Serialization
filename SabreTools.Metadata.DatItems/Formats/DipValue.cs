@@ -1,12 +1,17 @@
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents one ListXML dipvalue
     /// </summary>
-    [JsonObject("dipvalue"), XmlRoot("dipvalue")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("dipvalue")]
+#endif
+    [XmlRoot("dipvalue")]
     public sealed class DipValue : DatItem<Data.Models.Metadata.DipValue>
     {
         #region Properties

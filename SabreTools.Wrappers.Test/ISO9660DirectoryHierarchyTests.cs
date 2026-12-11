@@ -227,12 +227,10 @@ namespace SabreTools.Wrappers.Test
         public void Extract_DirectoryWithAssociatedFileOfEarlierHierarchy_IsCreated()
         {
             // The supplementary volume descriptor records the associated file of README as the file Read me in resource.frk
-            var associatedFile = FileEntry("README", 41);
-            associatedFile.FileFlags = FileFlags.ASSOCIATED_FILE;
             var directories = new Dictionary<int, FileExtent>
             {
                 [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("MACAPP", 30)),
-                [30] = Listing(30, PrimaryRootDirectory, associatedFile, FileEntry("README", 40)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("README", 41, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 40)),
                 [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Mac application", 32, Unicode)),
                 [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Read me", 40, Unicode), DirectoryEntry("resource.frk", 33, Unicode)),
                 [33] = Listing(33, 32, FileEntry("Read me", 41, Unicode)),
@@ -241,6 +239,100 @@ namespace SabreTools.Wrappers.Test
             string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
 
             Assert.True(Directory.Exists(Path.Combine(outputDirectory, "MACAPP")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_DirectoryWithFileBeforeAssociatedFileOfEarlierHierarchy_IsCreated()
+        {
+            // ICON comes before the associated file of README, the supplementary volume descriptor records all three
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("MACAPP", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("ICON", 42), FileEntry("README", 41, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Mac application", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Icon", 42, Unicode), FileEntry("Read me", 40, Unicode), DirectoryEntry("resource.frk", 33, Unicode)),
+                [33] = Listing(33, 32, FileEntry("Read me", 41, Unicode)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.True(Directory.Exists(Path.Combine(outputDirectory, "MACAPP")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_DirectoryWithAssociatedFileWrittenFromEarlierHierarchy_IsNotCreated()
+        {
+            // The supplementary volume descriptor records the associated file of README as the associated file of Read me
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("MACAPP", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("README", 41, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Mac application", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Read me", 41, Unicode, flags: FileFlags.ASSOCIATED_FILE), FileEntry("Read me", 40, Unicode)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "Mac application", "Mac application/Read me", "Mac application/Read me.associated" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_DirectoryWithAssociatedFileRecordedTwice_IsCreated()
+        {
+            // The primary volume descriptor records the associated file of README twice
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("MACAPP", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("README", 41, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 41, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Mac application", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Read me", 41, Unicode, flags: FileFlags.ASSOCIATED_FILE), FileEntry("Read me", 40, Unicode)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.True(Directory.Exists(Path.Combine(outputDirectory, "MACAPP")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_DirectoryWithAssociatedFilesWithoutTheirFiles_IsNotCreated()
+        {
+            // ICON and TRASH only have an associated file, the associated file of README follows ICON and TRASH is the last record
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("MACAPP", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("ICON", 42, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 41, flags: FileFlags.ASSOCIATED_FILE), FileEntry("README", 40), FileEntry("TRASH", 43, flags: FileFlags.ASSOCIATED_FILE)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Mac application", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Icon", 42, Unicode, flags: FileFlags.ASSOCIATED_FILE), FileEntry("Read me", 41, Unicode, flags: FileFlags.ASSOCIATED_FILE), FileEntry("Read me", 40, Unicode), FileEntry("Trash", 43, Unicode, flags: FileFlags.ASSOCIATED_FILE)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "Mac application", "Mac application/Icon.associated", "Mac application/Read me", "Mac application/Read me.associated", "Mac application/Trash.associated" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_DirectoryRecordingItself_IsCreated()
+        {
+            // BGM records itself as LOOP_BACK_TO_BGM, so it is extracted into itself until the path is too long
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("BGM", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("THEME.WAV", 40), DirectoryEntry("LOOP_BACK_TO_BGM", 30)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Background music", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Theme.wav", 40, Unicode)),
+            };
+
+            var iso = new ISO9660(CreateVolume(directories), CreateData());
+            string outputDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            Directory.CreateDirectory(outputDirectory);
+
+            Assert.ThrowsAny<IOException>(() => iso.Extract(outputDirectory, includeDebug: false));
+            Assert.True(Directory.Exists(Path.Combine(outputDirectory, "BGM")));
             Directory.Delete(outputDirectory, recursive: true);
         }
 

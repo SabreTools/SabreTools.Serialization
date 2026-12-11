@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.Atari7800
 {
@@ -7,6 +10,9 @@ namespace SabreTools.Data.Models.Atari7800
     /// </summary>
     /// <see href="https://7800.8bitdev.org/index.php/A78_Header_Specification"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<AudioDevice>))]
+#endif
     public enum AudioDevice : ushort
     {
         #region POKEY location
@@ -64,6 +70,9 @@ namespace SabreTools.Data.Models.Atari7800
     /// </summary>
     /// <see href="https://7800.8bitdev.org/index.php/A78_Header_Specification"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CartType>))]
+#endif
     public enum CartType : ushort
     {
         /// <summary>
@@ -151,6 +160,9 @@ namespace SabreTools.Data.Models.Atari7800
     /// Controller type
     /// </summary>
     /// <see href="https://7800.8bitdev.org/index.php/A78_Header_Specification"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ControllerType>))]
+#endif
     public enum ControllerType : byte
     {
         /// <summary>
@@ -224,6 +236,9 @@ namespace SabreTools.Data.Models.Atari7800
     /// </summary>
     /// <see href="https://7800.8bitdev.org/index.php/A78_Header_Specification"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Interrupt>))]
+#endif
     public enum Interrupt : ushort
     {
         None = 0b00000000,
@@ -248,6 +263,9 @@ namespace SabreTools.Data.Models.Atari7800
     /// Mapper (v4+ only)
     /// </summary>
     /// <see href="https://7800.8bitdev.org/index.php/A78_Header_Specification"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Mapper>))]
+#endif
     public enum Mapper : byte
     {
         Linear = 0,
@@ -262,6 +280,9 @@ namespace SabreTools.Data.Models.Atari7800
     /// </summary>
     /// <see href="https://7800.8bitdev.org/index.php/A78_Header_Specification"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<MapperOptions>))]
+#endif
     public enum MapperOptions : byte
     {
         #region Linear
@@ -337,6 +358,9 @@ namespace SabreTools.Data.Models.Atari7800
     /// Save device
     /// </summary>
     /// <see href="https://7800.8bitdev.org/index.php/A78_Header_Specification"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SaveDevice>))]
+#endif
     public enum SaveDevice : byte
     {
         None = 0b00000000,
@@ -355,6 +379,9 @@ namespace SabreTools.Data.Models.Atari7800
     /// <summary>
     /// Slot passthrough device
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SlotPassthroughDevice>))]
+#endif
     public enum SlotPassthroughDevice : byte
     {
         None = 0b00000000,
@@ -366,6 +393,9 @@ namespace SabreTools.Data.Models.Atari7800
     /// </summary>
     /// <see href="https://7800.8bitdev.org/index.php/A78_Header_Specification"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<TVType>))]
+#endif
     public enum TVType : byte
     {
         NTSC = 0b00000000,

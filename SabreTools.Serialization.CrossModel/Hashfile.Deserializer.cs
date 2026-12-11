@@ -140,12 +140,7 @@ namespace SabreTools.Serialization.CrossModel
                 SpamSum = hash == HashType.SpamSum
                     ? Array.ConvertAll(roms, ConvertToSpamSum)
                     : null,
-#if NET7_0_OR_GREATER
                 BLAKE3 = hash == HashType.BLAKE3
-#else
-                // HACK because BLAKE3 is not supported below .NET 7
-                BLAKE3 = hash == HashType.CRC1_ZERO
-#endif
                     ? Array.ConvertAll(roms, ConvertToBLAKE3)
                     : null,
             };

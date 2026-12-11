@@ -1,8 +1,14 @@
 ﻿using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.N3DS
 {
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ARM9AccessControlDescriptors>))]
+#endif
     public enum ARM9AccessControlDescriptors : byte
     {
         MountNandRoot = 0x01,
@@ -18,6 +24,9 @@ namespace SabreTools.Data.Models.N3DS
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ARM11LSCFlag0>))]
+#endif
     public enum ARM11LSCFlag0 : byte
     {
         IdealProcessor = 0x01 | 0x02,
@@ -38,6 +47,9 @@ namespace SabreTools.Data.Models.N3DS
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ARM11LSCFlag1>))]
+#endif
     public enum ARM11LSCFlag1 : byte
     {
         EnableL2Cache = 0x01,
@@ -45,6 +57,9 @@ namespace SabreTools.Data.Models.N3DS
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ARM11LSCFlag2>))]
+#endif
     public enum ARM11LSCFlag2 : byte
     {
         /// <summary>
@@ -59,6 +74,9 @@ namespace SabreTools.Data.Models.N3DS
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<BitMasks>))]
+#endif
     public enum BitMasks : byte
     {
         FixedCryptoKey = 0x01,
@@ -67,6 +85,9 @@ namespace SabreTools.Data.Models.N3DS
         NewKeyYGenerator = 0x20,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ContentIndex>))]
+#endif
     public enum ContentIndex : ushort
     {
         /// <summary>
@@ -85,6 +106,9 @@ namespace SabreTools.Data.Models.N3DS
         DLPChildContainer = 0x0002,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ContentPlatform>))]
+#endif
     public enum ContentPlatform : byte
     {
         CTR = 0x01,
@@ -92,6 +116,9 @@ namespace SabreTools.Data.Models.N3DS
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ContentType>))]
+#endif
     public enum ContentType : byte
     {
         Data = 0x01,
@@ -102,6 +129,9 @@ namespace SabreTools.Data.Models.N3DS
         Trial = 0x10,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CryptoMethod>))]
+#endif
     public enum CryptoMethod : byte
     {
         Original = 0x00,
@@ -111,6 +141,9 @@ namespace SabreTools.Data.Models.N3DS
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FilesystemAccessInfo>))]
+#endif
     public enum FilesystemAccessInfo : ulong
     {
         CategorySystemApplication = 0x1,
@@ -137,6 +170,9 @@ namespace SabreTools.Data.Models.N3DS
         SeedDB = 0x200000, // Introduced in 9.6.0-X FIRM. Home Menu has this bit set starting with 9.6.0-X.
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FilesystemType>))]
+#endif
     public enum FilesystemType : ulong
     {
         None = 0,
@@ -145,6 +181,9 @@ namespace SabreTools.Data.Models.N3DS
         AGB_FIRMSave = 4,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<MediaCardDeviceType>))]
+#endif
     public enum MediaCardDeviceType : byte
     {
         NORFlash = 0x01,
@@ -152,11 +191,17 @@ namespace SabreTools.Data.Models.N3DS
         BT = 0x03,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<MediaPlatformIndex>))]
+#endif
     public enum MediaPlatformIndex : byte
     {
         CTR = 0x01,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<MediaTypeIndex>))]
+#endif
     public enum MediaTypeIndex : byte
     {
         InnerDevice = 0x00,
@@ -165,6 +210,9 @@ namespace SabreTools.Data.Models.N3DS
         ExtendedDevice = 0x03,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<NCCHFlags>))]
+#endif
     public enum NCCHFlags
     {
         CryptoMethod = 0x03,
@@ -174,6 +222,9 @@ namespace SabreTools.Data.Models.N3DS
         BitMasks = 0x07,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<NCSDFlags>))]
+#endif
     public enum NCSDFlags
     {
         BackupWriteWaitTime = 0x00,
@@ -184,6 +235,9 @@ namespace SabreTools.Data.Models.N3DS
         MediaCardDevice2X = 0x07,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<PublicKeyType>))]
+#endif
     public enum PublicKeyType : uint
     {
         RSA_4096 = 0x00000000,
@@ -191,6 +245,9 @@ namespace SabreTools.Data.Models.N3DS
         EllipticCurve = 0x02000000,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ResourceLimitCategory>))]
+#endif
     public enum ResourceLimitCategory : byte
     {
         APPLICATION = 0,
@@ -199,7 +256,10 @@ namespace SabreTools.Data.Models.N3DS
         OTHER = 3,
     }
 
-    // Note: These are reversed because of how C# reads values
+    /// <remarks>Note: These are reversed because of how C# reads values</remarks>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SignatureType>))]
+#endif
     public enum SignatureType : uint
     {
         RSA_4096_SHA1 = 0x00000100,
@@ -211,6 +271,9 @@ namespace SabreTools.Data.Models.N3DS
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<StorageInfoOtherAttributes>))]
+#endif
     public enum StorageInfoOtherAttributes : byte
     {
         NotUseROMFS = 0x01,
@@ -218,6 +281,9 @@ namespace SabreTools.Data.Models.N3DS
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<TMDContentType>))]
+#endif
     public enum TMDContentType : ushort
     {
         Encrypted = 0x0001,
@@ -228,6 +294,9 @@ namespace SabreTools.Data.Models.N3DS
     }
 
     /// <see href="https://github.com/azahar-emu/azahar/blob/master/src/common/zstd_compression.h"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Z3DSMetadataItemType>))]
+#endif
     public enum Z3DSMetadataItemType : byte
     {
         /// <summary>

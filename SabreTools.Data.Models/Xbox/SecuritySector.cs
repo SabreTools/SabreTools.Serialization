@@ -1,9 +1,18 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.Xbox
 {
     /// <summary>
     /// XGD1 security sector data
     /// </summary>
     /// <see href="https://github.com/Deterous/ParseXboxMetadata/blob/main/docs/Structure%20of%20XGD1%20SS%20and%20DMI.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(SecuritySectorXGD1))]
+    [JsonDerivedType(typeof(SecuritySectorXGD2))]
+    [JsonDerivedType(typeof(SecuritySectorXGD3))]
+#endif
     public abstract class SecuritySector
     {
         #region PFI Common Data

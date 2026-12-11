@@ -1,17 +1,30 @@
 using System.Text;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Data.Models.MicrosoftCabinet;
 using SabreTools.Text.Extensions;
 
 namespace SabreTools.Wrappers
 {
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonSerializable(typeof(Cabinet))]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
+    internal partial class MicrosoftCabinetCabinetPrinterContext : JsonSerializerContext { }
+#endif
+
     public partial class MicrosoftCabinet : IPrintable
     {
-#if NETCOREAPP
-        /// <inheritdoc/>
-        public string ExportJSON(bool recursive) => System.Text.Json.JsonSerializer.Serialize(Model, _jsonSerializerOptions);
-#else
+#if NET20 || NET35 || NET40 || NET452
         /// <inheritdoc/>
         public string ExportJSON(bool recursive) => Newtonsoft.Json.JsonConvert.SerializeObject(Model, _jsonSerializerOptions);
+#else
+        /// <inheritdoc/>
+        public string ExportJSON(bool recursive)
+        {
+            var typeInfo = MicrosoftCabinetCabinetPrinterContext.Default.Cabinet;
+            return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
+        }
 #endif
 
         /// <inheritdoc/>

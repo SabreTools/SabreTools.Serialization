@@ -1,4 +1,8 @@
-﻿namespace SabreTools.Data.Models.COFF.SymbolTableEntries
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
+namespace SabreTools.Data.Models.COFF.SymbolTableEntries
 {
     /// <summary>
     /// The symbol table in this section is inherited from the traditional
@@ -28,5 +32,14 @@
     /// symbolic information in Visual C++ debug format in the debug sections.
     /// </summary>
     /// <see href="https://learn.microsoft.com/en-us/windows/win32/debug/pe-format"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(CLRTokenDefinition))]
+    [JsonDerivedType(typeof(Descriptor))]
+    [JsonDerivedType(typeof(FileRecord))]
+    [JsonDerivedType(typeof(FunctionDefinition))]
+    [JsonDerivedType(typeof(SectionDefinition))]
+    [JsonDerivedType(typeof(StandardRecord))]
+    [JsonDerivedType(typeof(WeakExternal))]
+#endif
     public abstract class BaseEntry { }
 }

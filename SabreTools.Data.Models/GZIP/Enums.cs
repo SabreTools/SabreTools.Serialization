@@ -1,8 +1,14 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.GZIP
 {
     /// <see href="https://www.ietf.org/rfc/rfc1952.txt"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CompressionMethod>))]
+#endif
     public enum CompressionMethod : byte
     {
         RESERVED0 = 0,
@@ -19,6 +25,9 @@ namespace SabreTools.Data.Models.GZIP
 
     /// <see href="https://www.ietf.org/rfc/rfc1952.txt"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ExtraFlags>))]
+#endif
     public enum ExtraFlags : byte
     {
         /// <summary>
@@ -34,6 +43,9 @@ namespace SabreTools.Data.Models.GZIP
 
     /// <see href="https://www.ietf.org/rfc/rfc1952.txt"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Flags>))]
+#endif
     public enum Flags : byte
     {
         /// <summary>
@@ -69,6 +81,9 @@ namespace SabreTools.Data.Models.GZIP
     /// <summary>
     /// TorrentGZ alternative header types
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<HeaderFileType>))]
+#endif
     public enum HeaderFileType
     {
         // Archive
@@ -93,6 +108,9 @@ namespace SabreTools.Data.Models.GZIP
     }
 
     /// <see href="https://www.ietf.org/rfc/rfc1952.txt"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<OperatingSystem>))]
+#endif
     public enum OperatingSystem : byte
     {
         /// <summary>

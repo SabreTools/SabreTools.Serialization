@@ -1,8 +1,14 @@
 ﻿using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.LinearExecutable
 {
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<BundleType>))]
+#endif
     public enum BundleType : byte
     {
         /// <summary>
@@ -40,6 +46,9 @@ namespace SabreTools.Data.Models.LinearExecutable
         ParameterTypingInformationPresent = 0x80,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ByteOrder>))]
+#endif
     public enum ByteOrder : byte
     {
         /// <summary>
@@ -54,6 +63,9 @@ namespace SabreTools.Data.Models.LinearExecutable
         BE = 0x01,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CPUType>))]
+#endif
     public enum CPUType : ushort
     {
         /// <summary>
@@ -102,6 +114,9 @@ namespace SabreTools.Data.Models.LinearExecutable
         MIPSMarkIII = 0x42,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<DebugFormatType>))]
+#endif
     public enum DebugFormatType : byte
     {
         /// <summary>
@@ -125,6 +140,9 @@ namespace SabreTools.Data.Models.LinearExecutable
         OS2PM32Bit = 0x04,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<DirectiveNumber>))]
+#endif
     public enum DirectiveNumber : ushort
     {
         /// <summary>
@@ -162,6 +180,9 @@ namespace SabreTools.Data.Models.LinearExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<EntryFlags>))]
+#endif
     public enum EntryFlags : byte
     {
         /// <summary>
@@ -176,6 +197,9 @@ namespace SabreTools.Data.Models.LinearExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FixupRecordSourceType>))]
+#endif
     public enum FixupRecordSourceType : byte
     {
         /// <summary>
@@ -252,6 +276,9 @@ namespace SabreTools.Data.Models.LinearExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FixupRecordTargetFlags>))]
+#endif
     public enum FixupRecordTargetFlags : byte
     {
         /// <summary>
@@ -327,6 +354,9 @@ namespace SabreTools.Data.Models.LinearExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ForwarderFlags>))]
+#endif
     public enum ForwarderFlags : byte
     {
         /// <summary>
@@ -341,6 +371,9 @@ namespace SabreTools.Data.Models.LinearExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ModuleFlags>))]
+#endif
     public enum ModuleFlags : uint
     {
         /// <summary>
@@ -488,6 +521,9 @@ namespace SabreTools.Data.Models.LinearExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ObjectFlags>))]
+#endif
     public enum ObjectFlags : ushort
     {
         /// <summary>
@@ -590,6 +626,9 @@ namespace SabreTools.Data.Models.LinearExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ObjectPageFlags>))]
+#endif
     public enum ObjectPageFlags : ushort
     {
         /// <summary>
@@ -618,6 +657,9 @@ namespace SabreTools.Data.Models.LinearExecutable
         RangeOfPages = 0x0004,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<OperatingSystem>))]
+#endif
     public enum OperatingSystem : ushort
     {
         /// <summary>
@@ -646,6 +688,9 @@ namespace SabreTools.Data.Models.LinearExecutable
         Windows386 = 0x04,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ResourceTableEntryType>))]
+#endif
     public enum ResourceTableEntryType : uint
     {
         /// <summary>
@@ -664,6 +709,9 @@ namespace SabreTools.Data.Models.LinearExecutable
         FONT = 0x544e4f46,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<WordOrder>))]
+#endif
     public enum WordOrder : byte
     {
         /// <summary>

@@ -1,9 +1,15 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.InstallShieldCabinet
 {
     /// <remarks>i6comp02</remarks>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ComponentStatus>))]
+#endif
     public enum ComponentStatus : ushort
     {
         /// <summary>
@@ -24,6 +30,9 @@ namespace SabreTools.Data.Models.InstallShieldCabinet
 
     /// <see href="https://github.com/twogood/unshield/blob/main/lib/cabfile.h"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FileFlags>))]
+#endif
     public enum FileFlags : ushort
     {
         FILE_SPLIT = 1,
@@ -34,6 +43,9 @@ namespace SabreTools.Data.Models.InstallShieldCabinet
 
     /// <remarks>i6comp02</remarks>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FileGroupAttributes>))]
+#endif
     public enum FileGroupAttributes : ushort
     {
         /// <summary>
@@ -69,6 +81,9 @@ namespace SabreTools.Data.Models.InstallShieldCabinet
 
     /// <remarks>i6comp02</remarks>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FileGroupFlags>))]
+#endif
     public enum FileGroupFlags : uint
     {
         /// <summary>
@@ -93,6 +108,9 @@ namespace SabreTools.Data.Models.InstallShieldCabinet
     }
 
     /// <see href="https://github.com/twogood/unshield/blob/main/lib/cabfile.h"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<LinkFlags>))]
+#endif
     public enum LinkFlags : byte
     {
         LINK_NONE = 0,

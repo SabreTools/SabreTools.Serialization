@@ -2,6 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Data.Extensions;
 using SabreTools.Data.Models.ISO9660;
 using SabreTools.Matching;
@@ -10,6 +13,12 @@ using SabreTools.Text.Extensions;
 
 namespace SabreTools.Wrappers
 {
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonSerializable(typeof(Volume))]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
+    internal partial class ISO9660VolumePrinterContext : JsonSerializerContext { }
+#endif
+
     public partial class ISO9660 : IPrintable
     {
         #region Printing State
@@ -21,12 +30,16 @@ namespace SabreTools.Wrappers
 
         #endregion
 
-#if NETCOREAPP
-        /// <inheritdoc/>
-        public string ExportJSON(bool recursive) => System.Text.Json.JsonSerializer.Serialize(Model, _jsonSerializerOptions);
-#else
+#if NET20 || NET35 || NET40 || NET452
         /// <inheritdoc/>
         public string ExportJSON(bool recursive) => Newtonsoft.Json.JsonConvert.SerializeObject(Model, _jsonSerializerOptions);
+#else
+        /// <inheritdoc/>
+        public string ExportJSON(bool recursive)
+        {
+            var typeInfo = ISO9660VolumePrinterContext.Default.Volume;
+            return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
+        }
 #endif
 
         /// <inheritdoc/>

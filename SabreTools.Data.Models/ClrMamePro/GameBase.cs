@@ -1,9 +1,18 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.ClrMamePro
 {
     /// <summary>
     /// Base class to unify the various game-like types
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(Game))]
+    [JsonDerivedType(typeof(Machine))]
+    [JsonDerivedType(typeof(Resource))]
+    [JsonDerivedType(typeof(Set))]
+#endif
     public abstract class GameBase
     {
         /// <remarks>name</remarks>

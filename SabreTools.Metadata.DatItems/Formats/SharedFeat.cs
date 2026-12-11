@@ -1,12 +1,17 @@
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents one shared feature object
     /// </summary>
-    [JsonObject("sharedfeat"), XmlRoot("sharedfeat")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("sharedfeat")]
+#endif
+    [XmlRoot("sharedfeat")]
     public sealed class SharedFeat : DatItem<Data.Models.Metadata.SharedFeat>
     {
         #region Properties

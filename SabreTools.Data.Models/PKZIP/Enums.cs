@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 #pragma warning disable CA1069 // Enums values should not be duplicated
 /// <see href="https://pkware.cachefly.net/webdocs/casestudies/APPNOTE.TXT"/>
@@ -6,6 +9,9 @@ using System;
 namespace SabreTools.Data.Models.PKZIP
 {
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ActionsReactions>))]
+#endif
     public enum ActionsReactions : uint
     {
         /// <summary>
@@ -209,6 +215,9 @@ namespace SabreTools.Data.Models.PKZIP
         Reserved31 = 0b1000_0000_0000_0000_0000_0000_0000_0000,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<AS400ExtraFieldAttributeFieldCode>))]
+#endif
     public enum AS400ExtraFieldAttributeFieldCode : ushort
     {
         /// <summary>
@@ -290,6 +299,9 @@ namespace SabreTools.Data.Models.PKZIP
         GZIPTwoWords = 0x4001,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CompressionMethod>))]
+#endif
     public enum CompressionMethod : ushort
     {
         /// <summary>
@@ -435,6 +447,9 @@ namespace SabreTools.Data.Models.PKZIP
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<GeneralPurposeBitFlags>))]
+#endif
     public enum GeneralPurposeBitFlags : ushort
     {
         /// <summary>
@@ -571,6 +586,9 @@ namespace SabreTools.Data.Models.PKZIP
         PKWAREReserved = 0b1000_0000_0000_0000,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<HeaderID>))]
+#endif
     public enum HeaderID : ushort
     {
         /// <summary>
@@ -868,6 +886,9 @@ namespace SabreTools.Data.Models.PKZIP
         #endregion
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<HostSystem>))]
+#endif
     public enum HostSystem : byte
     {
         /// <summary>
@@ -974,6 +995,9 @@ namespace SabreTools.Data.Models.PKZIP
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<InternalFileAttributes>))]
+#endif
     public enum InternalFileAttributes : ushort
     {
         /// <summary>
@@ -1005,6 +1029,9 @@ namespace SabreTools.Data.Models.PKZIP
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<RecordedTimeFlag>))]
+#endif
     public enum RecordedTimeFlag : byte
     {
         None = 0,
@@ -1017,6 +1044,9 @@ namespace SabreTools.Data.Models.PKZIP
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ZipItInternalSettings>))]
+#endif
     public enum ZipItInternalSettings : ushort
     {
         /// <summary>
@@ -1101,6 +1131,9 @@ namespace SabreTools.Data.Models.PKZIP
         Reserved15 = 0b1000_0000_0000_0000,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ZOSExtraFieldAttributeFieldCode>))]
+#endif
     public enum ZOSExtraFieldAttributeFieldCode : ushort
     {
         /// <summary>

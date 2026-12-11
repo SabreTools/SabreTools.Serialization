@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.ISO9660
 {
@@ -7,6 +10,9 @@ namespace SabreTools.Data.Models.ISO9660
     /// All values 4-254 are reserved
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-119_5th_edition_december_2024.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<VolumeDescriptorType>))]
+#endif
     public enum VolumeDescriptorType : byte
     {
         /// <summary>
@@ -47,6 +53,9 @@ namespace SabreTools.Data.Models.ISO9660
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-119_5th_edition_december_2024.pdf"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FileFlags>))]
+#endif
     public enum FileFlags : byte
     {
         /// <summary>
@@ -109,6 +118,9 @@ namespace SabreTools.Data.Models.ISO9660
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-119_5th_edition_december_2024.pdf"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<VolumeFlags>))]
+#endif
     public enum VolumeFlags : byte
     {
         /// <summary>
@@ -125,6 +137,9 @@ namespace SabreTools.Data.Models.ISO9660
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-119_5th_edition_december_2024.pdf"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Permissions>))]
+#endif
     public enum Permissions : ushort
     {
         /// <summary>
@@ -179,6 +194,9 @@ namespace SabreTools.Data.Models.ISO9660
     /// 128-255 (0x80-FF): System Use
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-119_5th_edition_december_2024.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<RecordFormat>))]
+#endif
     public enum RecordFormat : byte
     {
         /// <summary>
@@ -207,6 +225,9 @@ namespace SabreTools.Data.Models.ISO9660
     /// 3-255 (0x03-FF): Reserved by ISO9660
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-119_5th_edition_december_2024.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<RecordAttributes>))]
+#endif
     public enum RecordAttributes : byte
     {
         /// <summary>
