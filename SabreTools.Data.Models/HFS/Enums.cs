@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.HFS
 {
@@ -6,6 +9,9 @@ namespace SabreTools.Data.Models.HFS
     /// Type of a catalog record (cdrType)
     /// </summary>
     /// <see href="https://developer.apple.com/library/archive/documentation/mac/Files/Files-105.html"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CatalogRecordType>))]
+#endif
     public enum CatalogRecordType : byte
     {
         /// <summary>
@@ -33,6 +39,9 @@ namespace SabreTools.Data.Models.HFS
     /// Fork of an extents overflow key (xkrFkType)
     /// </summary>
     /// <see href="https://developer.apple.com/library/archive/documentation/mac/Files/Files-106.html"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ForkType>))]
+#endif
     public enum ForkType : byte
     {
         /// <summary>
@@ -50,6 +59,9 @@ namespace SabreTools.Data.Models.HFS
     /// Type of a B*-tree node (ndType)
     /// </summary>
     /// <see href="https://developer.apple.com/library/archive/documentation/mac/Files/Files-104.html"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<NodeType>))]
+#endif
     public enum NodeType : sbyte
     {
         /// <summary>
@@ -78,6 +90,9 @@ namespace SabreTools.Data.Models.HFS
     /// </summary>
     /// <see href="https://developer.apple.com/library/archive/documentation/mac/Toolbox/Toolbox-464.html"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FinderFlags>))]
+#endif
     public enum FinderFlags : ushort
     {
         /// <summary>
