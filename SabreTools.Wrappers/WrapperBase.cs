@@ -64,9 +64,9 @@ namespace SabreTools.Wrappers
             get
             {
 #if NETCOREAPP3_1
-                var serializer = new System.Text.Json.JsonSerializerOptions { WriteIndented = true };
+                var serializer = new System.Text.Json.JsonSerializerOptions();
 #else
-                var serializer = new System.Text.Json.JsonSerializerOptions { IncludeFields = true, WriteIndented = true };
+                var serializer = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
 #endif
                 serializer.Converters.Add(new ConcreteAbstractSerializer());
                 serializer.Converters.Add(new ConcreteInterfaceSerializer());
