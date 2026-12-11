@@ -49,8 +49,6 @@ namespace SabreTools.Wrappers
                 {
                     Formatting = Newtonsoft.Json.Formatting.Indented,
                 };
-                // TODO: Figure out how to port ConcreteAbstractSerializer
-                // TODO: Figure out how to port ConcreteInterfaceSerializer
                 serializer.Converters.Add(new Newtonsoft.Json.Converters.StringEnumConverter());
                 return serializer;
             }
