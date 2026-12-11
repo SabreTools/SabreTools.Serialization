@@ -68,8 +68,10 @@ namespace SabreTools.Wrappers
 #else
                 var serializer = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
 #endif
-                serializer.Converters.Add(new ConcreteAbstractSerializer());
-                serializer.Converters.Add(new ConcreteInterfaceSerializer());
+
+                // TODO: Figure out if the contexts make this unneeded
+                // serializer.Converters.Add(new ConcreteAbstractSerializer());
+                // serializer.Converters.Add(new ConcreteInterfaceSerializer());
 
                 // TODO: Figure out how to use the typed variant of this in all required places
                 serializer.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
