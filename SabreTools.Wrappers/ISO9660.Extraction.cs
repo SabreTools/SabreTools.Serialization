@@ -25,6 +25,11 @@ namespace SabreTools.Wrappers
         private readonly Dictionary<int, uint> extractedFiles = [];
 
         /// <summary>
+        /// List of files extracted from the directory hierarchies before the current one, by their sector offset
+        /// </summary>
+        private readonly HashSet<int> earlierExtractedFiles = [];
+
+        /// <summary>
         /// List of multi-extent files written, by their FileIdentifier
         /// </summary>
         /// <remarks>Used as last-extent has mutli-extent flag=0</remarks>
@@ -92,6 +97,13 @@ namespace SabreTools.Wrappers
                 var encoding = Encoding.UTF8;
                 if (vd is SupplementaryVolumeDescriptor)
                     encoding = Encoding.BigEndianUnicode;
+
+                // Note the files extracted from the directory hierarchies before this one
+                earlierExtractedFiles.Clear();
+                foreach (int extractedLocation in extractedFiles.Keys)
+                {
+                    earlierExtractedFiles.Add(extractedLocation);
+                }
 
                 // Extract all files within root directory hierarchy
                 allExtracted &= ExtractExtent(rootDirectoryRecord.ExtentLocation.LittleEndian, encoding, blockLength, outputDirectory, includeDebug);
@@ -210,7 +222,9 @@ namespace SabreTools.Wrappers
                     if (includeDebug) Console.WriteLine($"Extracting to directory: {outputPath}");
 
                     // Create directory (even if empty)
-                    if (!string.IsNullOrEmpty(outputPath) && !Directory.Exists(outputPath))
+                    // Note: A directory whose files were all extracted from an earlier directory hierarchy is skipped
+                    // Note: A directory with an ambiguous extent location is always created, as both extents are extracted
+                    if (!string.IsNullOrEmpty(outputPath) && !Directory.Exists(outputPath) && (!dr.ExtentLocation.IsValid || !IsExtractedDirectory(dr.ExtentLocation.LittleEndian)))
                         Directory.CreateDirectory(outputPath);
 
                     // Recursively extract from LittleEndian extent location
@@ -285,13 +299,90 @@ namespace SabreTools.Wrappers
                         if (includeDebug) Console.WriteLine($"Extracting to directory: {outputPath}");
 
                         // Create directory (even if empty)
-                        if (!Directory.Exists(outputPath))
+                        // Note: A directory whose files were all extracted from an earlier directory hierarchy is skipped
+                        if (!Directory.Exists(outputPath) && !IsExtractedDirectory(extentLocation))
                             Directory.CreateDirectory(outputPath);
 
                         ExtractExtent(extentLocation, encoding, blockLength, outputPath, includeDebug);
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Check if all files of a directory were extracted from an earlier directory hierarchy
+        /// </summary>
+        /// <param name="extentLocation">Extent location of the directory</param>
+        /// <returns>True if the directory and its subdirectories have files and all of them were extracted from an earlier directory hierarchy, false otherwise</returns>
+        /// <remarks>Such a directory is the record of an extracted directory in another directory hierarchy, like the primary volume's record of a Joliet directory</remarks>
+        private bool IsExtractedDirectory(int extentLocation)
+        {
+            return HasOnlyEarlierExtractedFiles(extentLocation, [], out bool hasFiles) && hasFiles;
+        }
+
+        /// <summary>
+        /// Check if all files of a directory and its subdirectories were extracted from an earlier directory hierarchy
+        /// </summary>
+        /// <param name="extentLocation">Extent location of the directory</param>
+        /// <param name="checkedDirectories">Extent locations of the directories checked so far</param>
+        /// <param name="hasFiles">True if the directory or a subdirectory has a file, only complete if the return value is true</param>
+        /// <returns>False if a file was not extracted from an earlier directory hierarchy or a directory is reached again, true otherwise</returns>
+        private bool HasOnlyEarlierExtractedFiles(int extentLocation, HashSet<int> checkedDirectories, out bool hasFiles)
+        {
+            hasFiles = false;
+            if (!DirectoryDescriptors.TryGetValue(extentLocation, out FileExtent? value) || value is not DirectoryExtent dir)
+                return true;
+
+            // The checked directory is created if a directory is reached again, like a directory that records itself
+            // as its subdirectory
+            if (!checkedDirectories.Add(extentLocation))
+                return false;
+
+            var records = dir.DirectoryRecords;
+            for (int i = 0; i < records.Length; i++)
+            {
+                var dr = records[i];
+#if NET20 || NET35
+                if ((dr.FileFlags & FileFlags.DIRECTORY) != 0)
+#else
+                if (dr.FileFlags.HasFlag(FileFlags.DIRECTORY))
+#endif
+                {
+                    // Don't check up or self
+                    if (dr.FileIdentifier.EqualsExactly(Constants.CurrentDirectory) || dr.FileIdentifier.EqualsExactly(Constants.ParentDirectory))
+                        continue;
+
+                    if (!HasOnlyEarlierExtractedFiles(dr.ExtentLocation.LittleEndian, checkedDirectories, out bool subdirectoryHasFiles))
+                        return false;
+
+                    hasFiles |= subdirectoryHasFiles;
+                }
+#if NET20 || NET35
+                else if ((dr.FileFlags & FileFlags.ASSOCIATED_FILE) != 0)
+#else
+                else if (dr.FileFlags.HasFlag(FileFlags.ASSOCIATED_FILE))
+#endif
+                {
+                    // An associated file that was already written is not written again, unless the record after it has
+                    // its name and was not extracted from an earlier directory hierarchy
+                    bool fileFollows = i + 1 < records.Length && records[i + 1].FileIdentifier.EqualsExactly(dr.FileIdentifier);
+                    if (!extractedAssociatedFileLocations.Contains(dr.ExtentLocation.LittleEndian)
+                        || (fileFollows && !earlierExtractedFiles.Contains(records[i + 1].ExtentLocation.LittleEndian)))
+                    {
+                        return false;
+                    }
+                }
+                else if (earlierExtractedFiles.Contains(dr.ExtentLocation.LittleEndian))
+                {
+                    hasFiles = true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /// <summary>
