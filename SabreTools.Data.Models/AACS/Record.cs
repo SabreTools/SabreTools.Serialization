@@ -1,3 +1,6 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Numerics;
 
 namespace SabreTools.Data.Models.AACS
@@ -12,6 +15,18 @@ namespace SabreTools.Data.Models.AACS
     /// byte comes first in the record.
     /// </summary>
     /// <see href="https://aacsla.com/wp-content/uploads/2019/02/AACS_Spec_Common_Final_0953.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(CopyrightRecord))]
+    [JsonDerivedType(typeof(DriveRevocationListRecord))]
+    [JsonDerivedType(typeof(EndOfMediaKeyBlockRecord))]
+    [JsonDerivedType(typeof(ExplicitSubsetDifferenceRecord))]
+    [JsonDerivedType(typeof(GenericRecord))]
+    [JsonDerivedType(typeof(HostRevocationListRecord))]
+    [JsonDerivedType(typeof(MediaKeyDataRecord))]
+    [JsonDerivedType(typeof(SubsetDifferenceIndexRecord))]
+    [JsonDerivedType(typeof(TypeAndVersionRecord))]
+    [JsonDerivedType(typeof(VerifyMediaKeyRecord))]
+#endif
     public abstract class Record
     {
         /// <summary>

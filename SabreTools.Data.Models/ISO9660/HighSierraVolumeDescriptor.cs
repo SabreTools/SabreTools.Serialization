@@ -1,3 +1,6 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Numerics;
 
 namespace SabreTools.Data.Models.ISO9660
@@ -13,6 +16,11 @@ namespace SabreTools.Data.Models.ISO9660
     /// Identifier is set to Constants.HighSierraIdentifier ("CDROM")
     /// </remarks>
     /// <see href="https://github.com/torvalds/linux/blob/master/include/uapi/linux/iso_fs.h"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(HighSierraGenericVolumeDescriptor))]
+    [JsonDerivedType(typeof(HighSierraPrimaryVolumeDescriptor))]
+    [JsonDerivedType(typeof(HighSierraVolumeDescriptorSetTerminator))]
+#endif
     public abstract class HighSierraVolumeDescriptor : VolumeDescriptor
     {
         /// <summary>

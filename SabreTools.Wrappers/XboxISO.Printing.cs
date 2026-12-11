@@ -8,8 +8,12 @@ using SabreTools.Text.Extensions;
 namespace SabreTools.Wrappers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonSerializable(typeof(Data.Models.ISO9660.DirectoryRecord), TypeInfoPropertyName = "ISO9660DirectoryRecord")]
+    [JsonSerializable(typeof(Data.Models.ISO9660.FileFlags), TypeInfoPropertyName = "ISO9660FileFlags")]
     [JsonSerializable(typeof(Data.Models.ISO9660.Volume), TypeInfoPropertyName = "ISO9660Volume")]
     [JsonSerializable(typeof(Data.Models.ISO9660.VolumeDescriptor), TypeInfoPropertyName = "ISO9660VolumeDescriptor")]
+    [JsonSerializable(typeof(Data.Models.XDVDFS.DirectoryRecord), TypeInfoPropertyName = "XDVDFSDirectoryRecord")]
+    [JsonSerializable(typeof(Data.Models.XDVDFS.FileFlags), TypeInfoPropertyName = "XDVDFSDFileFlags")]
     [JsonSerializable(typeof(Data.Models.XDVDFS.Volume), TypeInfoPropertyName = "XDVDFSVolume")]
     [JsonSerializable(typeof(Data.Models.XDVDFS.VolumeDescriptor), TypeInfoPropertyName = "XDVDFSVolumeDescriptor")]
     [JsonSerializable(typeof(DiscImage))]
