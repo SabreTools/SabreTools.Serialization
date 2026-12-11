@@ -191,6 +191,83 @@ namespace SabreTools.Serialization.Readers.Test
         }
 
         [Fact]
+        public void Deserialize_RootDirectoryOnlyInPathTable_ParsesIt()
+        {
+            // The root directory record points to sector 20, which holds no directory,
+            // the path table at sector 18 starts with the root directory at sector 22, which holds SUB at sector 30
+            byte[] image = new byte[32 * 2048];
+            WriteVolumeDescriptorSet(image, 20, 18, 22);
+            int offset = WritePathTableRecord(image, 18 * 2048, [0], 22, 1);
+            WritePathTableRecord(image, offset, Encoding.ASCII.GetBytes("SUB"), 30, 1);
+            WriteDirectory(image, 22, ("SUB", 30, FileFlags.DIRECTORY));
+            WriteDirectory(image, 30);
+            var deserializer = new ISO9660();
+
+            var actual = deserializer.Deserialize(new MemoryStream(image));
+
+            Assert.NotNull(actual);
+            Assert.Equal(new[] { 22, 30 }, actual.DirectoryDescriptors.Keys.OrderBy(k => k));
+        }
+
+        [Fact]
+        public void Deserialize_NoDirectory_Null()
+        {
+            // Neither the root directory record nor the path table points to a directory
+            byte[] image = new byte[32 * 2048];
+            WriteVolumeDescriptorSet(image, 20, 18, 10);
+            WritePathTableRecord(image, 18 * 2048, [0], 22, 1);
+            var deserializer = new ISO9660();
+
+            var actual = deserializer.Deserialize(new MemoryStream(image));
+
+            Assert.Null(actual);
+        }
+
+        [Fact]
+        public void PathTableBelongsTo_RootDirectoryNotRead_True()
+        {
+            // The path table starts with sector 22, the root directory at sector 20 was not read
+            var vdSet = new VolumeDescriptor[] { CreatePrimaryVolumeDescriptor(20) };
+            var rootDirectoryRecord = ((PrimaryVolumeDescriptor)vdSet[0]).RootDirectoryRecord;
+
+            bool actual = ISO9660.PathTableBelongsTo(CreatePathTableGroup(22, 30).PathTableL!, rootDirectoryRecord, vdSet, []);
+
+            Assert.True(actual);
+        }
+
+        [Fact]
+        public void PathTableBelongsTo_RootDirectoryRead_False()
+        {
+            // The path table starts with sector 22, the root directory at sector 20 was read
+            var vdSet = new VolumeDescriptor[] { CreatePrimaryVolumeDescriptor(20) };
+            var rootDirectoryRecord = ((PrimaryVolumeDescriptor)vdSet[0]).RootDirectoryRecord;
+            var directories = new Dictionary<int, FileExtent> { [20] = new DirectoryExtent() };
+
+            bool actual = ISO9660.PathTableBelongsTo(CreatePathTableGroup(22, 30).PathTableL!, rootDirectoryRecord, vdSet, directories);
+
+            Assert.False(actual);
+        }
+
+        [Fact]
+        public void PathTableBelongsTo_RootDirectoryOfOtherVolumeDescriptor_False()
+        {
+            // The path table starts with the root directory of the primary volume descriptor at sector 20,
+            // the root directory of the supplementary volume descriptor at sector 24 was not read
+            var svd = new SupplementaryVolumeDescriptor
+            {
+                LogicalBlockSize = 2048,
+                RootDirectoryRecord = CreatePrimaryVolumeDescriptor(24).RootDirectoryRecord,
+            };
+
+            var vdSet = new VolumeDescriptor[] { CreatePrimaryVolumeDescriptor(20), svd };
+            var directories = new Dictionary<int, FileExtent> { [20] = new DirectoryExtent() };
+
+            bool actual = ISO9660.PathTableBelongsTo(CreatePathTableGroup(20, 30).PathTableL!, svd.RootDirectoryRecord, vdSet, directories);
+
+            Assert.False(actual);
+        }
+
+        [Fact]
         public void ParsePathTableDirectories_DirectoryOnlyInPathTable_ParsesItsHierarchy()
         {
             // The root directory at sector 20 holds A at sector 21 but not HIDDEN at sector 30,
