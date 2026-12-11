@@ -658,7 +658,7 @@ namespace SabreTools.Wrappers
         /// the file or directory, so that a directory is found again under that name, and a name of only periods and
         /// spaces is replaced with "_" characters.
         /// </remarks>
-        private static string GetSafeName(string name)
+        internal static string GetSafeName(string name)
         {
             if (name == "." || name == "..")
                 return new string('_', name.Length);
