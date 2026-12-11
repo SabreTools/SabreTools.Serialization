@@ -10,7 +10,7 @@ namespace SabreTools.Wrappers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonSerializable(typeof(Cart))]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class Atari7800CartPrinterContext : JsonSerializerContext { }
 #endif
 
@@ -23,7 +23,7 @@ namespace SabreTools.Wrappers
         /// <inheritdoc/>
         public string ExportJSON(bool recursive)
         {
-            var typeInfo = new Atari7800CartPrinterContext(_jsonSerializerOptions).Cart;
+            var typeInfo = Atari7800CartPrinterContext.Default.Cart;
             return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif

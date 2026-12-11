@@ -30,7 +30,7 @@ namespace SabreTools.Wrappers
     [JsonSerializable(typeof(Data.Models.PortableExecutable.Import.AddressTableEntry[]), TypeInfoPropertyName = "ImportAddressTableEntryArray")]
     [JsonSerializable(typeof(Data.Models.PortableExecutable.Resource.DirectoryTable), TypeInfoPropertyName = "ResourceDirectoryTable")]
     [JsonSerializable(typeof(Executable), TypeInfoPropertyName = "PortableExecutable")]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class PortableExecutableExecutablePrinterContext : JsonSerializerContext { }
 #endif
 
@@ -43,7 +43,7 @@ namespace SabreTools.Wrappers
         /// <inheritdoc/>
         public string ExportJSON(bool recursive)
         {
-            var typeInfo = new PortableExecutableExecutablePrinterContext(_jsonSerializerOptions).PortableExecutable;
+            var typeInfo = PortableExecutableExecutablePrinterContext.Default.PortableExecutable;
             return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif

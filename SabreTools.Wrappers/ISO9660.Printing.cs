@@ -15,7 +15,7 @@ namespace SabreTools.Wrappers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonSerializable(typeof(Volume))]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class ISO9660VolumePrinterContext : JsonSerializerContext { }
 #endif
 
@@ -37,7 +37,7 @@ namespace SabreTools.Wrappers
         /// <inheritdoc/>
         public string ExportJSON(bool recursive)
         {
-            var typeInfo = new ISO9660VolumePrinterContext(_jsonSerializerOptions).Volume;
+            var typeInfo = ISO9660VolumePrinterContext.Default.Volume;
             return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif

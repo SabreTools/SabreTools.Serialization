@@ -10,7 +10,7 @@ namespace SabreTools.Wrappers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonSerializable(typeof(Cabinet))]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class InstallShieldCabinetCabinetPrinterContext : JsonSerializerContext { }
 #endif
 
@@ -23,7 +23,7 @@ namespace SabreTools.Wrappers
         /// <inheritdoc/>
         public string ExportJSON(bool recursive)
         {
-            var typeInfo = new InstallShieldCabinetCabinetPrinterContext(_jsonSerializerOptions).Cabinet;
+            var typeInfo = InstallShieldCabinetCabinetPrinterContext.Default.Cabinet;
             return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif

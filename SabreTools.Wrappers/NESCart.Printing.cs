@@ -10,7 +10,7 @@ namespace SabreTools.Wrappers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonSerializable(typeof(Cart))]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class NESCartPrinterContext : JsonSerializerContext { }
 #endif
 
@@ -23,7 +23,7 @@ namespace SabreTools.Wrappers
         /// <inheritdoc/>
         public string ExportJSON(bool recursive)
         {
-            var typeInfo = new NESCartPrinterContext(_jsonSerializerOptions).Cart;
+            var typeInfo = NESCartPrinterContext.Default.Cart;
             return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif

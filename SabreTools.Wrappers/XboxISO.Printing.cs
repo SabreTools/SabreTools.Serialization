@@ -17,7 +17,7 @@ namespace SabreTools.Wrappers
     [JsonSerializable(typeof(Data.Models.XDVDFS.Volume), TypeInfoPropertyName = "XDVDFSVolume")]
     [JsonSerializable(typeof(Data.Models.XDVDFS.VolumeDescriptor), TypeInfoPropertyName = "XDVDFSVolumeDescriptor")]
     [JsonSerializable(typeof(DiscImage))]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class XboxISODiscImagePrinterContext : JsonSerializerContext { }
 #endif
 
@@ -30,7 +30,7 @@ namespace SabreTools.Wrappers
         /// <inheritdoc/>
         public string ExportJSON(bool recursive)
         {
-            var typeInfo = new XboxISODiscImagePrinterContext(_jsonSerializerOptions).DiscImage;
+            var typeInfo = XboxISODiscImagePrinterContext.Default.DiscImage;
             return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif

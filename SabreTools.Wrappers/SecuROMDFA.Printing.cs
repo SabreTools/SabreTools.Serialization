@@ -9,7 +9,7 @@ namespace SabreTools.Wrappers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonSerializable(typeof(DFAFile))]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class SecuROMDFAFilePrinterContext : JsonSerializerContext { }
 #endif
 
@@ -22,7 +22,7 @@ namespace SabreTools.Wrappers
         /// <inheritdoc/>
         public string ExportJSON(bool recursive)
         {
-            var typeInfo = new SecuROMDFAFilePrinterContext(_jsonSerializerOptions).DFAFile;
+            var typeInfo = SecuROMDFAFilePrinterContext.Default.DFAFile;
             return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif

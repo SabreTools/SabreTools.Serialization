@@ -8,7 +8,7 @@ namespace SabreTools.Wrappers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonSerializable(typeof(Data.Models.BDPlus.SVM))]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class BDPlusSVMPrinterContext : JsonSerializerContext { }
 #endif
 
@@ -21,7 +21,7 @@ namespace SabreTools.Wrappers
         /// <inheritdoc/>
         public string ExportJSON(bool recursive)
         {
-            var typeInfo = new BDPlusSVMPrinterContext(_jsonSerializerOptions).SVM;
+            var typeInfo = BDPlusSVMPrinterContext.Default.SVM;
             return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif

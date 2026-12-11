@@ -36,8 +36,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         protected readonly ReadOnlyViewStream _dataSource;
 
-#pragma warning disable IDE1006 // Naming Styles
 #if NET20 || NET35 || NET40 || NET452
+#pragma warning disable IDE1006 // Naming Styles
         /// <summary>
         /// JSON serializer options for output printing
         /// </summary>
@@ -55,31 +55,8 @@ namespace SabreTools.Wrappers
                 return serializer;
             }
         }
-#else
-        /// <summary>
-        /// JSON serializer options for output printing
-        /// </summary>
-        protected static System.Text.Json.JsonSerializerOptions _jsonSerializerOptions
-        {
-            get
-            {
-#if NETCOREAPP3_1
-                var serializer = new System.Text.Json.JsonSerializerOptions();
-#else
-                var serializer = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
-#endif
-
-                // TODO: Figure out if the contexts make this unneeded
-                // serializer.Converters.Add(new ConcreteAbstractSerializer());
-
-                // TODO: Figure out how to use the typed variant of this in all required places
-                serializer.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
-
-                return serializer;
-            }
-        }
-#endif
 #pragma warning restore IDE1006
+#endif
 
         /// <summary>
         /// Lock for accessing <see cref="_dataSource"/>

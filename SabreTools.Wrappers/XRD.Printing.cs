@@ -10,7 +10,7 @@ namespace SabreTools.Wrappers
     [JsonSerializable(typeof(Data.Models.XboxExecutable.Certificate), TypeInfoPropertyName = "XboxExecutableCertificate")]
     [JsonSerializable(typeof(Data.Models.XenonExecutable.Certificate), TypeInfoPropertyName = "XenonExecutableCertificate")]
     [JsonSerializable(typeof(Data.Models.XRD.File))]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class XRDFilePrinterContext : JsonSerializerContext { }
 #endif
 
@@ -23,7 +23,7 @@ namespace SabreTools.Wrappers
         /// <inheritdoc/>
         public string ExportJSON(bool recursive)
         {
-            var typeInfo = new XRDFilePrinterContext(_jsonSerializerOptions).File;
+            var typeInfo = XRDFilePrinterContext.Default.File;
             return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif

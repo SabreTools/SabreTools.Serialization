@@ -11,7 +11,7 @@ namespace SabreTools.Wrappers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonSerializable(typeof(Header))]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class CHDHeaderPrinterContext : JsonSerializerContext { }
 #endif
 
@@ -24,7 +24,7 @@ namespace SabreTools.Wrappers
         /// <inheritdoc/>
         public string ExportJSON(bool recursive)
         {
-            var typeInfo = new CHDHeaderPrinterContext(_jsonSerializerOptions).Header;
+            var typeInfo = CHDHeaderPrinterContext.Default.Header;
             return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif

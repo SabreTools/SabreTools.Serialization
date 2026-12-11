@@ -10,7 +10,7 @@ namespace SabreTools.Wrappers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonSerializable(typeof(File))]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class GCFFilePrinterContext : JsonSerializerContext { }
 #endif
 
@@ -23,7 +23,7 @@ namespace SabreTools.Wrappers
         /// <inheritdoc/>
         public string ExportJSON(bool recursive)
         {
-            var typeInfo = new GCFFilePrinterContext(_jsonSerializerOptions).File;
+            var typeInfo = GCFFilePrinterContext.Default.File;
             return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif

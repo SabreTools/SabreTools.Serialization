@@ -9,7 +9,7 @@ namespace SabreTools.Wrappers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonSerializable(typeof(Executable), TypeInfoPropertyName = "LinearExecutable")]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class LinearExecutableExecutablePrinterContext : JsonSerializerContext { }
 #endif
 
@@ -22,7 +22,7 @@ namespace SabreTools.Wrappers
         /// <inheritdoc/>
         public string ExportJSON(bool recursive)
         {
-            var typeInfo = new LinearExecutableExecutablePrinterContext(_jsonSerializerOptions).LinearExecutable;
+            var typeInfo = LinearExecutableExecutablePrinterContext.Default.LinearExecutable;
             return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif
