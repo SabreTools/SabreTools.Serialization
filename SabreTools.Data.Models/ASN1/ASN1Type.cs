@@ -1,4 +1,7 @@
 ﻿using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 #pragma warning disable CA1069 // Enums values should not be duplicated
 namespace SabreTools.Data.Models.ASN1
@@ -7,6 +10,9 @@ namespace SabreTools.Data.Models.ASN1
     /// ASN.1 type indicators
     /// </summary>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ASN1Type>))]
+#endif
     public enum ASN1Type : byte
     {
         #region Types

@@ -1,8 +1,15 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.Metadata
 {
     /// <summary>
     /// Determine the blit type
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Blit>))]
+#endif
     public enum Blit
     {
         /// <summary>"plain"</summary>
@@ -15,6 +22,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine the chip type
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ChipType>))]
+#endif
     public enum ChipType
     {
         /// <summary>"cpu"</summary>
@@ -27,6 +37,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine the control type
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ControlType>))]
+#endif
     public enum ControlType
     {
         /// <summary>"joy"</summary>
@@ -78,6 +91,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine the device type
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<DeviceType>))]
+#endif
     public enum DeviceType
     {
         /// <summary>"unknown"</summary>
@@ -147,6 +163,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine the display type
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<DisplayType>))]
+#endif
     public enum DisplayType
     {
         /// <summary>"raster"</summary>
@@ -168,6 +187,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine the endianness
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Endianness>))]
+#endif
     public enum Endianness
     {
         /// <summary>"big"</summary>
@@ -180,6 +202,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine the emulation status
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FeatureStatus>))]
+#endif
     public enum FeatureStatus
     {
         /// <summary>"unemulated"</summary>
@@ -192,6 +217,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine the feature type
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FeatureType>))]
+#endif
     public enum FeatureType
     {
         /// <summary>"protection"</summary>
@@ -240,6 +268,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine the status of the item
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ItemStatus>))]
+#endif
     public enum ItemStatus
     {
         /// <summary>"none", "no"</summary>
@@ -264,6 +295,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine what type of file an item is
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ItemType>))]
+#endif
     public enum ItemType
     {
         /// <summary>
@@ -322,6 +356,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine the loadflag value
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<LoadFlag>))]
+#endif
     public enum LoadFlag
     {
         /// <summary>"load16_byte"</summary>
@@ -370,6 +407,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determines merging tag handling for DAT output
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<MergingFlag>))]
+#endif
     public enum MergingFlag
     {
         /// <summary>"none"</summary>
@@ -400,6 +440,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determines nodump tag handling for DAT output
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<NodumpFlag>))]
+#endif
     public enum NodumpFlag
     {
         /// <summary>"none"</summary>
@@ -418,6 +461,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine which OpenMSX subtype an item is
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<OpenMSXSubType>))]
+#endif
     public enum OpenMSXSubType
     {
         /// <summary>"rom"</summary>
@@ -433,6 +479,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determines packing tag handling for DAT output
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<PackingFlag>))]
+#endif
     public enum PackingFlag
     {
         /// <summary>"none"</summary>
@@ -472,6 +521,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine relation of value to condition
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Relation>))]
+#endif
     public enum Relation
     {
         /// <summary>"eq"</summary>
@@ -496,6 +548,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine display rotation
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Rotation>))]
+#endif
     public enum Rotation
     {
         /// <summary>0</summary>
@@ -514,6 +569,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine machine runnable status
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Runnable>))]
+#endif
     public enum Runnable
     {
         /// <summary>"no"</summary>
@@ -529,6 +587,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine software list status
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SoftwareListStatus>))]
+#endif
     public enum SoftwareListStatus
     {
         /// <summary>"none"</summary>
@@ -544,6 +605,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine machine support status
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Supported>))]
+#endif
     public enum Supported
     {
         /// <summary>"no", "unsupported"</summary>
@@ -559,6 +623,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine driver support statuses
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SupportStatus>))]
+#endif
     public enum SupportStatus
     {
         /// <summary>"good"</summary>
@@ -577,6 +644,9 @@ namespace SabreTools.Data.Models.Metadata
     /// <summary>
     /// Determine area width
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Width>))]
+#endif
     public enum Width
     {
         /// <summary>8</summary>

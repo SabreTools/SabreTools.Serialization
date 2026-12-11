@@ -1,8 +1,14 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.DVD
 {
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ProgramChainCategory>))]
+#endif
     public enum ProgramChainCategory : byte
     {
         MenuTypeTitle = 0x02,
@@ -10,6 +16,9 @@ namespace SabreTools.Data.Models.DVD
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<TitleType>))]
+#endif
     public enum TitleType : byte
     {
         /// <summary>

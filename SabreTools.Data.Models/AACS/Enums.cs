@@ -1,5 +1,12 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.AACS
 {
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<MediaKeyBlockType>))]
+#endif
     public enum MediaKeyBlockType : uint
     {
         /// <summary>
@@ -43,6 +50,9 @@ namespace SabreTools.Data.Models.AACS
         Type21 = 0x48151003,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<RecordType>))]
+#endif
     public enum RecordType : byte
     {
         EndOfMediaKeyBlock = 0x02,

@@ -1,9 +1,15 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 #pragma warning disable CA1069 // Enums values should not be duplicated
 namespace SabreTools.Data.Models.BSP
 {
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_(GoldSrc)"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<BspContents>))]
+#endif
     public enum BspContents : int
     {
         CONTENTS_EMPTY = -1,
@@ -25,6 +31,9 @@ namespace SabreTools.Data.Models.BSP
 
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_flags_(Source)"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<VbspContents>))]
+#endif
     public enum VbspContents : uint
     {
         /// <summary>
@@ -223,6 +232,9 @@ namespace SabreTools.Data.Models.BSP
 
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_(Source)"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<DispTriTag>))]
+#endif
     public enum DispTriTag : ushort
     {
         DISPTRI_TAG_SURFACE = 0x01,
@@ -233,6 +245,9 @@ namespace SabreTools.Data.Models.BSP
     }
 
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_(Source)"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<EmitType>))]
+#endif
     public enum EmitType
     {
         /// <summary>
@@ -269,6 +284,9 @@ namespace SabreTools.Data.Models.BSP
     }
 
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_(GoldSrc)"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<BspLumpType>))]
+#endif
     public enum BspLumpType : int
     {
         /// <summary>
@@ -385,6 +403,9 @@ namespace SabreTools.Data.Models.BSP
     }
 
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_(Source)"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<VbspLumpType>))]
+#endif
     public enum VbspLumpType : int
     {
         /// <summary>
@@ -820,6 +841,9 @@ namespace SabreTools.Data.Models.BSP
     }
 
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_(GoldSrc)"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<PlaneType>))]
+#endif
     public enum PlaneType : int
     {
         // Plane is perpendicular to given axis
@@ -835,6 +859,9 @@ namespace SabreTools.Data.Models.BSP
 
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_(Source)/Static_prop_flags"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<StaticPropFlags>))]
+#endif
     public enum StaticPropFlags : uint
     {
         /// <summary>
@@ -897,6 +924,9 @@ namespace SabreTools.Data.Models.BSP
 
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_(Source)/Static_prop_flags"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<StaticPropFlagsEx>))]
+#endif
     public enum StaticPropFlagsEx : uint
     {
         /// <summary>
@@ -917,6 +947,9 @@ namespace SabreTools.Data.Models.BSP
 
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_flags_(Source)"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SurfaceFlag>))]
+#endif
     public enum SurfaceFlag : uint
     {
         /// <summary>
@@ -1023,6 +1056,9 @@ namespace SabreTools.Data.Models.BSP
 
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_(GoldSrc)"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<TextureFlag>))]
+#endif
     public enum TextureFlag : uint
     {
         /// <summary>

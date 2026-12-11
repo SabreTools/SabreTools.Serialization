@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.PCEngineCDROM
 {
@@ -6,6 +9,9 @@ namespace SabreTools.Data.Models.PCEngineCDROM
     /// Opening Mode flags
     /// </summary>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<OpenMode>))]
+#endif
     public enum OpenMode : byte
     {
         /// <summary>
