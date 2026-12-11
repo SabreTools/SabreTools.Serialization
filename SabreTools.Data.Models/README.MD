@@ -10,6 +10,7 @@ Below is a list of all existing namespaces with the `SabreTools.Data.Models` pre
 | --- | --- |
 | `AACS` | AACS media key block |
 | `AdvancedInstaller` | Caphyon Advanced Installer SFX |
+| `ApplePartitionMap` | Apple partition map (APM) |
 | `ArchiveDotOrg` | archive.org metadata files |
 | `ASN1` | ASN.1 type/length/value |
 | `Atari7800` | Atari 7800 carts |
@@ -36,6 +37,7 @@ Below is a list of all existing namespaces with the `SabreTools.Data.Models` pre
 | `GCF` | Half-Life Game Cache File (GCF) |
 | `GZIP` | gzip archive |
 | `Hashfile` | Individual hash metadata file formats |
+| `HFS` | Hierarchical File System (HFS) |
 | `InstallShieldArchiveV3` | InstallShield archive V3 (.z) |
 | `InstallShieldCabinet` | InstallShield cabinet (IS-CAB) |
 | `InstallShieldExecutable` | InstallShield Executable SFX |
@@ -126,6 +128,9 @@ Not all of this information was able to be gathered directly from the files in q
 | [IBM Documentation](https://www.ibm.com/docs/en) | TAR |
 | [IETF](https://www.ietf.org/) | GZIP |
 | [Independent Commodore Library](https://petlibrary.tripod.com/) | PKZIP |
+| [Inside Macintosh: Devices](https://developer.apple.com/library/archive/documentation/mac/Devices/Devices-2.html) | ApplePartitionMap |
+| [Inside Macintosh: Files](https://developer.apple.com/library/archive/documentation/mac/Files/Files-2.html) | HFS |
+| [IOStorageFamily](https://github.com/apple-oss-distributions/IOStorageFamily) | ApplePartitionMap |
 | [Joe Tsai](https://github.com/dsnet/compress/blob/master/doc/bzip2-format.pdf) | BZip2 |
 | [Ladislav Zezula](http://zezula.net/en/tools/main.html) | MoPaQ |
 | [libaacs](https://code.videolan.org/videolan/libaacs/) | AACS |
