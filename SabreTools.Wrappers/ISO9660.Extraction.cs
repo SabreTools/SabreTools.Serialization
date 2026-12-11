@@ -189,7 +189,7 @@ namespace SabreTools.Wrappers
             }
 
             // Mark the file as extracted
-            extractedFiles.Add(extentLocation, dr.ExtentLength);
+            writtenFiles[extentLocation] = dr.ExtentLength;
 
             if (sectorsToWrite < sectorCount)
             {
