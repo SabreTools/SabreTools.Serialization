@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 /// <remarks>
 /// Information sourced from http://web.archive.org/web/20070221154246/http://www.goldenhawk.com/download/cdrwin.pdf
@@ -8,6 +11,9 @@ namespace SabreTools.Data.Models.CueSheets
     /// <summary>
     /// Density area of a GD-ROM
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CueDensityArea>))]
+#endif
     public enum CueDensityArea
     {
         /// <summary>
@@ -29,6 +35,9 @@ namespace SabreTools.Data.Models.CueSheets
     /// <summary>
     /// The audio or data file’s filetype
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CueFileType>))]
+#endif
     public enum CueFileType
     {
         /// <summary>
@@ -60,6 +69,9 @@ namespace SabreTools.Data.Models.CueSheets
     /// <summary>
     /// Track datatype
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CueTrackDataType>))]
+#endif
     public enum CueTrackDataType
     {
         /// <summary>
@@ -107,6 +119,9 @@ namespace SabreTools.Data.Models.CueSheets
     /// Special subcode flags within a track
     /// </summary>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CueTrackFlag>))]
+#endif
     public enum CueTrackFlag
     {
         /// <summary>

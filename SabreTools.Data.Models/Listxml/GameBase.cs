@@ -1,3 +1,6 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 using System.Xml;
 using System.Xml.Serialization;
 using SabreTools.Data.Models.Metadata;
@@ -7,6 +10,10 @@ namespace SabreTools.Data.Models.Listxml
     /// <summary>
     /// Base class to unify the various game-like types
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(Game))]
+    [JsonDerivedType(typeof(Machine))]
+#endif
     public abstract class GameBase
     {
         [Required]

@@ -1,6 +1,13 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.PlayJ
 {
     /// <see href="http://www.playj.com/static/genreindex_XX.html"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Genre>))]
+#endif
     public enum Genre
     {
         /// <summary>
@@ -87,6 +94,9 @@ namespace SabreTools.Data.Models.PlayJ
     // TODO: Fill out the remaining subgenres from the wayback machine
     /// <see href="http://playj.com/static/subgenre_XX.html"/>
     /// <remarks>Every subgenre is uniquely associated with a genre</remarks>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Subgenre>))]
+#endif
     public enum Subgenre : byte
     {
         /// <summary>

@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.OperaFS
 {
@@ -7,6 +10,9 @@ namespace SabreTools.Data.Models.OperaFS
     /// Formerly mapped 0x01 to DATA_DISC but this was not used by 3DO, so was remapped for M2 discs
     /// </summary>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<VolumeFlags>))]
+#endif
     public enum VolumeFlags : byte
     {
         /// <summary>
@@ -47,6 +53,9 @@ namespace SabreTools.Data.Models.OperaFS
     /// Directory record flag values
     /// </summary>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<DirectoryRecordFlags>))]
+#endif
     public enum DirectoryRecordFlags : uint
     {
         /// <summary>

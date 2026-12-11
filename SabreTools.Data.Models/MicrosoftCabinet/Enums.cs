@@ -1,7 +1,13 @@
 ﻿using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.MicrosoftCabinet
 {
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CompressionType>))]
+#endif
     public enum CompressionType : ushort
     {
         /// <summary>
@@ -31,6 +37,9 @@ namespace SabreTools.Data.Models.MicrosoftCabinet
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FileAttributes>))]
+#endif
     public enum FileAttributes : ushort
     {
         /// <summary>
@@ -64,6 +73,9 @@ namespace SabreTools.Data.Models.MicrosoftCabinet
         NAME_IS_UTF = 0x0100,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FolderIndex>))]
+#endif
     public enum FolderIndex : ushort
     {
         /// <summary>
@@ -92,6 +104,9 @@ namespace SabreTools.Data.Models.MicrosoftCabinet
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<HeaderFlags>))]
+#endif
     public enum HeaderFlags : ushort
     {
         /// <summary>

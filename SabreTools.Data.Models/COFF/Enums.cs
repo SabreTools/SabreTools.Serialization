@@ -1,9 +1,15 @@
 ﻿using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 #pragma warning disable CA1069 // Enums values should not be duplicated
 namespace SabreTools.Data.Models.COFF
 {
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Characteristics>))]
+#endif
     public enum Characteristics : ushort
     {
         /// <summary>
@@ -103,6 +109,9 @@ namespace SabreTools.Data.Models.COFF
         IMAGE_FILE_BYTES_REVERSED_HI = 0x8000,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<MachineType>))]
+#endif
     public enum MachineType : ushort
     {
         /// <summary>
@@ -241,6 +250,9 @@ namespace SabreTools.Data.Models.COFF
         IMAGE_FILE_MACHINE_WCEMIPSV2 = 0x0169,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<OptionalHeaderMagicNumber>))]
+#endif
     public enum OptionalHeaderMagicNumber : ushort
     {
         ROMImage = 0x0107,
@@ -250,6 +262,9 @@ namespace SabreTools.Data.Models.COFF
         PE32Plus = 0x020B,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<RelocationType>))]
+#endif
     public enum RelocationType : ushort
     {
         #region x64 Processors
@@ -1233,6 +1248,9 @@ namespace SabreTools.Data.Models.COFF
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SectionFlags>))]
+#endif
     public enum SectionFlags : uint
     {
         /// <summary>
@@ -1441,6 +1459,9 @@ namespace SabreTools.Data.Models.COFF
         IMAGE_SCN_MEM_WRITE = 0x80000000,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SectionNumber>))]
+#endif
     public enum SectionNumber : short
     {
         /// <summary>
@@ -1465,6 +1486,9 @@ namespace SabreTools.Data.Models.COFF
         IMAGE_SYM_DEBUG = -2,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<StorageClass>))]
+#endif
     public enum StorageClass : byte
     {
         /// <summary>
@@ -1619,6 +1643,9 @@ namespace SabreTools.Data.Models.COFF
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SymbolType>))]
+#endif
     public enum SymbolType : ushort
     {
         #region Simple (Base) Data Type

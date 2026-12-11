@@ -1,9 +1,17 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.PlayJ
 {
     /// <summary>
     /// PlayJ audio header / CDS entry header
     /// </summary>
     /// <remarks>V1 and V2 variants exist</remarks>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(AudioHeaderV1))]
+    [JsonDerivedType(typeof(AudioHeaderV2))]
+#endif
     public abstract class AudioHeader
     {
         /// <summary>

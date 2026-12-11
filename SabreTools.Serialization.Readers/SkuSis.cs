@@ -13,12 +13,9 @@ using static SabreTools.Data.Models.VDF.Constants;
 namespace SabreTools.Serialization.Readers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
-    /// <summary>
-    /// Generic serialization context
-    /// </summary>
     [JsonSerializable(typeof(Data.Models.VDF.SkuSis))]
     [JsonSourceGenerationOptions(WriteIndented = true)]
-    internal partial class DataModelsVDFSkuSisReaderContext : JsonSerializerContext { }
+    internal partial class VDFSkuSisReaderContext : JsonSerializerContext { }
 #endif
 
     /// <remarks>
@@ -84,7 +81,7 @@ namespace SabreTools.Serialization.Readers
             /// Type info for the serializing type
             /// </summary>
             internal override JsonTypeInfo<Data.Models.VDF.SkuSis> GetTypeInfo()
-                => DataModelsVDFSkuSisReaderContext.Default.SkuSis;
+                => VDFSkuSisReaderContext.Default.SkuSis;
 #endif
 
             #endregion

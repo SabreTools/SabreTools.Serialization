@@ -1,9 +1,18 @@
 using System.Text;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Data.Models.SecuROM;
 using SabreTools.Text.Extensions;
 
 namespace SabreTools.Wrappers
 {
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonSerializable(typeof(DFAFile))]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
+    internal partial class SecuROMDFAFilePrinterContext : JsonSerializerContext { }
+#endif
+
     public partial class SecuROMDFA : IPrintable
     {
 #if NET20 || NET35 || NET40 || NET452
@@ -11,7 +20,11 @@ namespace SabreTools.Wrappers
         public string ExportJSON(bool recursive) => Newtonsoft.Json.JsonConvert.SerializeObject(Model, _jsonSerializerOptions);
 #else
         /// <inheritdoc/>
-        public string ExportJSON(bool recursive) => System.Text.Json.JsonSerializer.Serialize(Model, _jsonSerializerOptions);
+        public string ExportJSON(bool recursive)
+        {
+            var typeInfo = SecuROMDFAFilePrinterContext.Default.DFAFile;
+            return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
+        }
 #endif
 
         /// <inheritdoc/>

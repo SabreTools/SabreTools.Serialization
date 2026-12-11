@@ -1,3 +1,7 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.ISO9660
 {
     /// <summary>
@@ -6,6 +10,19 @@ namespace SabreTools.Data.Models.ISO9660
     /// The first 7 bytes are a fixed header, the remaining bytes are application specific
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-119_5th_edition_december_2024.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(BaseVolumeDescriptor))]
+    [JsonDerivedType(typeof(BootRecordVolumeDescriptor))]
+    [JsonDerivedType(typeof(GenericVolumeDescriptor))]
+    [JsonDerivedType(typeof(HighSierraGenericVolumeDescriptor))]
+    [JsonDerivedType(typeof(HighSierraPrimaryVolumeDescriptor))]
+    [JsonDerivedType(typeof(HighSierraVolumeDescriptor))]
+    [JsonDerivedType(typeof(HighSierraVolumeDescriptorSetTerminator))]
+    [JsonDerivedType(typeof(PrimaryVolumeDescriptor))]
+    [JsonDerivedType(typeof(SupplementaryVolumeDescriptor))]
+    [JsonDerivedType(typeof(VolumeDescriptorSetTerminator))]
+    [JsonDerivedType(typeof(VolumePartitionDescriptor))]
+#endif
     public abstract class VolumeDescriptor
     {
         /// <summary>

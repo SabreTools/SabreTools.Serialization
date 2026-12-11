@@ -1,9 +1,16 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.NES
 {
     /// <summary>
     /// Console Type
     /// </summary>
     /// <remarks>Actually only 2 bits (bits 0-1 of flag 7)</remarks>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ConsoleType>))]
+#endif
     public enum ConsoleType : byte
     {
         /// <summary>
@@ -30,6 +37,9 @@ namespace SabreTools.Data.Models.NES
     /// <summary>
     /// CPU/PPU Timing
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CPUPPUTiming>))]
+#endif
     public enum CPUPPUTiming : byte
     {
         /// <summary>
@@ -56,6 +66,9 @@ namespace SabreTools.Data.Models.NES
     /// <summary>
     /// Default Expansion Device
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<DefaultExpansionDevice>))]
+#endif
     public enum DefaultExpansionDevice : byte
     {
         /// <summary>
@@ -465,6 +478,9 @@ namespace SabreTools.Data.Models.NES
     /// Extended Console Type
     /// </summary>
     /// <remarks>Actually only 4 bits (bits 0-3 of flag 13)</remarks>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ExtendedConsoleType>))]
+#endif
     public enum ExtendedConsoleType : byte
     {
         /// <summary>
@@ -552,6 +568,9 @@ namespace SabreTools.Data.Models.NES
     /// Nametable arrangement
     /// </summary>
     /// <remarks>Actually only 1 bit (bit 0 of flag 6)</remarks>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<NametableArrangement>))]
+#endif
     public enum NametableArrangement : byte
     {
         /// <summary>
@@ -571,6 +590,9 @@ namespace SabreTools.Data.Models.NES
     /// TV system (rarely used extension)
     /// </summary>
     /// <remarks>Byte 9</remarks>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<TVSystem>))]
+#endif
     public enum TVSystem : byte
     {
         NTSC = 0x00,
@@ -581,6 +603,9 @@ namespace SabreTools.Data.Models.NES
     /// TV system with extended values
     /// </summary>
     /// <remarks>Actually only 2 bits (bits 0-1 of flag 10)</remarks>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<TVSystemExtended>))]
+#endif
     public enum TVSystemExtended : byte
     {
         NTSC = 0x00,
@@ -593,6 +618,9 @@ namespace SabreTools.Data.Models.NES
     /// Vs. Hardware Type
     /// </summary>
     /// <remarks>Actually only 4 bits (bits 4-7 of flag 13)</remarks>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<VsHardwareType>))]
+#endif
     public enum VsHardwareType : byte
     {
         /// <summary>
@@ -635,6 +663,9 @@ namespace SabreTools.Data.Models.NES
     /// Vs. System Type
     /// </summary>
     /// <remarks>Actually only 4 bits (bits 0-3 of flag 13)</remarks>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<VsSystemType>))]
+#endif
     public enum VsSystemType : byte
     {
         /// <summary>

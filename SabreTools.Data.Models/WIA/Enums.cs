@@ -1,8 +1,15 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.WIA
 {
     /// <summary>
     /// WIA / RVZ disc type
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<WiaDiscType>))]
+#endif
     public enum WiaDiscType : uint
     {
         /// <summary>Nintendo GameCube disc</summary>
@@ -17,6 +24,9 @@ namespace SabreTools.Data.Models.WIA
     /// WIA supports None / Purge / Bzip2 / LZMA / LZMA2.
     /// RVZ additionally supports Zstd; Purge is not used in RVZ.
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<WiaRvzCompressionType>))]
+#endif
     public enum WiaRvzCompressionType : uint
     {
         /// <summary>No compression — data stored verbatim</summary>

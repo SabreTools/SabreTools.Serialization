@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.XboxExecutable
 {
@@ -8,6 +11,9 @@ namespace SabreTools.Data.Models.XboxExecutable
     /// <see href="https://www.caustik.com/cxbx/download/xbe.htm"/>
     /// <see href="https://github.com/Cxbx-Reloaded/Cxbx-Reloaded/blob/master/src/common/xbe/Xbe.h"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<AllowedMediaTypes>))]
+#endif
     public enum AllowedMediaTypes : uint
     {
         HARD_DISK = 0x00000001,
@@ -31,6 +37,9 @@ namespace SabreTools.Data.Models.XboxExecutable
     /// <see href="https://www.caustik.com/cxbx/download/xbe.htm"/>
     /// <see href="https://github.com/Cxbx-Reloaded/Cxbx-Reloaded/blob/master/src/common/xbe/Xbe.h"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<GameRegion>))]
+#endif
     public enum GameRegion : uint
     {
         NA = 0x00000001,
@@ -45,6 +54,9 @@ namespace SabreTools.Data.Models.XboxExecutable
     /// <see href="https://www.caustik.com/cxbx/download/xbe.htm"/>
     /// <see href="https://github.com/Cxbx-Reloaded/Cxbx-Reloaded/blob/master/src/common/xbe/Xbe.h"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<InitializationFlags>))]
+#endif
     public enum InitializationFlags : uint
     {
         MountUtilityDrive = 0x00000001,
@@ -59,6 +71,9 @@ namespace SabreTools.Data.Models.XboxExecutable
     /// <see href="https://www.caustik.com/cxbx/download/xbe.htm"/>
     /// <see href="https://github.com/Cxbx-Reloaded/Cxbx-Reloaded/blob/master/src/common/xbe/Xbe.h"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<LibraryFlags>))]
+#endif
     public enum LibraryFlags : ushort
     {
         /// <remarks>13-Bit Mask</remarks>
@@ -77,6 +92,9 @@ namespace SabreTools.Data.Models.XboxExecutable
     /// <see href="https://www.caustik.com/cxbx/download/xbe.htm"/>
     /// <see href="https://github.com/Cxbx-Reloaded/Cxbx-Reloaded/blob/master/src/common/xbe/Xbe.h"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SectionFlags>))]
+#endif
     public enum SectionFlags : uint
     {
         Writable = 0x00000001,
