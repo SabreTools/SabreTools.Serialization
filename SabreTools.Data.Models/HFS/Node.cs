@@ -1,9 +1,18 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.HFS
 {
     /// <summary>
     /// B*-tree node other than the header node
     /// </summary>
     /// <see href="https://developer.apple.com/library/archive/documentation/mac/Files/Files-104.html"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(CatalogLeafNode))]
+    [JsonDerivedType(typeof(ExtentsLeafNode))]
+    [JsonDerivedType(typeof(GenericNode))]
+#endif
     public abstract class Node
     {
         /// <summary>
