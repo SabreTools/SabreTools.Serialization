@@ -1,5 +1,3 @@
-using SabreTools.Numerics;
-
 namespace SabreTools.Data.Models.STFS
 {
     /// <summary>
