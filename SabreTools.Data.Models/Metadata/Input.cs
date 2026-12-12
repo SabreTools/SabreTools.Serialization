@@ -1,10 +1,15 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
-    [JsonObject("input"), XmlRoot("input")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("input")]
+#endif
+    [XmlRoot("input")]
     public class Input : DatItem, ICloneable, IEquatable<Input>
     {
         #region Properties

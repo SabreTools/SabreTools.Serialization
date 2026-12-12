@@ -1,11 +1,16 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
     // TODO: IEquatable<Disk>
-    [JsonObject("disk"), XmlRoot(elementName: "disk")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("disk")]
+#endif
+    [XmlRoot(elementName: "disk")]
     public class Disk : DatItem, ICloneable
     {
         #region Properties

@@ -1,12 +1,17 @@
 ﻿using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents special information about a machine
     /// </summary>
-    [JsonObject("info"), XmlRoot("info")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("info")]
+#endif
+    [XmlRoot("info")]
     public sealed class Info : DatItem<Data.Models.Metadata.Info>
     {
         #region Properties

@@ -1,12 +1,17 @@
 ﻿using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents a single port on a machine
     /// </summary>
-    [JsonObject("port"), XmlRoot("port")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("port")]
+#endif
+    [XmlRoot("port")]
     public sealed class Port : DatItem<Data.Models.Metadata.Port>
     {
         #region Properties

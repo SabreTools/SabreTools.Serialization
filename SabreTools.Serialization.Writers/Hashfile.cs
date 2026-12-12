@@ -101,12 +101,7 @@ namespace SabreTools.Serialization.Writers
                 WriteSHA512(obj.SHA512, writer);
             else if (hash == HashType.SpamSum)
                 WriteSpamSum(obj.SpamSum, writer);
-#if NET7_0_OR_GREATER
             else if (hash == HashType.BLAKE3)
-#else
-            // HACK because BLAKE3 is not supported below .NET 7
-            else if (hash == HashType.CRC1_ZERO)
-#endif
                 WriteBLAKE3(obj.BLAKE3, writer);
             else
                 throw new ArgumentOutOfRangeException(nameof(hash));

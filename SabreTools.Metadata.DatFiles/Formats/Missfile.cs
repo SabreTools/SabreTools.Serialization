@@ -13,7 +13,11 @@ namespace SabreTools.Metadata.DatFiles.Formats
     {
         /// <inheritdoc/>
         public override Data.Models.Metadata.ItemType[] SupportedTypes
+#if NET5_0_OR_GREATER
+            => Enum.GetValues<Data.Models.Metadata.ItemType>();
+#else
             => Enum.GetValues(typeof(Data.Models.Metadata.ItemType)) as Data.Models.Metadata.ItemType[] ?? [];
+#endif
 
         /// <summary>
         /// Constructor designed for casting a base DatFile

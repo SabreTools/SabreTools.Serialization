@@ -1,12 +1,17 @@
 ﻿using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents the sound output for a machine
     /// </summary>
-    [JsonObject("sound"), XmlRoot("sound")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("sound")]
+#endif
+    [XmlRoot("sound")]
     public sealed class Sound : DatItem<Data.Models.Metadata.Sound>
     {
         #region Properties

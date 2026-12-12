@@ -1,6 +1,11 @@
 ﻿using System.IO;
 using System.Text;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json;
+using System.Text.Json.Serialization.Metadata;
+#endif
 
 namespace SabreTools.Serialization.Readers
 {
@@ -10,6 +15,17 @@ namespace SabreTools.Serialization.Readers
     /// <typeparam name="T"></typeparam>
     public abstract class JsonFile<T> : BaseBinaryReader<T>
     {
+        #region Serialization Context
+
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+        /// <summary>
+        /// Type info for the serializing type
+        /// </summary>
+        internal abstract JsonTypeInfo<T> GetTypeInfo();
+#endif
+
+        #endregion
+
         #region IByteReader
 
         /// <inheritdoc/>
@@ -96,6 +112,7 @@ namespace SabreTools.Serialization.Readers
 
             try
             {
+#if NET20 || NET35 || NET40 || NET452
                 // Setup the serializer and the reader
                 var serializer = JsonSerializer.Create();
                 var streamReader = new StreamReader(data, encoding);
@@ -103,6 +120,19 @@ namespace SabreTools.Serialization.Readers
 
                 // Perform the deserialization and return
                 return serializer.Deserialize<T>(jsonReader);
+#else
+                var finalStream = data;
+
+#if NET5_0_OR_GREATER
+                // Create a transcoding stream if not already UTF-8
+                if (encoding.CodePage != Encoding.UTF8.CodePage)
+                    finalStream = Encoding.CreateTranscodingStream(data, encoding, Encoding.UTF8);
+#endif
+
+                // TODO: Figure out how to transcode in earlier .NET versions
+                var typeInfo = GetTypeInfo();
+                return JsonSerializer.Deserialize(finalStream, typeInfo);
+#endif
             }
             catch
             {

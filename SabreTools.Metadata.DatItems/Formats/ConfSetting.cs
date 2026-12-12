@@ -1,12 +1,17 @@
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents one ListXML confsetting
     /// </summary>
-    [JsonObject("confsetting"), XmlRoot("confsetting")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("confsetting")]
+#endif
+    [XmlRoot("confsetting")]
     public sealed class ConfSetting : DatItem<Data.Models.Metadata.ConfSetting>
     {
         #region Properties

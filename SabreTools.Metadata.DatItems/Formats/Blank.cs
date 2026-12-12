@@ -1,12 +1,17 @@
 ﻿using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents a blank set from an input DAT
     /// </summary>
-    [JsonObject("blank"), XmlRoot("blank")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("blank")]
+#endif
+    [XmlRoot("blank")]
     public sealed class Blank : DatItem<Data.Models.Metadata.Blank>
     {
         #region Properties

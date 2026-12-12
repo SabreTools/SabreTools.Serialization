@@ -7,12 +7,19 @@
         <CheckEolTargetFramework>false</CheckEolTargetFramework>
         <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
         <IncludeSymbols>true</IncludeSymbols>
+        <IsAotCompatible>true</IsAotCompatible>
         <LangVersion>latest</LangVersion>
         <Nullable>enable</Nullable>
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <Version>3.3.0</Version>
+
+        <!-- Debug Properties -->
+        <VerifyReferenceTrimCompatibility>true</VerifyReferenceTrimCompatibility>
+
+        <!-- Ignore specific warnings for Blake3, BouncyCastle.Cryptography, and Nanook.GrindCore trim compatibility checks. The libraries are compatible, just not marked as such. -->
+        <WarningsNotAsErrors Condition="$(TargetFramework.StartsWith(`net10`)) OR $(TargetFramework.StartsWith(`net11`))">IL2125</WarningsNotAsErrors>
 
         <!-- Package Properties -->
         <Authors>Matt Nadareski</Authors>
@@ -38,7 +45,7 @@
 
     <ItemGroup>
         <PackageReference Include="NetLegacySupport.Numerics" Version="1.0.1" Condition="$(TargetFramework.StartsWith(`net2`)) OR $(TargetFramework.StartsWith(`net3`))" />
-        <PackageReference Include="SabreTools.IO" Version="2.4.0" />
+        <PackageReference Include="SabreTools.IO" Version="2.6.0" />
      </ItemGroup>
 
     <ItemGroup>

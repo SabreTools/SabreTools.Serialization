@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+#if NET5_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 using System.IO;
 using System.Text;
 using System.Xml.Serialization;
@@ -529,8 +532,12 @@ namespace SabreTools.Serialization.Readers
         /// Parse a byte array into an AssemblyManifest
         /// </summary>
         /// <param name="data">Byte array to parse</param>
-        /// <param name="offset">Offset into the byte array</param>
         /// <returns>Filled AssemblyManifest on success, null on error</returns>
+#if NET5_0_OR_GREATER
+        // TODO: Revisit these when moving to split-only approach
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL2026", Justification = "Guaranteed to only be used with types referenced in this library")]
+        [UnconditionalSuppressMessage("TrimAnalysis", "IL3050", Justification = "Guaranteed to only be used with types referenced in this library")]
+#endif
         public static Data.Models.PortableExecutable.Resource.Entries.AssemblyManifest? ParseAssemblyManifest(byte[] data)
         {
             try

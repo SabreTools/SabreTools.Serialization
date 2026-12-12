@@ -91,12 +91,7 @@ namespace SabreTools.Serialization.Readers
                 return DeserializeSHA512(data);
             else if (hash == HashType.SpamSum)
                 return DeserializeSpamSum(data);
-#if NET7_0_OR_GREATER
             else if (hash == HashType.BLAKE3)
-#else
-            // HACK because BLAKE3 is not supported below .NET 7
-            else if (hash == HashType.CRC1_ZERO)
-#endif
                 return DeserializeBLAKE3(data);
             else
                 return null;

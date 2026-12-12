@@ -1,5 +1,9 @@
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Data.Extensions;
 using SabreTools.Data.Models.Metadata;
 using SabreTools.Text.Extensions;
@@ -9,7 +13,10 @@ namespace SabreTools.Metadata.DatItems.Formats
     /// <summary>
     /// Represents a generic file within a set
     /// </summary>
-    [JsonObject("rom"), XmlRoot("rom")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("rom")]
+#endif
+    [XmlRoot("rom")]
     public sealed class Rom : DatItem<Data.Models.Metadata.Rom>
     {
         #region Properties

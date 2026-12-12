@@ -1,3 +1,7 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.WiseInstaller
 {
     /// <summary>
@@ -5,6 +9,9 @@ namespace SabreTools.Data.Models.WiseInstaller
     /// character glyphs that are defined in fonts for graphics output.
     /// </summary>
     /// <see href="https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-wmf/0d0b32ac-a836-4bd2-a112-b6000a1b4fc9"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CharacterSet>))]
+#endif
     public enum CharacterSet : uint
     {
         ANSI_CHARSET = 0x00000000,
@@ -32,6 +39,9 @@ namespace SabreTools.Data.Models.WiseInstaller
     /// Endianness of the file(?)
     /// </summary>
     /// <see href="https://codeberg.org/CYBERDEV/REWise/src/branch/master/src/wiseoverlay.h"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Endianness>))]
+#endif
     public enum Endianness : ushort
     {
         BigEndian = 0x0008,
@@ -42,6 +52,9 @@ namespace SabreTools.Data.Models.WiseInstaller
     /// Opcodes for the state machine
     /// </summary>
     /// <see href="https://codeberg.org/CYBERDEV/REWise/src/branch/master/src/wisescript.h"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<OperationCode>))]
+#endif
     public enum OperationCode : byte
     {
         /// <summary>
@@ -271,6 +284,9 @@ namespace SabreTools.Data.Models.WiseInstaller
     /// Wise installer overlay header flags
     /// </summary>
     /// <see href="https://codeberg.org/CYBERDEV/REWise/src/branch/master/src/wiseoverlay.h"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<OverlayHeaderFlags>))]
+#endif
     public enum OverlayHeaderFlags : uint
     {
         /// <summary>

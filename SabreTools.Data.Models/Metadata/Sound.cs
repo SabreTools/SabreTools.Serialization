@@ -1,10 +1,15 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
-    [JsonObject("sound"), XmlRoot("sound")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("sound")]
+#endif
+    [XmlRoot("sound")]
     public class Sound : DatItem, ICloneable, IEquatable<Sound>
     {
         #region Properties

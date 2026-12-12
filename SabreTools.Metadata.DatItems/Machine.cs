@@ -1,6 +1,8 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 using SabreTools.Metadata.Filter;
 using SabreTools.Text.Extensions;
 
@@ -9,7 +11,10 @@ namespace SabreTools.Metadata.DatItems
     /// <summary>
     /// Represents the information specific to a set/game/machine
     /// </summary>
-    [JsonObject("machine"), XmlRoot("machine")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("machine")]
+#endif
+    [XmlRoot("machine")]
     public sealed class Machine : ICloneable, IEquatable<Machine>
     {
         #region Properties
