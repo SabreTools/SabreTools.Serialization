@@ -21,11 +21,7 @@ namespace SabreTools.Wrappers
         public string ExportJSON(bool recursive) => Newtonsoft.Json.JsonConvert.SerializeObject(Model, _jsonSerializerOptions);
 #else
         /// <inheritdoc/>
-        public string ExportJSON(bool recursive)
-        {
-            var typeInfo = SecuROMDFAFilePrinterContext.Default.DFAFile;
-            return JsonSerializer.Serialize(Model, typeInfo);
-        }
+        public string ExportJSON(bool recursive) => JsonSerializer.Serialize(Model, SecuROMDFAFilePrinterContext.Default.DFAFile);
 #endif
 
         /// <inheritdoc/>

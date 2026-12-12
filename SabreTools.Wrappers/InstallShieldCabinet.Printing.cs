@@ -22,11 +22,7 @@ namespace SabreTools.Wrappers
         public string ExportJSON(bool recursive) => Newtonsoft.Json.JsonConvert.SerializeObject(Model, _jsonSerializerOptions);
 #else
         /// <inheritdoc/>
-        public string ExportJSON(bool recursive)
-        {
-            var typeInfo = InstallShieldCabinetCabinetPrinterContext.Default.Cabinet;
-            return JsonSerializer.Serialize(Model, typeInfo);
-        }
+        public string ExportJSON(bool recursive) => JsonSerializer.Serialize(Model, InstallShieldCabinetCabinetPrinterContext.Default.Cabinet);
 #endif
 
         /// <inheritdoc/>
