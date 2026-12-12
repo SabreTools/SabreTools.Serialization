@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json;
 using System.Text.Json.Serialization;
 #endif
 using SabreTools.Data.Models.CHD;
@@ -25,7 +26,7 @@ namespace SabreTools.Wrappers
         public string ExportJSON(bool recursive)
         {
             var typeInfo = CHDHeaderPrinterContext.Default.Header;
-            return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
+            return JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif
 

@@ -1,5 +1,6 @@
 using System.Text;
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json;
 using System.Text.Json.Serialization;
 #endif
 using SabreTools.Data.Models.GCZ;
@@ -24,7 +25,7 @@ namespace SabreTools.Wrappers
         public string ExportJSON(bool recursive)
         {
             var typeInfo = GCZDiscImagePrinterContext.Default.DiscImage;
-            return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
+            return JsonSerializer.Serialize(Model, typeInfo);
         }
 #endif
 
