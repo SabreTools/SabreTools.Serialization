@@ -15,6 +15,22 @@ namespace SabreTools.Data.Models.UDF
         public const int SectorSize = 2048;
 
         /// <summary>
+        /// Size of a logical sector on hard disks and flash media with 512-byte logical sectors
+        /// </summary>
+        public const int HardDiskSectorSize = 512;
+
+        /// <summary>
+        /// Size of a logical sector on hard disks with 4096-byte logical sectors
+        /// </summary>
+        public const int HardDisk4KSectorSize = 4096;
+
+        /// <summary>
+        /// Logical sector sizes a volume is looked for with: 2048 bytes (optical media) first, then the sizes of hard disks
+        /// and flash media from 512 to 4096 bytes, as Linux does
+        /// </summary>
+        public static readonly int[] SectorSizes = [SectorSize, HardDiskSectorSize, 1024, HardDisk4KSectorSize];
+
+        /// <summary>
         /// Sector of the first Volume Structure Descriptor (after the 32KiB System Area)
         /// </summary>
         public const int VolumeRecognitionSequenceSector = 16;
@@ -58,6 +74,15 @@ namespace SabreTools.Data.Models.UDF
         /// ECMA-168 volume descriptor identifier, "CDW02"
         /// </summary>
         public static readonly byte[] CDW02 = [0x43, 0x44, 0x57, 0x30, 0x32];
+
+        #endregion
+
+        #region Volume Descriptor Sequence Constants
+
+        /// <summary>
+        /// Maximum number of Volume Descriptor Pointers followed in a Volume Descriptor Sequence
+        /// </summary>
+        public const int MaximumVolumeDescriptorPointers = 16;
 
         #endregion
 
@@ -150,6 +175,11 @@ namespace SabreTools.Data.Models.UDF
         /// Mask of the allocation descriptor type in an ICB tag's flags
         /// </summary>
         public const ushort AllocationDescriptorTypeMask = 0x0007;
+
+        /// <summary>
+        /// Maximum number of Allocation Extent Descriptors followed for one File Entry
+        /// </summary>
+        public const int MaximumAllocationExtents = 1024;
 
         #endregion
     }

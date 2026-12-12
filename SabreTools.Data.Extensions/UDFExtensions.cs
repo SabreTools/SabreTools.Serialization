@@ -9,11 +9,6 @@ namespace SabreTools.Data.Extensions
     public static class UDFExtensions
     {
         /// <summary>
-        /// Maximum number of Allocation Extent Descriptors followed for one File Entry
-        /// </summary>
-        private const int MaximumAllocationExtents = 1024;
-
-        /// <summary>
         /// CRC-ITU-T (CCITT, polynomial 0x1021) table for descriptor CRCs
         /// </summary>
         private static readonly ushort[] CrcTable = CreateCrcTable();
@@ -392,7 +387,7 @@ namespace SabreTools.Data.Extensions
             byte[] descriptors = fileEntry.AllocationDescriptors;
             int length = descriptors.Length;
 
-            for (int extents = 0; extents <= MaximumAllocationExtents; extents++)
+            for (int extents = 0; extents <= Constants.MaximumAllocationExtents; extents++)
             {
                 long nextKey = -1;
                 int size = type == AllocationDescriptorType.SHORT ? 8 : 16;

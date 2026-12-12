@@ -13,17 +13,6 @@ namespace SabreTools.Serialization.Readers
 {
     public class UDF : BaseBinaryReader<Volume>
     {
-        /// <summary>
-        /// Maximum number of Volume Descriptor Pointers followed in a Volume Descriptor Sequence
-        /// </summary>
-        private const int MaximumVolumeDescriptorPointers = 16;
-
-        /// <summary>
-        /// Logical sector sizes a volume is looked for with: 2048 bytes (optical media) first, then the sizes of hard disks
-        /// and flash media from 512 to 4096 bytes, as Linux does
-        /// </summary>
-        private static readonly int[] SectorSizes = [Constants.SectorSize, 512, 1024, 4096];
-
         /// <inheritdoc/>
         public override Volume? Deserialize(Stream? data)
             => Deserialize(data, includeDirectories: true);
@@ -65,7 +54,7 @@ namespace SabreTools.Serialization.Readers
                 VolumeStructureDescriptor[] sequence = [];
                 VolumeStructureDescriptor[] sequence2048 = [];
                 long sequence2048Offset = -1;
-                foreach (int size in SectorSizes)
+                foreach (int size in Constants.SectorSizes)
                 {
                     // Read the Volume Recognition Sequence
                     // Sectors larger than 2048 bytes record one descriptor every sector (ECMA-167 2/8.4)
@@ -385,7 +374,7 @@ namespace SabreTools.Serialization.Readers
                 // Continue the sequence in the extent of a Volume Descriptor Pointer
                 if (descriptor is VolumeDescriptorPointer pointer)
                 {
-                    if (++pointers > MaximumVolumeDescriptorPointers)
+                    if (++pointers > Constants.MaximumVolumeDescriptorPointers)
                         break;
 
                     sector = pointer.NextVolumeDescriptorSequenceExtent.ExtentLocation;
