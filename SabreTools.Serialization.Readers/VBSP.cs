@@ -8,7 +8,6 @@ using SabreTools.Numerics.Extensions;
 using SabreTools.Text.Extensions;
 using static SabreTools.Data.Models.BSP.Constants;
 
-// TODO: Finish replacing ReadType
 #pragma warning disable IDE0017 // Simplify object initialization
 #pragma warning disable IDE0060 // Remove unused parameter
 namespace SabreTools.Serialization.Readers
@@ -361,12 +360,44 @@ namespace SabreTools.Serialization.Readers
             var planes = new List<Plane>();
             while (data.Position < offset + length)
             {
-                var plane = data.ReadType<Plane>();
+                var plane = ParsePlane(data);
                 if (plane is not null)
                     planes.Add(plane);
             }
 
             return new PlanesLump { Planes = [.. planes] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into Plane
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled Plane on success, null on error</returns>
+        private static Plane ParsePlane(Stream data)
+        {
+            var obj = new Plane();
+
+            obj.NormalVector = ParseVector3D(data);
+            obj.Distance = data.ReadSingle();
+            obj.PlaneType = (PlaneType)data.ReadInt32LittleEndian();
+
+            return obj;
+        }
+
+        /// <summary>
+        /// Parse a Stream into Vector3D
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled Vector3D on success, null on error</returns>
+        private static Vector3D ParseVector3D(Stream data)
+        {
+            var obj = new Vector3D();
+
+            obj.X = data.ReadSingleLittleEndian();
+            obj.Y = data.ReadSingleLittleEndian();
+            obj.Z = data.ReadSingleLittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -379,12 +410,31 @@ namespace SabreTools.Serialization.Readers
             var texdatas = new List<Texdata>();
             while (data.Position < offset + length)
             {
-                var texdata = data.ReadType<Texdata>();
+                var texdata = ParseTexdata(data);
                 if (texdata is not null)
                     texdatas.Add(texdata);
             }
 
             return new TexdataLump { Texdatas = [.. texdatas] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into Texdata
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled Texdata on success, null on error</returns>
+        private static Texdata ParseTexdata(Stream data)
+        {
+            var obj = new Texdata();
+
+            obj.Reflectivity = ParseVector3D(data);
+            obj.NameStringTableID = data.ReadInt32LittleEndian();
+            obj.Width = data.ReadInt32LittleEndian();
+            obj.Height = data.ReadInt32LittleEndian();
+            obj.ViewWidth = data.ReadInt32LittleEndian();
+            obj.ViewHeight = data.ReadInt32LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -397,7 +447,7 @@ namespace SabreTools.Serialization.Readers
             var vertices = new List<Vector3D>();
             while (data.Position < offset + length)
             {
-                var vertex = data.ReadType<Vector3D>();
+                var vertex = ParseVector3D(data);
                 if (vertex is null)
                     break;
 
@@ -440,12 +490,48 @@ namespace SabreTools.Serialization.Readers
             var nodes = new List<VbspNode>();
             while (data.Position < offset + length)
             {
-                var node = data.ReadType<VbspNode>();
+                var node = ParseVbspNode(data);
                 if (node is not null)
                     nodes.Add(node);
             }
 
             return new VbspNodesLump { Nodes = [.. nodes] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into VbspNode
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled VbspNode on success, null on error</returns>
+        private static VbspNode ParseVbspNode(Stream data)
+        {
+            var obj = new VbspNode();
+
+            obj.PlaneIndex = data.ReadUInt32LittleEndian();
+            obj.Children = new ushort[2];
+            for (int i = 0; i < obj.Children.Length; i++)
+            {
+                obj.Children[i] = data.ReadUInt16LittleEndian();
+            }
+
+            obj.Mins = new ushort[3];
+            for (int i = 0; i < obj.Mins.Length; i++)
+            {
+                obj.Mins[i] = data.ReadUInt16LittleEndian();
+            }
+
+            obj.Maxs = new ushort[3];
+            for (int i = 0; i < obj.Maxs.Length; i++)
+            {
+                obj.Mins[i] = data.ReadUInt16LittleEndian();
+            }
+
+            obj.FirstFace = data.ReadUInt16LittleEndian();
+            obj.FaceCount = data.ReadUInt16LittleEndian();
+            obj.Area = data.ReadInt16LittleEndian();
+            obj.Padding = data.ReadInt16LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -458,12 +544,35 @@ namespace SabreTools.Serialization.Readers
             var texinfos = new List<VbspTexinfo>();
             while (data.Position < offset + length)
             {
-                var texinfo = data.ReadType<VbspTexinfo>();
+                var texinfo = ParseVbspTexinfo(data);
                 if (texinfo is not null)
                     texinfos.Add(texinfo);
             }
 
             return new VbspTexinfoLump { Texinfos = [.. texinfos] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into VbspTexinfo
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled VbspTexinfo on success, null on error</returns>
+        private static VbspTexinfo ParseVbspTexinfo(Stream data)
+        {
+            var obj = new VbspTexinfo();
+
+            obj.TextureSVector = ParseVector3D(data);
+            obj.TextureSShift = data.ReadSingleLittleEndian();
+            obj.TextureTVector = ParseVector3D(data);
+            obj.TextureTShift = data.ReadSingleLittleEndian();
+            obj.LightmapSVector = ParseVector3D(data);
+            obj.LightmapSShift = data.ReadSingleLittleEndian();
+            obj.LightmapTVector = ParseVector3D(data);
+            obj.LightmapTShift = data.ReadSingleLittleEndian();
+            obj.Flags = (TextureFlag)data.ReadUInt32LittleEndian();
+            obj.TexData = data.ReadInt32LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -476,12 +585,57 @@ namespace SabreTools.Serialization.Readers
             var faces = new List<VbspFace>();
             while (data.Position < offset + length)
             {
-                var face = data.ReadType<VbspFace>();
+                var face = ParseVbspFace(data);
                 if (face is not null)
                     faces.Add(face);
             }
 
             return new VbspFacesLump { Faces = [.. faces] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into VbspFace
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled VbspFace on success, null on error</returns>
+        private static VbspFace ParseVbspFace(Stream data)
+        {
+            var obj = new VbspFace();
+
+            obj.PlaneNum = data.ReadUInt16LittleEndian();
+            obj.Side = data.ReadByteValue();
+            obj.OnNode = data.ReadByteValue();
+            obj.FirstEdgeIndex = data.ReadInt32LittleEndian();
+            obj.NumberOfEdges = data.ReadInt16LittleEndian();
+            obj.TextureInfoIndex = data.ReadInt16LittleEndian();
+            obj.DisplacementInfoIndex = data.ReadInt16LittleEndian();
+            obj.SurfaceFogVolumeID = data.ReadInt16LittleEndian();
+            obj.Styles = new byte[4];
+            for (int i = 0; i < obj.Styles.Length; i++)
+            {
+                obj.Styles[i] = data.ReadByteValue();
+            }
+
+            obj.LightmapOffset = data.ReadInt32LittleEndian();
+            obj.Area = data.ReadSingleLittleEndian();
+            obj.LightmapTextureMinsInLuxels = new int[2];
+            for (int i = 0; i < obj.LightmapTextureMinsInLuxels.Length; i++)
+            {
+                obj.LightmapTextureMinsInLuxels[i] = data.ReadInt32LittleEndian();
+            }
+
+            obj.LightmapTextureSizeInLuxels = new int[2];
+            for (int i = 0; i < obj.LightmapTextureSizeInLuxels.Length; i++)
+            {
+                obj.LightmapTextureSizeInLuxels[i] = data.ReadInt32LittleEndian();
+            }
+
+            obj.OrigFace = data.ReadInt32LittleEndian();
+            obj.PrimitiveCount = data.ReadUInt16LittleEndian();
+            obj.FirstPrimitiveID = data.ReadUInt16LittleEndian();
+            obj.SmoothingGroups = data.ReadUInt32LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -573,7 +727,7 @@ namespace SabreTools.Serialization.Readers
             lump.Data = new OccluderData[lump.Count];
             for (int i = 0; i < lump.Count; i++)
             {
-                var occluderData = data.ReadType<OccluderData>();
+                var occluderData = ParseOccluderData(data);
                 if (occluderData is not null)
                     lump.Data[i] = occluderData;
             }
@@ -582,7 +736,7 @@ namespace SabreTools.Serialization.Readers
             lump.PolyData = new OccluderPolyData[lump.Count];
             for (int i = 0; i < lump.Count; i++)
             {
-                var polyData = data.ReadType<OccluderPolyData>();
+                var polyData = ParseOccluderPolyData(data);
                 if (polyData is not null)
                     lump.PolyData[i] = polyData;
             }
@@ -595,6 +749,41 @@ namespace SabreTools.Serialization.Readers
             }
 
             return lump;
+        }
+
+        /// <summary>
+        /// Parse a Stream into OccluderData
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled OccluderData on success, null on error</returns>
+        private static OccluderData ParseOccluderData(Stream data)
+        {
+            var obj = new OccluderData();
+
+            obj.Flags = data.ReadInt32LittleEndian();
+            obj.FirstPoly = data.ReadInt32LittleEndian();
+            obj.PolyCount = data.ReadInt32LittleEndian();
+            obj.Mins = ParseVector3D(data);
+            obj.Maxs = ParseVector3D(data);
+            obj.Area = data.ReadInt32LittleEndian();
+
+            return obj;
+        }
+
+        /// <summary>
+        /// Parse a Stream into OccluderPolyData
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled OccluderPolyData on success, null on error</returns>
+        private static OccluderPolyData ParseOccluderPolyData(Stream data)
+        {
+            var obj = new OccluderPolyData();
+
+            obj.FirstVertexIndex = data.ReadInt32LittleEndian();
+            obj.VertexCount = data.ReadInt32LittleEndian();
+            obj.PlanEnum = data.ReadInt32LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -646,11 +835,46 @@ namespace SabreTools.Serialization.Readers
             leaf.LeafWaterDataID = data.ReadInt16LittleEndian();
 
             if (version == 1)
-                leaf.AmbientLighting = data.ReadType<CompressedLightCube>() ?? new();
+                leaf.AmbientLighting = ParseCompressedLightCube(data);
             else
                 leaf.Padding = data.ReadInt16LittleEndian();
 
             return leaf;
+        }
+
+        /// <summary>
+        /// Parse a Stream into CompressedLightCube
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled CompressedLightCube on success, null on error</returns>
+        private static CompressedLightCube ParseCompressedLightCube(Stream data)
+        {
+            var obj = new CompressedLightCube();
+
+            obj.Colors = new ColorRGBExp32[6];
+            for (int i = 0; i < obj.Colors.Length; i++)
+            {
+                obj.Colors[i] = ParseColorRGBExp32(data);
+            }
+
+            return obj;
+        }
+
+        /// <summary>
+        /// Parse a Stream into ColorRGBExp32
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled ColorRGBExp32 on success, null on error</returns>
+        private static ColorRGBExp32 ParseColorRGBExp32(Stream data)
+        {
+            var obj = new ColorRGBExp32();
+
+            obj.Red = data.ReadByteValue();
+            obj.Green = data.ReadByteValue();
+            obj.Blue = data.ReadByteValue();
+            obj.Exponent = data.ReadSByte();
+
+            return obj;
         }
 
         /// <summary>
@@ -679,12 +903,30 @@ namespace SabreTools.Serialization.Readers
             var edges = new List<Edge>();
             while (data.Position < offset + length)
             {
-                var edge = data.ReadType<Edge>();
+                var edge = ParseEdge(data);
                 if (edge is not null)
                     edges.Add(edge);
             }
 
             return new EdgesLump { Edges = [.. edges] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into Edge
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled Edge on success, null on error</returns>
+        private static Edge ParseEdge(Stream data)
+        {
+            var obj = new Edge();
+
+            obj.VertexIndices = new ushort[2];
+            for (int i = 0; i < obj.VertexIndices.Length; i++)
+            {
+                obj.VertexIndices[i] = data.ReadUInt16LittleEndian();
+            }
+
+            return obj;
         }
 
         /// <summary>
@@ -713,12 +955,31 @@ namespace SabreTools.Serialization.Readers
             var models = new List<VbspModel>();
             while (data.Position < offset + length)
             {
-                var model = data.ReadType<VbspModel>();
+                var model = ParseVbspModel(data);
                 if (model is not null)
                     models.Add(model);
             }
 
             return new VbspModelsLump { Models = [.. models] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into VbspModel
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled VbspModel on success, null on error</returns>
+        private static VbspModel ParseVbspModel(Stream data)
+        {
+            var obj = new VbspModel();
+
+            obj.Mins = ParseVector3D(data);
+            obj.Maxs = ParseVector3D(data);
+            obj.OriginVector = ParseVector3D(data);
+            obj.HeadNode = data.ReadInt32LittleEndian();
+            obj.FirstFaceIndex = data.ReadInt32LittleEndian();
+            obj.FacesCount = data.ReadInt32LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -731,12 +992,41 @@ namespace SabreTools.Serialization.Readers
             var worldLights = new List<WorldLight>();
             while (data.Position < offset + length)
             {
-                var worldLight = data.ReadType<WorldLight>();
+                var worldLight = ParseWorldLight(data);
                 if (worldLight is not null)
                     worldLights.Add(worldLight);
             }
 
             return new WorldLightsLump { WorldLights = [.. worldLights] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into WorldLight
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled WorldLight on success, null on error</returns>
+        private static WorldLight ParseWorldLight(Stream data)
+        {
+            var obj = new WorldLight();
+
+            obj.Origin = ParseVector3D(data);
+            obj.Intensity = ParseVector3D(data);
+            obj.Normal = ParseVector3D(data);
+            obj.Cluster = data.ReadInt32LittleEndian();
+            obj.EmitType = (EmitType)data.ReadInt32LittleEndian();
+            obj.Style = data.ReadInt32LittleEndian();
+            obj.StopDot = data.ReadSingleLittleEndian();
+            obj.StopDot2 = data.ReadSingleLittleEndian();
+            obj.Exponent = data.ReadSingleLittleEndian();
+            obj.Radius = data.ReadSingleLittleEndian();
+            obj.ConstantAttn = data.ReadSingleLittleEndian();
+            obj.LinearAttn = data.ReadSingleLittleEndian();
+            obj.QuadraticAttn = data.ReadSingleLittleEndian();
+            obj.Flags = data.ReadInt32LittleEndian();
+            obj.Texinfo = data.ReadInt32LittleEndian();
+            obj.Owner = data.ReadInt32LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -781,12 +1071,28 @@ namespace SabreTools.Serialization.Readers
             var brushes = new List<Brush>();
             while (data.Position < offset + length)
             {
-                var brush = data.ReadType<Brush>();
+                var brush = ParseBrush(data);
                 if (brush is not null)
                     brushes.Add(brush);
             }
 
             return new BrushesLump { Brushes = [.. brushes] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into Brush
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled Brush on success, null on error</returns>
+        private static Brush ParseBrush(Stream data)
+        {
+            var obj = new Brush();
+
+            obj.FirstSide = data.ReadInt32LittleEndian();
+            obj.NumSides = data.ReadInt32LittleEndian();
+            obj.Contents = (VbspContents)data.ReadUInt32LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -799,12 +1105,29 @@ namespace SabreTools.Serialization.Readers
             var brushsides = new List<Brushside>();
             while (data.Position < offset + length)
             {
-                var brushside = data.ReadType<Brushside>();
+                var brushside = ParseBrushside(data);
                 if (brushside is not null)
                     brushsides.Add(brushside);
             }
 
             return new BrushsidesLump { Brushsides = [.. brushsides] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into Brushside
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled Brushside on success, null on error</returns>
+        private static Brushside ParseBrushside(Stream data)
+        {
+            var obj = new Brushside();
+
+            obj.PlaneNum = data.ReadUInt16LittleEndian();
+            obj.TextureInfo = data.ReadInt16LittleEndian();
+            obj.DisplacementInfo = data.ReadInt16LittleEndian();
+            obj.Bevel = data.ReadInt16LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -817,12 +1140,107 @@ namespace SabreTools.Serialization.Readers
             var dispInfos = new List<DispInfo>();
             while (data.Position < offset + length)
             {
-                var dispInfo = data.ReadType<DispInfo>();
+                var dispInfo = ParseDispInfo(data);
                 if (dispInfo is not null)
                     dispInfos.Add(dispInfo);
             }
 
             return new DispInfosLump { Infos = [.. dispInfos] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into DispInfo
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled DispInfo on success, null on error</returns>
+        private static DispInfo ParseDispInfo(Stream data)
+        {
+            var obj = new DispInfo();
+
+            obj.StartPosition = ParseVector3D(data);
+            obj.DispVertStart = data.ReadInt32LittleEndian();
+            obj.DispTriStart = data.ReadInt32LittleEndian();
+            obj.Power = data.ReadInt32LittleEndian();
+            obj.MinTess = data.ReadInt32LittleEndian();
+            obj.SmoothingAngle = data.ReadSingleLittleEndian();
+            obj.Contents = data.ReadInt32LittleEndian();
+            obj.MapFace = data.ReadUInt16LittleEndian();
+            obj.LightmapAlphaStart = data.ReadInt32LittleEndian();
+            obj.LightmapSamplePositionStart = data.ReadInt32LittleEndian();
+            obj.EdgeNeighbors = new CDispNeighbor[4];
+            for (int i = 0; i < obj.EdgeNeighbors.Length; i++)
+            {
+                obj.EdgeNeighbors[i] = ParseCDispNeighbor(data);
+            }
+
+            obj.CornerNeighbors = new CDispCornerNeighbors[4];
+            for (int i = 0; i < obj.CornerNeighbors.Length; i++)
+            {
+                obj.CornerNeighbors[i] = ParseCDispCornerNeighbors(data);
+            }
+
+            obj.AllowedVerts = new uint[10];
+            for (int i = 0; i < obj.AllowedVerts.Length; i++)
+            {
+                obj.AllowedVerts[i] = data.ReadUInt32LittleEndian();
+            }
+
+            return obj;
+        }
+
+        /// <summary>
+        /// Parse a Stream into CDispNeighbor
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled CDispNeighbor on success, null on error</returns>
+        private static CDispNeighbor ParseCDispNeighbor(Stream data)
+        {
+            var obj = new CDispNeighbor();
+
+            obj.SubNeighbors = new CDispSubNeighbor[2];
+            for (int i = 0; i < obj.SubNeighbors.Length; i++)
+            {
+                obj.SubNeighbors[i] = ParseCDispSubNeighbor(data);
+            }
+
+            return obj;
+        }
+
+        /// <summary>
+        /// Parse a Stream into CDispSubNeighbor
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled CDispSubNeighbor on success, null on error</returns>
+        private static CDispSubNeighbor ParseCDispSubNeighbor(Stream data)
+        {
+            var obj = new CDispSubNeighbor();
+
+            obj.NeighborIndex = data.ReadUInt16LittleEndian();
+            obj.NeighborOrientation = data.ReadByteValue();
+            obj.Span = data.ReadByteValue();
+            obj.NeighborSpan = data.ReadByteValue();
+
+            return obj;
+        }
+
+        /// <summary>
+        /// Parse a Stream into CDispCornerNeighbors
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled CDispCornerNeighbors on success, null on error</returns>
+        private static CDispCornerNeighbors ParseCDispCornerNeighbors(Stream data)
+        {
+            var obj = new CDispCornerNeighbors();
+
+            obj.Neighbors = new ushort[4];
+            for (int i = 0; i < obj.Neighbors.Length; i++)
+            {
+                obj.Neighbors[i] = data.ReadUInt16LittleEndian();
+            }
+
+            obj.NeighborCount = data.ReadByteValue();
+
+            return obj;
         }
 
         /// <summary>
@@ -835,12 +1253,28 @@ namespace SabreTools.Serialization.Readers
             var verts = new List<DispVert>();
             while (data.Position < offset + length)
             {
-                var vert = data.ReadType<DispVert>();
+                var vert = ParseDispVert(data);
                 if (vert is not null)
                     verts.Add(vert);
             }
 
             return new DispVertsLump { Verts = [.. verts] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into DispVert
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled DispVert on success, null on error</returns>
+        private static DispVert ParseDispVert(Stream data)
+        {
+            var obj = new DispVert();
+
+            obj.Vec = ParseVector3D(data);
+            obj.Dist = data.ReadSingleLittleEndian();
+            obj.Alpha = data.ReadSingleLittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -856,12 +1290,30 @@ namespace SabreTools.Serialization.Readers
             lump.Directories = new GameLumpDirectory[lump.LumpCount];
             for (int i = 0; i < lump.LumpCount; i++)
             {
-                var dir = data.ReadType<GameLumpDirectory>();
+                var dir = ParseGameLumpDirectory(data);
                 if (dir is not null)
                     lump.Directories[i] = dir;
             }
 
             return lump;
+        }
+
+        /// <summary>
+        /// Parse a Stream into GameLumpDirectory
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled GameLumpDirectory on success, null on error</returns>
+        private static GameLumpDirectory ParseGameLumpDirectory(Stream data)
+        {
+            var obj = new GameLumpDirectory();
+
+            obj.Id = data.ReadInt32LittleEndian();
+            obj.Flags = data.ReadUInt16LittleEndian();
+            obj.Version = data.ReadUInt16LittleEndian();
+            obj.FileOffset = data.ReadInt32LittleEndian();
+            obj.FileLength = data.ReadInt32LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -874,12 +1326,32 @@ namespace SabreTools.Serialization.Readers
             var cubemaps = new List<Cubemap>();
             while (data.Position < offset + length)
             {
-                var cubemap = data.ReadType<Cubemap>();
+                var cubemap = ParseCubemap(data);
                 if (cubemap is not null)
                     cubemaps.Add(cubemap);
             }
 
             return new CubemapsLump { Cubemaps = [.. cubemaps] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into Cubemap
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled Cubemap on success, null on error</returns>
+        private static Cubemap ParseCubemap(Stream data)
+        {
+            var obj = new Cubemap();
+
+            obj.Origin = new int[3];
+            for (int i = 0; i < obj.Origin.Length; i++)
+            {
+                obj.Origin[i] = data.ReadInt32LittleEndian();
+            }
+
+            obj.Size = data.ReadInt32LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -940,12 +1412,54 @@ namespace SabreTools.Serialization.Readers
             var overlays = new List<Overlay>();
             while (data.Position < offset + length)
             {
-                var overlay = data.ReadType<Overlay>();
+                var overlay = ParseOverlay(data);
                 if (overlay is not null)
                     overlays.Add(overlay);
             }
 
             return new OverlaysLump { Overlays = [.. overlays] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into Overlay
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled Overlay on success, null on error</returns>
+        private static Overlay ParseOverlay(Stream data)
+        {
+            var obj = new Overlay();
+
+            obj.Id = data.ReadInt32LittleEndian();
+            obj.TexInfo = data.ReadInt16LittleEndian();
+            obj.FaceCountAndRenderOrder = data.ReadUInt16LittleEndian();
+            obj.Ofaces = new int[OVERLAY_BSP_FACE_COUNT];
+            for (int i = 0; i < obj.Ofaces.Length; i++)
+            {
+                obj.Ofaces[i] = data.ReadInt32LittleEndian();
+            }
+
+            obj.U = new float[2];
+            for (int i = 0; i < obj.U.Length; i++)
+            {
+                obj.U[i] = data.ReadSingleLittleEndian();
+            }
+
+            obj.V = new float[2];
+            for (int i = 0; i < obj.V.Length; i++)
+            {
+                obj.V[i] = data.ReadSingleLittleEndian();
+            }
+
+            obj.UVPoints = new Vector3D[4];
+            for (int i = 0; i < obj.UVPoints.Length; i++)
+            {
+                obj.UVPoints[i] = ParseVector3D(data);
+            }
+
+            obj.Origin = ParseVector3D(data);
+            obj.BasisNormal = ParseVector3D(data);
+
+            return obj;
         }
 
         /// <summary>
@@ -958,12 +1472,26 @@ namespace SabreTools.Serialization.Readers
             var tris = new List<DispTri>();
             while (data.Position < offset + length)
             {
-                var tri = data.ReadType<DispTri>();
+                var tri = ParseDispTri(data);
                 if (tri is not null)
                     tris.Add(tri);
             }
 
             return new DispTrisLump { Tris = [.. tris] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into DispTri
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled DispTri on success, null on error</returns>
+        private static DispTri ParseDispTri(Stream data)
+        {
+            var obj = new DispTri();
+
+            obj.Tags = (DispTriTag)data.ReadUInt16LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -976,12 +1504,27 @@ namespace SabreTools.Serialization.Readers
             var indicies = new List<LeafAmbientIndex>();
             while (data.Position < offset + length)
             {
-                var index = data.ReadType<LeafAmbientIndex>();
+                var index = ParseLeafAmbientIndex(data);
                 if (index is not null)
                     indicies.Add(index);
             }
 
             return new AmbientIndexLump { Indicies = [.. indicies] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into LeafAmbientIndex
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled LeafAmbientIndex on success, null on error</returns>
+        private static LeafAmbientIndex ParseLeafAmbientIndex(Stream data)
+        {
+            var obj = new LeafAmbientIndex();
+
+            obj.AmbientSampleCount = data.ReadUInt16LittleEndian();
+            obj.FirstAmbientSample = data.ReadUInt16LittleEndian();
+
+            return obj;
         }
 
         /// <summary>
@@ -994,12 +1537,30 @@ namespace SabreTools.Serialization.Readers
             var lightings = new List<LeafAmbientLighting>();
             while (data.Position < offset + length)
             {
-                var lighting = data.ReadType<LeafAmbientLighting>();
+                var lighting = ParseLeafAmbientLighting(data);
                 if (lighting is not null)
                     lightings.Add(lighting);
             }
 
             return new AmbientLightingLump { Lightings = [.. lightings] };
+        }
+
+        /// <summary>
+        /// Parse a Stream into LeafAmbientLighting
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <returns>Filled LeafAmbientLighting on success, null on error</returns>
+        private static LeafAmbientLighting ParseLeafAmbientLighting(Stream data)
+        {
+            var obj = new LeafAmbientLighting();
+
+            obj.Cube = ParseCompressedLightCube(data);
+            obj.X = data.ReadByteValue();
+            obj.Y = data.ReadByteValue();
+            obj.Z = data.ReadByteValue();
+            obj.Pad = data.ReadByteValue();
+
+            return obj;
         }
     }
 }

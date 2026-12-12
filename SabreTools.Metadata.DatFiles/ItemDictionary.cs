@@ -7,7 +7,11 @@ using System.IO;
 using System.Threading.Tasks;
 #endif
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Metadata.DatItems;
 using SabreTools.Metadata.DatItems.Formats;
 using SabreTools.Hashing;
@@ -21,7 +25,10 @@ namespace SabreTools.Metadata.DatFiles
     /// <summary>
     /// Item dictionary with statistics, bucketing, and sorting
     /// </summary>
-    [JsonObject("items"), XmlRoot("items")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("items")]
+#endif
+    [XmlRoot("items")]
     public class ItemDictionary
     {
         #region Private instance variables

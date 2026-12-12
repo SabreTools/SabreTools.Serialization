@@ -1,4 +1,7 @@
 ﻿using System;
+#if NET5_0_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 using SabreTools.Data.Models.Metadata;
 using SabreTools.Serialization.CrossModel;
 using SabreTools.Serialization.Readers;
@@ -14,7 +17,16 @@ namespace SabreTools.Metadata.DatFiles.Formats
     /// <typeparam name="TFileReader">IFileReader type to use for conversion</typeparam>
     /// <typeparam name="TFileWriter">IFileWriter type to use for conversion</typeparam>
     /// <typeparam name="TCrossModel">ICrossModel for cross-model serialization</typeparam>
-    public abstract class SerializableDatFile<TModel, TFileReader, TFileWriter, TCrossModel> : DatFile
+    public abstract class SerializableDatFile<TModel,
+#if NET5_0_OR_GREATER
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TFileReader,
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TFileWriter,
+            [DynamicallyAccessedMembers(DynamicallyAccessedMemberTypes.PublicParameterlessConstructor)] TCrossModel> : DatFile
+#else
+            TFileReader,
+            TFileWriter,
+            TCrossModel> : DatFile
+#endif
         where TFileReader : IFileReader<TModel>
         where TFileWriter : IFileWriter<TModel>
         where TCrossModel : ICrossModel<TModel, MetadataFile>

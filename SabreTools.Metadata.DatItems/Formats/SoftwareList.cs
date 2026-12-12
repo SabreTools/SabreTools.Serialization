@@ -1,12 +1,17 @@
 ﻿using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents which SoftwareList(s) is associated with a set
     /// </summary>
-    [JsonObject("softwarelist"), XmlRoot("softwarelist")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("softwarelist")]
+#endif
+    [XmlRoot("softwarelist")]
     public sealed class SoftwareList : DatItem<Data.Models.Metadata.SoftwareList>
     {
         #region Properties

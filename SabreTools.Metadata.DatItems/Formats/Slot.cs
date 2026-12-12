@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Metadata.Filter;
 
 namespace SabreTools.Metadata.DatItems.Formats
@@ -8,7 +12,10 @@ namespace SabreTools.Metadata.DatItems.Formats
     /// <summary>
     /// Represents which Slot(s) is associated with a set
     /// </summary>
-    [JsonObject("slot"), XmlRoot("slot")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("slot")]
+#endif
+    [XmlRoot("slot")]
     public sealed class Slot : DatItem<Data.Models.Metadata.Slot>
     {
         #region Properties

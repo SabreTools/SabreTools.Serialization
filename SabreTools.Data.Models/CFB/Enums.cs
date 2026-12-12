@@ -1,11 +1,21 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.CFB
 {
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ColorFlag>))]
+#endif
     public enum ColorFlag : byte
     {
         Red = 0x00,
         Black = 0x01,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ObjectType>))]
+#endif
     public enum ObjectType : byte
     {
         Unknown = 0x00,
@@ -14,6 +24,9 @@ namespace SabreTools.Data.Models.CFB
         RootStorageObject = 0x05,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SectorNumber>))]
+#endif
     public enum SectorNumber : uint
     {
         /// <summary>
@@ -52,6 +65,9 @@ namespace SabreTools.Data.Models.CFB
         FREESECT = 0xFFFFFFFF,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<StreamID>))]
+#endif
     public enum StreamID : uint
     {
         /// <summary>
@@ -71,6 +87,9 @@ namespace SabreTools.Data.Models.CFB
     }
 
     /// <see href="https://learn.microsoft.com/en-us/windows/win32/stg/the-summary-information-property-set"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SummaryInformationProperty>))]
+#endif
     public enum SummaryInformationProperty : uint
     {
         /// <summary>
@@ -166,6 +185,9 @@ namespace SabreTools.Data.Models.CFB
 
     /// <remarks>Also includes the DocumentSummaryInformation set</remarks>
     /// <see href="https://learn.microsoft.com/en-us/windows/win32/stg/the-documentsummaryinformation-and-userdefined-property-sets"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<UserDefinedProperty>))]
+#endif
     public enum UserDefinedProperty : uint
     {
         /// <summary>
@@ -258,6 +280,9 @@ namespace SabreTools.Data.Models.CFB
     }
 
     /// <see href="https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-oaut/3fe7db9f-5803-4dc4-9d14-5425d3f5461f"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<VariantType>))]
+#endif
     public enum VariantType : ushort
     {
         /// <summary>

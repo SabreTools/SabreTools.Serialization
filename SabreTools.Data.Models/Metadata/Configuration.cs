@@ -1,10 +1,15 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
-    [JsonObject("configuration"), XmlRoot("configuration")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("configuration")]
+#endif
+    [XmlRoot("configuration")]
     public class Configuration : DatItem, ICloneable, IEquatable<Configuration>
     {
         #region Properties

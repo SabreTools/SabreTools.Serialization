@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.XDVDFS
 {
@@ -9,6 +12,9 @@ namespace SabreTools.Data.Models.XDVDFS
     /// <see href="https://multimedia.cx/xdvdfs.html"/>
     /// <see href="https://learn.microsoft.com/dotnet/api/system.io.fileattributes"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FileFlags>))]
+#endif
     public enum FileFlags : byte
     {
         /// <summary>

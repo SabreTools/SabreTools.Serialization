@@ -1,3 +1,6 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Numerics;
 
 namespace SabreTools.Data.Models.ISO9660
@@ -6,6 +9,10 @@ namespace SabreTools.Data.Models.ISO9660
     /// Abstract Volume Descriptor with common fields used by Primary/Supplementary/Enhanced Volume Descriptors
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-119_5th_edition_december_2024.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(PrimaryVolumeDescriptor))]
+    [JsonDerivedType(typeof(SupplementaryVolumeDescriptor))]
+#endif
     public abstract class BaseVolumeDescriptor : VolumeDescriptor
     {
         // Virtual variable of 1 byte goes here

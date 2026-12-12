@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Metadata.Filter;
 using MergingFlag = SabreTools.Data.Models.Metadata.MergingFlag;
 using NodumpFlag = SabreTools.Data.Models.Metadata.NodumpFlag;
@@ -11,7 +15,10 @@ namespace SabreTools.Metadata.DatFiles
     /// <summary>
     /// Represents all possible DAT header information
     /// </summary>
-    [JsonObject("header"), XmlRoot("header")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("header")]
+#endif
+    [XmlRoot("header")]
     public sealed class DatHeader : ICloneable, IEquatable<DatHeader>
     {
         #region Properties

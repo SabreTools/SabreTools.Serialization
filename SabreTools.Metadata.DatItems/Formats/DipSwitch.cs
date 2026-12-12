@@ -1,6 +1,10 @@
 ﻿using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#else
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Metadata.Filter;
 
 namespace SabreTools.Metadata.DatItems.Formats
@@ -8,7 +12,10 @@ namespace SabreTools.Metadata.DatItems.Formats
     /// <summary>
     /// Represents which DIP Switch(es) is associated with a set
     /// </summary>
-    [JsonObject("dipswitch"), XmlRoot("dipswitch")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("dipswitch")]
+#endif
+    [XmlRoot("dipswitch")]
     public sealed class DipSwitch : DatItem<Data.Models.Metadata.DipSwitch>
     {
         #region Properties

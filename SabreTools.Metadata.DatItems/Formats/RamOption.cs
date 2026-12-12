@@ -1,12 +1,17 @@
 ﻿using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents which RAM option(s) is associated with a set
     /// </summary>
-    [JsonObject("ramoption"), XmlRoot("ramoption")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("ramoption")]
+#endif
+    [XmlRoot("ramoption")]
     public sealed class RamOption : DatItem<Data.Models.Metadata.RamOption>
     {
         #region Properties

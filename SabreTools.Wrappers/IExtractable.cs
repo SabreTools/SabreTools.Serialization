@@ -4,6 +4,7 @@ namespace SabreTools.Wrappers
     /// Represents an item that is extractable
     /// </summary>
     /// TODO: Investigate whether it's possible to do an ExtractToStream
+    /// TODO: For everything but .NET Framework 2.0 and 3.5, wire through a cancellation token
     public interface IExtractable
     {
         /// <summary>

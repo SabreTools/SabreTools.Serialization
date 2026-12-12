@@ -1,10 +1,15 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
-    [JsonObject("diskarea"), XmlRoot("diskarea")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("diskarea")]
+#endif
+    [XmlRoot("diskarea")]
     public class DiskArea : DatItem, ICloneable, IEquatable<DiskArea>
     {
         #region Properties

@@ -1,5 +1,7 @@
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 using SabreTools.Data.Extensions;
 using SabreTools.Text.Extensions;
 
@@ -8,7 +10,10 @@ namespace SabreTools.Metadata.DatItems.Formats
     /// <summary>
     /// Represents Aaruformat images which use internal hashes
     /// </summary>
-    [JsonObject("media"), XmlRoot("media")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("media")]
+#endif
+    [XmlRoot("media")]
     public sealed class Media : DatItem<Data.Models.Metadata.Media>
     {
         #region Properties

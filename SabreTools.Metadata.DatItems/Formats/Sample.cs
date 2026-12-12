@@ -1,12 +1,17 @@
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents a (usually WAV-formatted) sample to be included for use in the set
     /// </summary>
-    [JsonObject("sample"), XmlRoot("sample")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("sample")]
+#endif
+    [XmlRoot("sample")]
     public class Sample : DatItem<Data.Models.Metadata.Sample>
     {
         #region Properties

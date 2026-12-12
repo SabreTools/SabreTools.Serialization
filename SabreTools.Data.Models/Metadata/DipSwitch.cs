@@ -1,10 +1,15 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
-    [JsonObject("dipswitch"), XmlRoot("dipswitch")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("dipswitch")]
+#endif
+    [XmlRoot("dipswitch")]
     public class DipSwitch : DatItem, ICloneable, IEquatable<DipSwitch>
     {
         #region Properties

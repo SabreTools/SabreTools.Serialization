@@ -1,10 +1,15 @@
 using System;
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Data.Models.Metadata
 {
-    [JsonObject("biosset"), XmlRoot("biosset")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("biosset")]
+#endif
+    [XmlRoot("biosset")]
     public class BiosSet : DatItem, ICloneable, IEquatable<BiosSet>
     {
         #region Properties

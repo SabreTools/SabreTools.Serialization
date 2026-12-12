@@ -1,6 +1,10 @@
 using System;
 using System.IO;
 using System.Text;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
+#endif
 using SabreTools.IO.Extensions;
 using SabreTools.Matching;
 using SabreTools.Numerics.Extensions;
@@ -8,6 +12,12 @@ using static SabreTools.Data.Models.VDF.Constants;
 
 namespace SabreTools.Serialization.Readers
 {
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonSerializable(typeof(Data.Models.VDF.SkuSis))]
+    [JsonSourceGenerationOptions(WriteIndented = true)]
+    internal partial class VDFSkuSisReaderContext : JsonSerializerContext { }
+#endif
+
     /// <remarks>
     /// The VDF file format was used for a very wide scope of functions on steam. At the moment, VDF file support is
     /// only needed when it comes to parsing retail sku sis files, so the current parser is only aimed at supporting
@@ -64,6 +74,18 @@ namespace SabreTools.Serialization.Readers
         /// <remarks>Requires VDF-to-JSON conversion, should not be public.</remarks>
         private class SkuSisJson : JsonFile<Data.Models.VDF.SkuSis>
         {
+            #region Serialization Context
+
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+            /// <summary>
+            /// Type info for the serializing type
+            /// </summary>
+            internal override JsonTypeInfo<Data.Models.VDF.SkuSis> GetTypeInfo()
+                => VDFSkuSisReaderContext.Default.SkuSis;
+#endif
+
+            #endregion
+
             #region IByteReader
 
             /// <remarks>All known sku sis files are observed to be ASCII</remarks>

@@ -1,12 +1,17 @@
 using System.Xml.Serialization;
+#if NET20 || NET35 || NET40 || NET452
 using Newtonsoft.Json;
+#endif
 
 namespace SabreTools.Metadata.DatItems.Formats
 {
     /// <summary>
     /// Represents the a driver of the machine
     /// </summary>
-    [JsonObject("driver"), XmlRoot("driver")]
+#if NET20 || NET35 || NET40 || NET452
+    [JsonObject("driver")]
+#endif
+    [XmlRoot("driver")]
     public sealed class Driver : DatItem<Data.Models.Metadata.Driver>
     {
         #region Properties
