@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.UDF
 {
@@ -6,6 +9,9 @@ namespace SabreTools.Data.Models.UDF
     /// Enum for DescriptorTag.TagIdentifier
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-167_3rd_edition_june_1997.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<TagIdentifier>))]
+#endif
     public enum TagIdentifier : ushort
     {
         /// <summary>
@@ -115,6 +121,9 @@ namespace SabreTools.Data.Models.UDF
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-167_3rd_edition_june_1997.pdf"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FileCharacteristics>))]
+#endif
     public enum FileCharacteristics : byte
     {
         /// <summary>
@@ -152,6 +161,9 @@ namespace SabreTools.Data.Models.UDF
     /// Enum for ICBTag.FileType (4/14.6.6, UDF 2.3.5.4)
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-167_3rd_edition_june_1997.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FileType>))]
+#endif
     public enum FileType : byte
     {
         /// <summary>
@@ -254,6 +266,9 @@ namespace SabreTools.Data.Models.UDF
     /// Enum for the allocation descriptor type in ICBTag.Flags (4/14.6.8)
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-167_3rd_edition_june_1997.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<AllocationDescriptorType>))]
+#endif
     public enum AllocationDescriptorType : byte
     {
         /// <summary>
@@ -281,6 +296,9 @@ namespace SabreTools.Data.Models.UDF
     /// Enum for the extent type in the top two bits of an allocation descriptor's extent length (4/14.14.1.1)
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-167_3rd_edition_june_1997.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ExtentType>))]
+#endif
     public enum ExtentType : byte
     {
         /// <summary>

@@ -1,9 +1,15 @@
 ﻿using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 #pragma warning disable CA1069 // Enums values should not be duplicated
 namespace SabreTools.Data.Models.PortableExecutable
 {
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<AcceleratorTableFlags>))]
+#endif
     public enum AcceleratorTableFlags : ushort
     {
         /// <summary>
@@ -43,6 +49,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         LastEntry = 0x80,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<BaseRelocationTypes>))]
+#endif
     public enum BaseRelocationTypes : ushort
     {
         /// <summary>
@@ -148,6 +157,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         IMAGE_REL_BASED_DIR64 = 10,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CallbackReason>))]
+#endif
     public enum CallbackReason : ushort
     {
         /// <summary>
@@ -173,6 +185,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         DLL_PROCESS_DETACH = 0,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<COMDATSelect>))]
+#endif
     public enum COMDATSelect : byte
     {
         /// <summary>
@@ -224,6 +239,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         IMAGE_COMDAT_SELECT_LARGEST = 0x06,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<DebugType>))]
+#endif
     public enum DebugType : uint
     {
         /// <summary>
@@ -301,6 +319,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         IMAGE_DEBUG_TYPE_EX_DLLCHARACTERISTICS = 20,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<DialogItemTemplateOrdinal>))]
+#endif
     public enum DialogItemTemplateOrdinal : ushort
     {
         Button = 0x0080,
@@ -312,6 +333,9 @@ namespace SabreTools.Data.Models.PortableExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<DllCharacteristics>))]
+#endif
     public enum DllCharacteristics : ushort
     {
         /// <summary>
@@ -392,6 +416,9 @@ namespace SabreTools.Data.Models.PortableExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ExtendedDllCharacteristics>))]
+#endif
     public enum ExtendedDllCharacteristics : ushort
     {
         /// <summary>
@@ -409,6 +436,9 @@ namespace SabreTools.Data.Models.PortableExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ExtendedWindowStyles>))]
+#endif
     public enum ExtendedWindowStyles : uint
     {
         /// <summary>
@@ -611,6 +641,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         WS_EX_PALETTEWINDOW = WS_EX_WINDOWEDGE | WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FixedFileInfoFileSubtype>))]
+#endif
     public enum FixedFileInfoFileSubtype : uint
     {
         /// <summary>
@@ -698,6 +731,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         #endregion
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FixedFileInfoFileType>))]
+#endif
     public enum FixedFileInfoFileType : uint
     {
         /// <summary>
@@ -739,6 +775,9 @@ namespace SabreTools.Data.Models.PortableExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FixedFileInfoFlags>))]
+#endif
     public enum FixedFileInfoFlags : uint
     {
         /// <summary>
@@ -781,6 +820,9 @@ namespace SabreTools.Data.Models.PortableExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FixedFileInfoOS>))]
+#endif
     public enum FixedFileInfoOS : uint
     {
         /// <summary>
@@ -831,6 +873,9 @@ namespace SabreTools.Data.Models.PortableExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<GuardFlags>))]
+#endif
     public enum GuardFlags : uint
     {
         /// <summary>
@@ -898,6 +943,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         IMAGE_GUARD_CF_FUNCTION_TABLE_SIZE_SHIFT = 28,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ImportType>))]
+#endif
     public enum ImportType : ushort
     {
         /// <summary>
@@ -917,6 +965,9 @@ namespace SabreTools.Data.Models.PortableExecutable
     }
 
     // Actually 3 bits
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ImportNameType>))]
+#endif
     public enum ImportNameType : ushort
     {
         /// <summary>
@@ -946,6 +997,9 @@ namespace SabreTools.Data.Models.PortableExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<MemoryFlags>))]
+#endif
     public enum MemoryFlags : ushort
     {
         // TODO: Validate the ~ statements
@@ -962,6 +1016,9 @@ namespace SabreTools.Data.Models.PortableExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<MenuFlags>))]
+#endif
     public enum MenuFlags : uint
     {
         MF_INSERT = 0x00000000,
@@ -1022,6 +1079,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         MFS_DEFAULT = MF_DEFAULT,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ResourceType>))]
+#endif
     public enum ResourceType : uint
     {
         RT_NEWRESOURCE = 0x2000,
@@ -1140,6 +1200,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         RT_NEWDIALOG = RT_DIALOG | RT_NEWRESOURCE,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SymbolDerivedType>))]
+#endif
     public enum SymbolDerivedType : byte
     {
         /// <summary>
@@ -1163,6 +1226,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         IMAGE_SYM_DTYPE_ARRAY = 0x03,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<VersionResourceType>))]
+#endif
     public enum VersionResourceType : ushort
     {
         BinaryData = 0,
@@ -1170,6 +1236,9 @@ namespace SabreTools.Data.Models.PortableExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<WindowStyles>))]
+#endif
     public enum WindowStyles : uint
     {
         #region Standard Styles
@@ -1561,6 +1630,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         #endregion
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<WindowsCertificateRevision>))]
+#endif
     public enum WindowsCertificateRevision : ushort
     {
         /// <summary>
@@ -1575,6 +1647,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         WIN_CERT_REVISION_2_0 = 0x0200,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<WindowsCertificateType>))]
+#endif
     public enum WindowsCertificateType : ushort
     {
         /// <summary>
@@ -1604,6 +1679,9 @@ namespace SabreTools.Data.Models.PortableExecutable
         WIN_CERT_TYPE_TS_STACK_SIGNED = 0x0004,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<WindowsSubsystem>))]
+#endif
     public enum WindowsSubsystem : ushort
     {
         /// <summary>

@@ -1,4 +1,7 @@
 ﻿using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.MoPaQ
 {
@@ -6,6 +9,9 @@ namespace SabreTools.Data.Models.MoPaQ
     /// Compression types for multiple compressions
     /// </summary>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CompressionType>))]
+#endif
     public enum CompressionType : uint
     {
         /// <summary>
@@ -55,6 +61,9 @@ namespace SabreTools.Data.Models.MoPaQ
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FileFlags>))]
+#endif
     public enum FileFlags : uint
     {
         /// <summary>
@@ -109,6 +118,9 @@ namespace SabreTools.Data.Models.MoPaQ
         MPQ_FILE_EXISTS = 0x80000000,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FormatVersion>))]
+#endif
     public enum FormatVersion : ushort
     {
         /// <summary>
@@ -132,6 +144,9 @@ namespace SabreTools.Data.Models.MoPaQ
         Format4 = 3,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Locale>))]
+#endif
     public enum Locale : short
     {
         Neutral = 0,
@@ -151,6 +166,9 @@ namespace SabreTools.Data.Models.MoPaQ
         EnglishUK = 0x809,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<PatchType>))]
+#endif
     public enum PatchType : uint
     {
         /// <summary>

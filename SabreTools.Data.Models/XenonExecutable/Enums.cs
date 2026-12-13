@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.XenonExecutable
 {
@@ -6,6 +9,9 @@ namespace SabreTools.Data.Models.XenonExecutable
     /// Flags for Xbox 360 Module Flags field
     /// </summary>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ModuleFlags>))]
+#endif
     public enum ModuleFlags : uint
     {
         TITLE_MODULE = 0x00000001,
@@ -23,6 +29,9 @@ namespace SabreTools.Data.Models.XenonExecutable
     /// Flags for Certificate ImageFlags field
     /// </summary>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ImageFlags>))]
+#endif
     public enum ImageFlags : uint
     {
         MANUFACTURING_UTILITY = 0x00000002,
@@ -51,6 +60,9 @@ namespace SabreTools.Data.Models.XenonExecutable
     /// Flags for OptionalHeader SystemFlags field
     /// </summary>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SystemFlags>))]
+#endif
     public enum SystemFlags : uint
     {
         NO_FORCED_REBOOT = 0x00000001,
@@ -91,6 +103,9 @@ namespace SabreTools.Data.Models.XenonExecutable
     /// Flags for Certificate AllowedMediaTypeFlags field
     /// </summary>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<AllowedMediaTypeFlags>))]
+#endif
     public enum AllowedMediaTypeFlags : uint
     {
         HARD_DISK = 0x00000001,
@@ -117,6 +132,9 @@ namespace SabreTools.Data.Models.XenonExecutable
     /// Source: Original Research
     /// </summary>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<RegionFlags>))]
+#endif
     public enum RegionFlags : uint
     {
         NTSC_U = 0x00_00_00_FF,

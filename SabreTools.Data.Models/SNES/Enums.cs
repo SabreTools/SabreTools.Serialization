@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.SNES
 {
@@ -6,6 +9,9 @@ namespace SabreTools.Data.Models.SNES
     /// Pro Fighter first SRAM mode
     /// </summary>
     /// <see href="https://www.raphnet.net/divers/documentation/Sneskart.txt"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FIGDSPMode1>))]
+#endif
     public enum FIGDSPMode1 : byte
     {
         /// <summary>
@@ -28,6 +34,9 @@ namespace SabreTools.Data.Models.SNES
     /// Pro Fighter second SRAM mode
     /// </summary>
     /// <see href="https://www.raphnet.net/divers/documentation/Sneskart.txt"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FIGDSPMode2>))]
+#endif
     public enum FIGDSPMode2 : byte
     {
         /// <summary>
@@ -50,6 +59,9 @@ namespace SabreTools.Data.Models.SNES
     /// Pro Fighter image mode
     /// </summary>
     /// <see href="https://www.raphnet.net/divers/documentation/Sneskart.txt"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FIGImageMode>))]
+#endif
     public enum FIGImageMode : byte
     {
         /// <summary>
@@ -67,6 +79,9 @@ namespace SabreTools.Data.Models.SNES
     /// Pro Fighter ROM mode
     /// </summary>
     /// <see href="https://www.raphnet.net/divers/documentation/Sneskart.txt"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FIGRomMode>))]
+#endif
     public enum FIGRomMode : byte
     {
         LoROM = 0x00,
@@ -79,6 +94,9 @@ namespace SabreTools.Data.Models.SNES
     /// </summary>
     /// <see href="https://www.raphnet.net/divers/documentation/Sneskart.txt"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SWCImageInformation>))]
+#endif
     public enum SWCImageInformation : byte
     {
         /// <summary>

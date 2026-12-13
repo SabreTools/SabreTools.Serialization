@@ -1,6 +1,13 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.WAD3
 {
     /// <see href="https://twhl.info/wiki/page/Specification:_WAD3"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FileType>))]
+#endif
     public enum FileType : byte
     {
         /// <summary>

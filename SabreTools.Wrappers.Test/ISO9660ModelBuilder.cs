@@ -55,8 +55,8 @@ namespace SabreTools.Wrappers.Test
         /// <summary>
         /// Directory record of a subdirectory
         /// </summary>
-        public static DirectoryRecord DirectoryEntry(string name, int location)
-            => DirectoryEntry(Encoding.ASCII.GetBytes(name), location);
+        public static DirectoryRecord DirectoryEntry(string name, int location, Encoding? encoding = null)
+            => DirectoryEntry((encoding ?? Encoding.ASCII).GetBytes(name), location);
 
         /// <summary>
         /// Directory record of a subdirectory
@@ -75,13 +75,13 @@ namespace SabreTools.Wrappers.Test
         /// <summary>
         /// Directory record of a 10-byte file
         /// </summary>
-        public static DirectoryRecord FileEntry(string name, int location, Encoding? encoding = null)
+        public static DirectoryRecord FileEntry(string name, int location, Encoding? encoding = null, FileFlags flags = NoFlags)
         {
             return new DirectoryRecord
             {
                 ExtentLocation = location,
                 ExtentLength = 10,
-                FileFlags = NoFlags,
+                FileFlags = flags,
                 FileIdentifier = (encoding ?? Encoding.ASCII).GetBytes($"{name};1"),
             };
         }

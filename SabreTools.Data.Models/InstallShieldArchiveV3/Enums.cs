@@ -1,5 +1,12 @@
-﻿namespace SabreTools.Data.Models.InstallShieldArchiveV3
+﻿#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
+namespace SabreTools.Data.Models.InstallShieldArchiveV3
 {
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Attributes>))]
+#endif
     public enum Attributes : byte
     {
         READONLY = 0x01,

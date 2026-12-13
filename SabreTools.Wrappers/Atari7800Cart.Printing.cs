@@ -1,10 +1,19 @@
 using System.Text;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 using SabreTools.Data.Extensions;
 using SabreTools.Data.Models.Atari7800;
 using SabreTools.Text.Extensions;
 
 namespace SabreTools.Wrappers
 {
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonSerializable(typeof(Cart))]
+    [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
+    internal partial class Atari7800CartPrinterContext : JsonSerializerContext { }
+#endif
+
     public partial class Atari7800Cart : IPrintable
     {
 #if NET20 || NET35 || NET40 || NET452
@@ -12,7 +21,11 @@ namespace SabreTools.Wrappers
         public string ExportJSON(bool recursive) => Newtonsoft.Json.JsonConvert.SerializeObject(Model, _jsonSerializerOptions);
 #else
         /// <inheritdoc/>
-        public string ExportJSON(bool recursive) => System.Text.Json.JsonSerializer.Serialize(Model, _jsonSerializerOptions);
+        public string ExportJSON(bool recursive)
+        {
+            var typeInfo = Atari7800CartPrinterContext.Default.Cart;
+            return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
+        }
 #endif
 
         /// <inheritdoc/>
