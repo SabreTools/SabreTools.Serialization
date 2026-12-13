@@ -1,5 +1,6 @@
 using System.Text;
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json;
 using System.Text.Json.Serialization;
 #endif
 using SabreTools.Data.Models.XboxISO;
@@ -9,10 +10,12 @@ namespace SabreTools.Wrappers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonSerializable(typeof(Data.Models.ISO9660.DirectoryRecord), TypeInfoPropertyName = "ISO9660DirectoryRecord")]
+    [JsonSerializable(typeof(Data.Models.ISO9660.DirectoryRecord[]), TypeInfoPropertyName = "ISO9660DirectoryRecordArray")]
     [JsonSerializable(typeof(Data.Models.ISO9660.FileFlags), TypeInfoPropertyName = "ISO9660FileFlags")]
     [JsonSerializable(typeof(Data.Models.ISO9660.Volume), TypeInfoPropertyName = "ISO9660Volume")]
     [JsonSerializable(typeof(Data.Models.ISO9660.VolumeDescriptor), TypeInfoPropertyName = "ISO9660VolumeDescriptor")]
     [JsonSerializable(typeof(Data.Models.XDVDFS.DirectoryRecord), TypeInfoPropertyName = "XDVDFSDirectoryRecord")]
+    [JsonSerializable(typeof(Data.Models.XDVDFS.DirectoryRecord[]), TypeInfoPropertyName = "XDVDFSDirectoryRecordArray")]
     [JsonSerializable(typeof(Data.Models.XDVDFS.FileFlags), TypeInfoPropertyName = "XDVDFSDFileFlags")]
     [JsonSerializable(typeof(Data.Models.XDVDFS.Volume), TypeInfoPropertyName = "XDVDFSVolume")]
     [JsonSerializable(typeof(Data.Models.XDVDFS.VolumeDescriptor), TypeInfoPropertyName = "XDVDFSVolumeDescriptor")]
@@ -28,11 +31,7 @@ namespace SabreTools.Wrappers
         public string ExportJSON(bool recursive) => Newtonsoft.Json.JsonConvert.SerializeObject(Model, _jsonSerializerOptions);
 #else
         /// <inheritdoc/>
-        public string ExportJSON(bool recursive)
-        {
-            var typeInfo = XboxISODiscImagePrinterContext.Default.DiscImage;
-            return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
-        }
+        public string ExportJSON(bool recursive) => JsonSerializer.Serialize(Model, XboxISODiscImagePrinterContext.Default.DiscImage);
 #endif
 
         /// <inheritdoc/>

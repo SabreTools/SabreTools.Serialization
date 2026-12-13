@@ -1,6 +1,7 @@
 using System;
 using System.Text;
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json;
 using System.Text.Json.Serialization;
 #endif
 using SabreTools.Data.Models.N3DS;
@@ -21,11 +22,7 @@ namespace SabreTools.Wrappers
         public string ExportJSON(bool recursive) => Newtonsoft.Json.JsonConvert.SerializeObject(Model, _jsonSerializerOptions);
 #else
         /// <inheritdoc/>
-        public string ExportJSON(bool recursive)
-        {
-            var typeInfo = N3DSCartPrinterContext.Default.Cart;
-            return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
-        }
+        public string ExportJSON(bool recursive) => JsonSerializer.Serialize(Model, N3DSCartPrinterContext.Default.Cart);
 #endif
 
         /// <inheritdoc/>

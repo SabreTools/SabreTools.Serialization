@@ -1,9 +1,17 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.UDF
 {
     /// <summary>
     /// UDF File Entry (4/14.9), the ICB describing a file or directory and where its data is recorded
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-167_3rd_edition_june_1997.pdf"/>
+
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(ExtendedFileEntry))]
+#endif
     public class FileEntry : Descriptor
     {
         /// <summary>

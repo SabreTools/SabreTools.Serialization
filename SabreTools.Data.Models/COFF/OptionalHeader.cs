@@ -1,3 +1,7 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.COFF
 {
     /// <summary>
@@ -28,6 +32,9 @@ namespace SabreTools.Data.Models.COFF
     /// PE32+ format.
     /// </summary>
     /// <see href="https://learn.microsoft.com/en-us/windows/win32/debug/pe-format"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(PortableExecutable.OptionalHeader))]
+#endif
     public class OptionalHeader
     {
         /// <summary>

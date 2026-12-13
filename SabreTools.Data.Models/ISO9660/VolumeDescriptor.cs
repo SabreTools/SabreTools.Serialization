@@ -11,12 +11,10 @@ namespace SabreTools.Data.Models.ISO9660
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-119_5th_edition_december_2024.pdf"/>
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
-    [JsonDerivedType(typeof(BaseVolumeDescriptor))]
     [JsonDerivedType(typeof(BootRecordVolumeDescriptor))]
     [JsonDerivedType(typeof(GenericVolumeDescriptor))]
     [JsonDerivedType(typeof(HighSierraGenericVolumeDescriptor))]
     [JsonDerivedType(typeof(HighSierraPrimaryVolumeDescriptor))]
-    [JsonDerivedType(typeof(HighSierraVolumeDescriptor))]
     [JsonDerivedType(typeof(HighSierraVolumeDescriptorSetTerminator))]
     [JsonDerivedType(typeof(PrimaryVolumeDescriptor))]
     [JsonDerivedType(typeof(SupplementaryVolumeDescriptor))]
