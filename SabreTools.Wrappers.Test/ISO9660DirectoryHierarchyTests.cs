@@ -182,6 +182,106 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_FileSharingLocationWithEmptyFileOfEarlierHierarchy_IsExtracted()
+        {
+            // As genisoimage records a file hidden from the Joliet directories, HIDDEN.TXT is only recorded in the
+            // primary volume descriptor and the empty file before it has its location
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("DOCS", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, EmptyFileEntry("EMPTY.TXT", 40), FileEntry("HIDDEN.TXT", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Documents", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, EmptyFileEntry("Empty file.txt", 40, Unicode)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "DOCS", "DOCS/HIDDEN.TXT", "Documents", "Documents/Empty file.txt" }, Entries(outputDirectory));
+            Assert.Equal(ExpectedData(40), File.ReadAllBytes(Path.Combine(outputDirectory, "DOCS", "HIDDEN.TXT")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_FileBeforeEmptyFileOfSameLocationInEarlierHierarchy_IsNotExtractedAgain()
+        {
+            // As genisoimage records them, the empty file a.txt has the location of B.txt, which comes first in the
+            // supplementary volume descriptor
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, EmptyFileEntry("A.TXT", 40), FileEntry("B.TXT", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, FileEntry("B.txt", 40, Unicode), EmptyFileEntry("a.txt", 40, Unicode)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "B.txt", "a.txt" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_AssociatedFileOfFileSharingLocationWithEmptyFileOfEarlierHierarchy_IsExtracted()
+        {
+            // HIDDEN is only recorded in the primary volume descriptor, the empty files and empty associated files
+            // have its location
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory,
+                    EmptyFileEntry("EMPTY", 40, flags: FileFlags.ASSOCIATED_FILE), EmptyFileEntry("EMPTY", 40),
+                    EmptyFileEntry("HIDDEN", 40, flags: FileFlags.ASSOCIATED_FILE), FileEntry("HIDDEN", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory,
+                    EmptyFileEntry("Empty file", 40, Unicode, FileFlags.ASSOCIATED_FILE), EmptyFileEntry("Empty file", 40, Unicode)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "Empty file", "Empty file.associated", "HIDDEN", "HIDDEN.associated" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_InterleavedFileWithoutFileUnitSizeSharingLocationWithEmptyFileOfEarlierHierarchy_IsNotExtracted()
+        {
+            // MOVIE.STR is only recorded in the primary volume descriptor, the empty file before it has its location
+            var interleavedFile = FileEntry("MOVIE.STR", 40);
+            interleavedFile.InterleaveGapSize = 1;
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, EmptyFileEntry("EMPTY.TXT", 40), interleavedFile),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, EmptyFileEntry("Empty file.txt", 40, Unicode)),
+            };
+
+            var iso = new ISO9660(CreateVolume(directories), CreateData());
+            string outputDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            Directory.CreateDirectory(outputDirectory);
+
+            Assert.False(iso.Extract(outputDirectory, includeDebug: false));
+            Assert.Equal(new[] { "Empty file.txt" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_DirectoryWithInterleavedFileWithoutFileUnitSizeOfEarlierHierarchy_IsNotCreated()
+        {
+            // Both volume descriptors record an empty file with the location of the interleaved file after it
+            var interleavedFile = FileEntry("MOVIE.STR", 40);
+            interleavedFile.InterleaveGapSize = 1;
+            var unicodeInterleavedFile = FileEntry("Movie.str", 40, Unicode);
+            unicodeInterleavedFile.InterleaveGapSize = 1;
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("MOVIES", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, EmptyFileEntry("EMPTY.TXT", 40), interleavedFile),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Movies", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, EmptyFileEntry("Empty file.txt", 40, Unicode), unicodeInterleavedFile),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "Movies", "Movies/Empty file.txt" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_AmbiguousDirectoryLocation_IsCreated()
         {
             // The big-endian location of BGM points to block 31, which holds EXTRA.WAV
@@ -393,6 +493,16 @@ namespace SabreTools.Wrappers.Test
                 PathTableGroups = [],
                 DirectoryDescriptors = directories,
             };
+        }
+
+        /// <summary>
+        /// Directory record of an empty file
+        /// </summary>
+        private static DirectoryRecord EmptyFileEntry(string name, int location, Encoding? encoding = null, FileFlags flags = 0)
+        {
+            var record = FileEntry(name, location, encoding, flags);
+            record.ExtentLength = 0;
+            return record;
         }
 
         #endregion

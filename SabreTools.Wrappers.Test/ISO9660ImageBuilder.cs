@@ -90,6 +90,27 @@ namespace SabreTools.Wrappers.Test
         }
 
         /// <summary>
+        /// Add a Joliet supplementary volume descriptor with the given records in its root directory
+        /// </summary>
+        /// <remarks>It takes the place of the terminator, which takes the place of the little-endian path table</remarks>
+        public static void AddJolietHierarchy(byte[] image, int block, int pathTableBlock, params (string Name, int Location, int Length, FileFlags Flags, byte[] SystemUse)[] files)
+        {
+            Array.Copy(image, 18 * BlockLength, image, pathTableBlock * BlockLength, BlockLength);
+            BinaryPrimitives.WriteInt32LittleEndian(image.AsSpan((16 * BlockLength) + 140), pathTableBlock);
+            Array.Copy(image, 17 * BlockLength, image, 18 * BlockLength, BlockLength);
+            Array.Copy(image, 16 * BlockLength, image, 17 * BlockLength, BlockLength);
+
+            // Supplementary volume descriptor with the escape sequence of UCS-2 Level 3
+            var svd = image.AsSpan(17 * BlockLength, BlockLength);
+            svd[0] = 2;
+            Encoding.ASCII.GetBytes("%/E").CopyTo(svd[88..]);
+            WriteBothEndian(svd[(156 + 2)..], block);
+
+            image.AsSpan(block * BlockLength, BlockLength).Clear();
+            WriteDirectory(image, block, Encoding.BigEndianUnicode, files);
+        }
+
+        /// <summary>
         /// Write a directory with the given records after its current and parent directory records
         /// </summary>
         public static void WriteDirectory(byte[] image, int block, Encoding encoding, (string Name, int Location, int Length, FileFlags Flags, byte[] SystemUse)[] files)
