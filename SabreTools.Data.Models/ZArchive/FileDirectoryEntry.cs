@@ -1,3 +1,7 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.ZArchive
 {
     /// <summary>
@@ -5,6 +9,10 @@ namespace SabreTools.Data.Models.ZArchive
     /// Represents either a file or a directory
     /// </summary>
     /// <see href="https://github.com/Exzap/ZArchive/"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(DirectoryEntry))]
+    [JsonDerivedType(typeof(FileEntry))]
+#endif
     public abstract class FileDirectoryEntry
     {
         /// <summary>

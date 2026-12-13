@@ -1,8 +1,14 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.XZ
 {
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<BlockFlags>))]
+#endif
     public enum BlockFlags : byte
     {
         #region Bits 0-1 - Number of filters
@@ -25,6 +31,9 @@ namespace SabreTools.Data.Models.XZ
         UncompressedSize = 0x80,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<HeaderFlags>))]
+#endif
     public enum HeaderFlags : ushort
     {
         None = 0x0000,

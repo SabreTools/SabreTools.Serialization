@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.XenonExecutable
 {
@@ -6,6 +9,9 @@ namespace SabreTools.Data.Models.XenonExecutable
     /// STFS Volume Content Type possible values
     /// </summary>
     /// <see href="https://free60.org/System-Software/Formats/STFS/"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ContentType>))]
+#endif
     public enum ContentType : int
     {
         SAVED_GAME = 0x00000001,
@@ -47,6 +53,9 @@ namespace SabreTools.Data.Models.XenonExecutable
     /// </summary>
     /// <see href="https://free60.org/System-Software/Formats/STFS/"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<TransferFlags>))]
+#endif
     public enum TransferFlags : uint
     {
         NONE1 = 0x00000001,
@@ -62,6 +71,9 @@ namespace SabreTools.Data.Models.XenonExecutable
     /// <summary>
     /// Installer cache package resume state
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ResumeState>))]
+#endif
     public enum ResumeState : uint
     {
         FILE_HEADERS_NOT_READY = 0x46494C48,

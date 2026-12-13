@@ -1,8 +1,14 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.TAR
 {
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Mode>))]
+#endif
     public enum Mode : ushort
     {
         /// <summary>
@@ -66,6 +72,9 @@ namespace SabreTools.Data.Models.TAR
         TSUID = 0x0800,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<TypeFlag>))]
+#endif
     public enum TypeFlag : byte
     {
         /// <summary>

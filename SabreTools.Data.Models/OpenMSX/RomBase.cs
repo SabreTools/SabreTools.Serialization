@@ -1,3 +1,6 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 using System.Xml;
 using System.Xml.Serialization;
 
@@ -6,6 +9,11 @@ namespace SabreTools.Data.Models.OpenMSX
     /// <summary>
     /// Base class to unify the various rom types
     /// </summary>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(MegaRom))]
+    [JsonDerivedType(typeof(Rom))]
+    [JsonDerivedType(typeof(SCCPlusCart))]
+#endif
     public abstract class RomBase
     {
         /// <remarks>

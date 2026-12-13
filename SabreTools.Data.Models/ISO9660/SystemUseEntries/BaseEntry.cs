@@ -1,3 +1,7 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.ISO9660.SystemUseEntries
 {
     /// <summary>
@@ -8,6 +12,25 @@ namespace SabreTools.Data.Models.ISO9660.SystemUseEntries
     /// by a Signature Word, which extensions like the Rock Ridge Interchange Protocol (RRIP) define
     /// </remarks>
     /// <see href="http://www.o3one.org/hwdocs/cdrom_formats/susp112.doc"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(AlternateName))]
+    [JsonDerivedType(typeof(ChildLink))]
+    [JsonDerivedType(typeof(ContinuationArea))]
+    [JsonDerivedType(typeof(ExtensionSelector))]
+    [JsonDerivedType(typeof(ExtensionsInUse))]
+    [JsonDerivedType(typeof(ExtensionsReference))]
+    [JsonDerivedType(typeof(PaddingField))]
+    [JsonDerivedType(typeof(ParentLink))]
+    [JsonDerivedType(typeof(PosixDeviceNumber))]
+    [JsonDerivedType(typeof(PosixFileAttributes))]
+    [JsonDerivedType(typeof(RelocatedDirectory))]
+    [JsonDerivedType(typeof(SharingProtocolIndicator))]
+    [JsonDerivedType(typeof(SharingProtocolTerminator))]
+    [JsonDerivedType(typeof(SparseFile))]
+    [JsonDerivedType(typeof(SymbolicLink))]
+    [JsonDerivedType(typeof(TimeStamps))]
+    [JsonDerivedType(typeof(UnknownEntry))]
+#endif
     public abstract class BaseEntry
     {
         /// <summary>

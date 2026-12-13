@@ -1,4 +1,7 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.ISO9660.SystemUseEntries
 {
@@ -8,6 +11,9 @@ namespace SabreTools.Data.Models.ISO9660.SystemUseEntries
     /// </summary>
     /// <see href="https://people.freebsd.org/~emaste/rrip112.pdf"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SymbolicLinkFlags>))]
+#endif
     public enum SymbolicLinkFlags : byte
     {
         /// <summary>
@@ -22,6 +28,9 @@ namespace SabreTools.Data.Models.ISO9660.SystemUseEntries
     /// </summary>
     /// <see href="https://people.freebsd.org/~emaste/rrip112.pdf"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ComponentFlags>))]
+#endif
     public enum ComponentFlags : byte
     {
         /// <summary>
@@ -61,6 +70,9 @@ namespace SabreTools.Data.Models.ISO9660.SystemUseEntries
     /// </summary>
     /// <see href="https://people.freebsd.org/~emaste/rrip112.pdf"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<AlternateNameFlags>))]
+#endif
     public enum AlternateNameFlags : byte
     {
         /// <summary>
@@ -89,6 +101,9 @@ namespace SabreTools.Data.Models.ISO9660.SystemUseEntries
     /// </summary>
     /// <see href="https://people.freebsd.org/~emaste/rrip112.pdf"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<TimeStampFlags>))]
+#endif
     public enum TimeStampFlags : byte
     {
         /// <summary>
@@ -138,6 +153,9 @@ namespace SabreTools.Data.Models.ISO9660.SystemUseEntries
     /// </summary>
     /// <see href="https://github.com/torvalds/linux/blob/master/fs/isofs/rock.h"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ExtensionsInUseFlags>))]
+#endif
     public enum ExtensionsInUseFlags : byte
     {
         /// <summary>

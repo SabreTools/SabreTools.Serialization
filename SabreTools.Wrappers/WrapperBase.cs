@@ -36,8 +36,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         protected readonly ReadOnlyViewStream _dataSource;
 
-#pragma warning disable IDE1006 // Naming Styles
 #if NET20 || NET35 || NET40 || NET452
+#pragma warning disable IDE1006 // Naming Styles
         /// <summary>
         /// JSON serializer options for output printing
         /// </summary>
@@ -49,33 +49,12 @@ namespace SabreTools.Wrappers
                 {
                     Formatting = Newtonsoft.Json.Formatting.Indented,
                 };
-                // TODO: Figure out how to port ConcreteAbstractSerializer
-                // TODO: Figure out how to port ConcreteInterfaceSerializer
                 serializer.Converters.Add(new Newtonsoft.Json.Converters.StringEnumConverter());
                 return serializer;
             }
         }
-#else
-        /// <summary>
-        /// JSON serializer options for output printing
-        /// </summary>
-        protected static System.Text.Json.JsonSerializerOptions _jsonSerializerOptions
-        {
-            get
-            {
-#if NETCOREAPP3_1
-                var serializer = new System.Text.Json.JsonSerializerOptions { WriteIndented = true };
-#else
-                var serializer = new System.Text.Json.JsonSerializerOptions { IncludeFields = true, WriteIndented = true };
-#endif
-                serializer.Converters.Add(new ConcreteAbstractSerializer());
-                serializer.Converters.Add(new ConcreteInterfaceSerializer());
-                serializer.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
-                return serializer;
-            }
-        }
-#endif
 #pragma warning restore IDE1006
+#endif
 
         /// <summary>
         /// Lock for accessing <see cref="_dataSource"/>
