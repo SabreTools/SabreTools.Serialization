@@ -57,7 +57,7 @@ namespace SabreTools.Serialization.Readers
                 volume.PathTableGroups = ptgs;
 
                 // Parse the root directory descriptor(s) for each base volume descriptor
-                var dirs = ParseDirectoryDescriptors(data, sectorLength, volume.VolumeDescriptorSet) ?? new Dictionary<int, FileExtent>();
+                var dirs = ParseDirectoryDescriptors(data, sectorLength, volume.VolumeDescriptorSet) ?? [];
 
                 // Parse the directories that are only recorded in a path table
                 ParsePathTableDirectories(data, sectorLength, volume.VolumeDescriptorSet, ptgs, dirs);
