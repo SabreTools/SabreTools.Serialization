@@ -201,6 +201,14 @@ namespace SabreTools.Wrappers
             // Reset position in stream
             stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
 
+            // Try to get an HFS Plus wrapper (HFS Plus volumes without an Apple Partition Map)
+            var hfsPlusWrapper = HFSPlus.Create(stream);
+            if (hfsPlusWrapper is not null)
+                return hfsPlusWrapper;
+
+            // Reset position in stream
+            stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
+
             // Try to get a 3DO / M2 disc image wrapper
             var operaFSWrapper = OperaFS.Create(stream);
             if (operaFSWrapper is not null)

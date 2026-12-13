@@ -544,5 +544,237 @@ namespace SabreTools.Wrappers.Test
             var wrapper = WrapperFactory.CreateDiscImageWrapper(new MemoryStream(HFSImageBuilder.Build()));
             Assert.IsType<HFS>(wrapper);
         }
+
+        [Fact]
+        public void VolumeWithoutEmbeddedVolume_ExtractedToOutput()
+        {
+            var wrapper = HFS.Create(new MemoryStream(HFSImageBuilder.Build()));
+            Assert.NotNull(wrapper);
+            Assert.Null(wrapper.GetEmbeddedVolume());
+
+            var builder = new StringBuilder();
+            wrapper.PrintInformation(builder, false);
+            Assert.DoesNotContain("HFS Plus Volume Information:", builder.ToString(), StringComparison.Ordinal);
+
+            // The files are in the output directory, not in directories named after the volume
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.True(wrapper.Extract(output, false));
+                Assert.Equal(new[] { "Sub" }, Directory.GetDirectories(output).Select(d => Path.GetFileName(d)));
+                Assert.Equal(new[] { "README.TXT" }, Directory.GetFiles(output).Select(f => Path.GetFileName(f)));
+                Assert.Equal("data", File.ReadAllText(Path.Combine(output, "Sub", "DATA.BIN")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void HFSWrapper_EmbeddedVolumeAndWrapperExtracted()
+        {
+            var wrapper = HFS.Create(new MemoryStream(HFSPlusImageBuilder.BuildWrapped(HFSPlusImageBuilder.Build(volumeName: "Embedded"))));
+            Assert.NotNull(wrapper);
+            Assert.Equal("Embedded", wrapper.GetEmbeddedVolume()?.VolumeName);
+
+            var builder = new StringBuilder();
+            wrapper.PrintInformation(builder, false);
+            Assert.Contains("HFS Volume Information:", builder.ToString(), StringComparison.Ordinal);
+            Assert.Contains("HFS Plus Volume Information:", builder.ToString(), StringComparison.Ordinal);
+
+            // The HFS Plus volume is extracted to a directory named after the volume of the wrapper, the files of the wrapper to another one
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.True(wrapper.Extract(output, false));
+                Assert.Equal(new[] { "Volume", "Volume (HFS wrapper)" }, Directory.GetDirectories(output).Select(d => Path.GetFileName(d)).OrderBy(n => n, StringComparer.Ordinal));
+                Assert.Equal("linked file", File.ReadAllText(Path.Combine(output, "Volume", "LINK")));
+                Assert.Equal(HFSPlusImageBuilder.BigSize, new FileInfo(Path.Combine(output, "Volume", "Sub", "BIG.BIN")).Length);
+                Assert.False(File.Exists(Path.Combine(output, "Volume (HFS wrapper)", "LINK")));
+                Assert.Equal(HFSImageBuilder.BigSize, new FileInfo(Path.Combine(output, "Volume (HFS wrapper)", "Sub", "BIG.BIN")).Length);
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void HFSWrapperVolumeNameWithSeparator_SafeDirectoryNames()
+        {
+            var wrapper = HFS.Create(new MemoryStream(HFSPlusImageBuilder.BuildWrapped(HFSPlusImageBuilder.Build(), HFSImageBuilder.Build("a/b"))));
+            Assert.NotNull(wrapper);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.True(wrapper.Extract(output, false));
+                Assert.Equal("linked file", File.ReadAllText(Path.Combine(output, "a_b", "LINK")));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "a_b (HFS wrapper)", "README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void HFSWrapperEmbeddedFileNotReachable_WrapperExtracted()
+        {
+            var wrapper = HFS.Create(new MemoryStream(HFSPlusImageBuilder.BuildWrapped(HFSPlusImageBuilder.Build(readmeParentId: 99))));
+            Assert.NotNull(wrapper);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.False(wrapper.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "Volume (HFS wrapper)", "README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void HFSWrapperFileNotReachable_EmbeddedVolumeExtracted()
+        {
+            var wrapper = HFS.Create(new MemoryStream(HFSPlusImageBuilder.BuildWrapped(HFSPlusImageBuilder.Build(), HFSImageBuilder.Build(readmeParentId: 99))));
+            Assert.NotNull(wrapper);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.False(wrapper.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "Volume", "README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void HFSWrapperWithoutSignature_HFSVolumeExtracted()
+        {
+            // The extent of the embedded volume is set, its signature is not
+            byte[] image = HFSPlusImageBuilder.BuildWrapped(HFSPlusImageBuilder.Build());
+            int offset = Constants.MasterDirectoryBlockOffset + 124;
+            image.WriteBigEndian(ref offset, (ushort)0);
+
+            var wrapper = HFS.Create(new MemoryStream(image));
+            Assert.NotNull(wrapper);
+            Assert.Null(wrapper.GetEmbeddedVolume());
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.True(wrapper.Extract(output, false));
+                Assert.False(File.Exists(Path.Combine(output, "LINK")));
+                Assert.Equal(HFSImageBuilder.BigSize, new FileInfo(Path.Combine(output, "Sub", "BIG.BIN")).Length);
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void HFSWrapperCutOff_EmbeddedVolumeRead()
+        {
+            // The data ends before the last allocation block of the embedded volume
+            byte[] image = HFSPlusImageBuilder.BuildWrapped(HFSPlusImageBuilder.Build());
+            image = image[..(image.Length - HFSPlusImageBuilder.BlockSize)];
+
+            var wrapper = HFS.Create(new MemoryStream(image));
+
+            Assert.NotNull(wrapper);
+            Assert.Equal(11, wrapper.GetEmbeddedVolume()?.CatalogRecords.Length);
+        }
+
+        [Fact]
+        public void HFSWrapperEmbeddedBeyondData_Null()
+        {
+            // The embedded volume starts after the data
+            byte[] image = HFSPlusImageBuilder.BuildWrapped(HFSPlusImageBuilder.Build());
+            int offset = Constants.MasterDirectoryBlockOffset + 126;
+            image.WriteBigEndian(ref offset, (ushort)1000);
+
+            var wrapper = HFS.Create(new MemoryStream(image));
+
+            Assert.NotNull(wrapper);
+            Assert.Null(wrapper.GetEmbeddedVolume());
+        }
+
+        [Fact]
+        public void HFSWrapperEmbeddedVolumeEndsBeforeFiles_FilesNotRead()
+        {
+            // The catalog file is in one extent, "DATA.BIN" and the indirect node file are in the allocation blocks after the 20 of the wrapper that the embedded volume has, but still in the data
+            byte[] image = HFSPlusImageBuilder.BuildWrapped(HFSPlusImageBuilder.Build(catalogExtentBlocks: [24]));
+            int offset = Constants.MasterDirectoryBlockOffset + 128;
+            image.WriteBigEndian(ref offset, (ushort)20);
+
+            var embeddedVolume = HFS.Create(new MemoryStream(image))?.GetEmbeddedVolume();
+            Assert.NotNull(embeddedVolume);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.False(embeddedVolume.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "README.TXT")));
+                Assert.Equal(HFSPlusImageBuilder.GetBigText(), File.ReadAllText(Path.Combine(output, "Sub", "BIG.BIN")));
+                Assert.False(File.Exists(Path.Combine(output, "Sub", "DATA.BIN")));
+                Assert.False(File.Exists(Path.Combine(output, "LINK")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void HFSWrapperEmbeddedVolumeAbove4GiB_Extract()
+        {
+            // The embedded volume starts at 40000 allocation blocks of 128 KiB after the first logical blocks, and its 32768 allocation blocks are 4 GiB, in a stream of zeros but for the volume
+            byte[] embedded = HFSPlusImageBuilder.Build();
+            long embeddedOffset = (5 * Constants.LogicalBlockSize) + (40000L * 131072);
+            var mdb = new MasterDirectoryBlock
+            {
+                VolumeCacheSize = Constants.EmbeddedHFSPlusSignature,
+                AllocationBlockSize = 131072,
+                AllocationBlockStart = 5,
+                VolumeBitmapCacheSize = 40000,
+                CommonVolumeCacheSize = 32768,
+            };
+
+            var wrapper = new HFS(new Volume { MasterDirectoryBlock = mdb }, new SparseStream(embeddedOffset + embedded.Length, embeddedOffset, embedded));
+
+            var embeddedVolume = wrapper.GetEmbeddedVolume();
+            Assert.NotNull(embeddedVolume);
+            Assert.Equal("Volume", embeddedVolume.VolumeName);
+            Assert.Equal(11, embeddedVolume.CatalogRecords.Length);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.True(embeddedVolume.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "README.TXT")));
+                Assert.Equal(HFSPlusImageBuilder.GetBigText(), File.ReadAllText(Path.Combine(output, "Sub", "BIG.BIN")));
+                Assert.Equal("linked file", File.ReadAllText(Path.Combine(output, "LINK")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
     }
 }

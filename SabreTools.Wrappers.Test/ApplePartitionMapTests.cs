@@ -3,6 +3,7 @@ using System.Linq;
 using System.Text;
 using SabreTools.Data.Extensions;
 using SabreTools.Data.Models.ApplePartitionMap;
+using SabreTools.Numerics.Extensions;
 using SabreTools.Serialization.Readers.Test;
 using Xunit;
 
@@ -287,6 +288,207 @@ namespace SabreTools.Wrappers.Test
         {
             var wrapper = WrapperFactory.CreateDiscImageWrapper(new MemoryStream(HFSImageBuilder.BuildPartitioned(512, 512, HFSImageBuilder.Build())));
             Assert.IsType<ApplePartitionMap>(wrapper);
+        }
+
+        [Fact]
+        public void HFSPlusPartitions_Extracted()
+        {
+            // An HFS Plus volume, an HFS wrapper with an embedded HFS Plus volume and an HFS volume
+            byte[] image = HFSImageBuilder.BuildPartitioned(512, 512, HFSPlusImageBuilder.Build(volumeName: "Plus"), HFSPlusImageBuilder.BuildWrapped(HFSPlusImageBuilder.Build(volumeName: "Embedded")), HFSImageBuilder.Build("Old"));
+            var wrapper = ApplePartitionMap.Create(new MemoryStream(image));
+            Assert.NotNull(wrapper);
+            Assert.Equal("Plus", wrapper.GetHFSPlusVolume(wrapper.Entries[1])?.VolumeName);
+            Assert.Null(wrapper.GetHFSPlusVolume(wrapper.Entries[2]));
+            Assert.Null(wrapper.GetHFSVolume(wrapper.Entries[1]));
+            Assert.Equal("Embedded", wrapper.GetHFSVolume(wrapper.Entries[2])?.GetEmbeddedVolume()?.VolumeName);
+
+            // The HFS Plus volume and the embedded one, the HFS wrapper and the HFS volume
+            var builder = new StringBuilder();
+            wrapper.PrintInformation(builder, false);
+            Assert.Equal(2, builder.ToString().Split(["HFS Plus Volume Information:"], System.StringSplitOptions.None).Length - 1);
+            Assert.Equal(2, builder.ToString().Split(["HFS Volume Information:"], System.StringSplitOptions.None).Length - 1);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.True(wrapper.Extract(output, false));
+                Assert.Equal(new[] { "Old", "Plus", "Volume", "Volume (HFS wrapper)" }, Directory.GetDirectories(output).Select(d => Path.GetFileName(d)).OrderBy(n => n, System.StringComparer.Ordinal));
+                Assert.Equal("linked file", File.ReadAllText(Path.Combine(output, "Plus", "LINK")));
+                Assert.Equal("linked file", File.ReadAllText(Path.Combine(output, "Volume", "LINK")));
+                Assert.Equal(HFSImageBuilder.BigSize, new FileInfo(Path.Combine(output, "Volume (HFS wrapper)", "Sub", "BIG.BIN")).Length);
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "Old", "README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void HFSXPartition_Extracted()
+        {
+            byte[] image = HFSImageBuilder.BuildPartitioned(512, 512, HFSPlusImageBuilder.Build(hfsx: true));
+            Encoding.ASCII.GetBytes(Constants.HFSXType).CopyTo(image, (2 * 512) + 48);
+            var wrapper = ApplePartitionMap.Create(new MemoryStream(image));
+            Assert.NotNull(wrapper);
+            Assert.Equal(Constants.HFSXType, wrapper.Entries[1].GetPartitionType());
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.True(wrapper.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "Volume", "README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void HFSPlusVolumeNameUsed_PartitionNumberAdded()
+        {
+            byte[] image = HFSImageBuilder.BuildPartitioned(512, 512, HFSPlusImageBuilder.Build(volumeName: "Same"), HFSPlusImageBuilder.Build(volumeName: "Same"));
+            var wrapper = ApplePartitionMap.Create(new MemoryStream(image));
+            Assert.NotNull(wrapper);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.True(wrapper.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "Same", "README.TXT")));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "Same (3)", "README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void PartitionWithoutHFSPlusOrHFSVolume_NotExtracted()
+        {
+            // The Apple_HFSX partition holds no volume, the Apple_HFS partition holds an HFS Plus volume
+            byte[] image = HFSImageBuilder.BuildPartitioned(512, 512, new byte[HFSPlusImageBuilder.VolumeSize], HFSPlusImageBuilder.Build(volumeName: "Plus"));
+            Encoding.ASCII.GetBytes(Constants.HFSXType).CopyTo(image, (2 * 512) + 48);
+            var wrapper = ApplePartitionMap.Create(new MemoryStream(image));
+            Assert.NotNull(wrapper);
+            Assert.Null(wrapper.GetHFSPlusVolume(wrapper.Entries[1]));
+            Assert.Null(wrapper.GetHFSVolume(wrapper.Entries[1]));
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.False(wrapper.Extract(output, false));
+                Assert.Equal(new[] { "Plus" }, Directory.GetDirectories(output).Select(d => Path.GetFileName(d)));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "Plus", "README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void HFSPlusPartitionNotExtracted_ResultFalse()
+        {
+            // The file "README.TXT" of the HFS Plus volume is in a folder that does not exist
+            byte[] image = HFSImageBuilder.BuildPartitioned(512, 512, HFSPlusImageBuilder.Build(volumeName: "Plus", readmeParentId: 99));
+            var wrapper = ApplePartitionMap.Create(new MemoryStream(image));
+            Assert.NotNull(wrapper);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.False(wrapper.Extract(output, false));
+                Assert.Equal("data", File.ReadAllText(Path.Combine(output, "Plus", "Sub", "DATA.BIN")));
+                Assert.False(File.Exists(Path.Combine(output, "Plus", "README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void HFSWrapperPartitionNotExtracted_ResultFalse()
+        {
+            // The file "README.TXT" of the HFS Plus volume embedded in the HFS volume is in a folder that does not exist
+            byte[] image = HFSImageBuilder.BuildPartitioned(512, 512, HFSPlusImageBuilder.BuildWrapped(HFSPlusImageBuilder.Build(volumeName: "Embedded", readmeParentId: 99)));
+            var wrapper = ApplePartitionMap.Create(new MemoryStream(image));
+            Assert.NotNull(wrapper);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.False(wrapper.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "Volume (HFS wrapper)", "README.TXT")));
+                Assert.Equal("data", File.ReadAllText(Path.Combine(output, "Volume", "Sub", "DATA.BIN")));
+                Assert.False(File.Exists(Path.Combine(output, "Volume", "README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void PartitionEndsBeforeFile_FileNotRead()
+        {
+            // The first partition has 15 blocks, "BIG.BIN" starts in its allocation block 5 after them, which is still in the data of the partition after it
+            byte[] image = HFSImageBuilder.BuildPartitioned(512, 512, HFSImageBuilder.Build("One"), HFSImageBuilder.Build("Two"));
+            int offset = (2 * 512) + 12;
+            image.WriteBigEndian(ref offset, 15u);
+
+            var wrapper = ApplePartitionMap.Create(new MemoryStream(image));
+            Assert.NotNull(wrapper);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.False(wrapper.Extract(output, false));
+                Assert.Equal("data", File.ReadAllText(Path.Combine(output, "One", "Sub", "DATA.BIN")));
+                Assert.False(File.Exists(Path.Combine(output, "One", "Sub", "BIG.BIN")));
+                Assert.Equal(HFSImageBuilder.BigSize, new FileInfo(Path.Combine(output, "Two", "Sub", "BIG.BIN")).Length);
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void PartitionOfOtherType_NotPrintedNotExtracted()
+        {
+            // The partition holds an HFS Plus volume and is of the type Apple_Free
+            byte[] image = HFSImageBuilder.BuildPartitioned(512, 512, HFSPlusImageBuilder.Build(volumeName: "Plus"));
+            Encoding.ASCII.GetBytes("Apple_Free").CopyTo(image, (2 * 512) + 48);
+            var wrapper = ApplePartitionMap.Create(new MemoryStream(image));
+            Assert.NotNull(wrapper);
+            Assert.Equal("Apple_Free", wrapper.Entries[1].GetPartitionType());
+
+            var builder = new StringBuilder();
+            wrapper.PrintInformation(builder, false);
+            Assert.DoesNotContain("HFS Plus Volume Information:", builder.ToString());
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.True(wrapper.Extract(output, false));
+                Assert.False(Directory.Exists(output));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
         }
     }
 }

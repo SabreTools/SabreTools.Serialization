@@ -12,6 +12,8 @@ namespace SabreTools.Data.Models.HFS
     [JsonDerivedType(typeof(CatalogLeafNode))]
     [JsonDerivedType(typeof(ExtentsLeafNode))]
     [JsonDerivedType(typeof(GenericNode))]
+    [JsonDerivedType(typeof(HFSPlus.CatalogLeafNode))]
+    [JsonDerivedType(typeof(HFSPlus.ExtentsLeafNode))]
 #endif
     public abstract class Node
     {

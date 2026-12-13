@@ -41,11 +41,14 @@ namespace SabreTools.Wrappers
                 Print(builder, i + 1, Entries[i]);
             }
 
-            // Print the HFS volume in every Apple_HFS partition
+            // Print the HFS or HFS Plus volume in every Apple_HFS or Apple_HFSX partition
             foreach (var entry in Entries)
             {
-                if (entry.GetPartitionType() == Constants.HFSType)
-                    GetHFSVolume(entry)?.PrintInformation(builder, recursive);
+                if (!IsHFSPartition(entry))
+                    continue;
+
+                GetHFSVolume(entry)?.PrintInformation(builder, recursive);
+                GetHFSPlusVolume(entry)?.PrintInformation(builder, recursive);
             }
         }
 

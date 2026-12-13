@@ -14,6 +14,7 @@ This library contains extension methods related to models. These extensions are 
 | `CFBExtensions` | `SabreTools.Data.Models.CFB` |
 | `CueSheetExtensions` | `SabreTools.Data.Models.CueSheets` |
 | `HFSExtensions` | `SabreTools.Data.Models.HFS` |
+| `HFSPlusExtensions` | `SabreTools.Data.Models.HFSPlus` |
 | `InstallShieldCabinetExtensions` | `SabreTools.Data.Models.InstallShieldCabinet` |
 | `ISO9660Extensions` | `SabreTools.Data.Models.ISO9660` |
 | `MetadataExtensions` | `SabreTools.Data.Models.Metadata` |
