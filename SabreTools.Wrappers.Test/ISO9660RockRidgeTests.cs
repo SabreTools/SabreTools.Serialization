@@ -350,6 +350,28 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_SymbolicLinkBeforeJolietFileOfSameExtent_ExtractsBoth()
+        {
+            // Like genisoimage with -hide, the file after the symbolic link is only recorded in the Joliet directory
+            var link = new DirectoryRecord { ExtentLocation = 25, FileIdentifier = Encoding.ASCII.GetBytes("LINK.;1") };
+            var jolietLink = new DirectoryRecord { ExtentLocation = 25, FileIdentifier = Encoding.BigEndianUnicode.GetBytes("link") };
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = RockRidgeListing(RootDirectory, WithEntries(link, Name("link"), Link(Component("target")))),
+                [JolietRootDirectory] = Listing(JolietRootDirectory, JolietRootDirectory,
+                    FileEntry("Hidden.txt", 25, Encoding.BigEndianUnicode),
+                    jolietLink),
+            };
+
+            string outputDirectory = Extract(CreateVolume(directories, joliet: true));
+
+            Assert.Equal(new[] { "Hidden.txt", "link" }, Entries(outputDirectory));
+            Assert.Equal(ExpectedData(25), File.ReadAllBytes(Path.Combine(outputDirectory, "Hidden.txt")));
+            Assert.Equal(Encoding.ASCII.GetBytes("target"), File.ReadAllBytes(Path.Combine(outputDirectory, "link")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_AgainAfterOutputRemoved_WritesSymbolicLinkAgain()
         {
             var link = new DirectoryRecord { ExtentLocation = 25, FileIdentifier = Encoding.ASCII.GetBytes("LINK.;1") };
