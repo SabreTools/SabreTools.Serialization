@@ -729,7 +729,7 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="finderInfo">Finder info of the file</param>
         /// <param name="resourceForkLength">Length of the resource fork</param>
-        private static byte[] GetAppleDoubleHeader(byte[] finderInfo, uint resourceForkLength)
+        internal static byte[] GetAppleDoubleHeader(byte[] finderInfo, uint resourceForkLength)
         {
             const int finderInfoOffset = 0x32;
             const int attributesOffset = 0x54;

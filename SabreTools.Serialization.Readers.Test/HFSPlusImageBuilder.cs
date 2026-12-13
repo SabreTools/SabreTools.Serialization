@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using SabreTools.Data.Models.HFSPlus;
 using SabreTools.Numerics.Extensions;
+using ForkType = SabreTools.Data.Models.HFS.ForkType;
 using NodeType = SabreTools.Data.Models.HFS.NodeType;
 
 namespace SabreTools.Serialization.Readers.Test
@@ -27,6 +28,10 @@ namespace SabreTools.Serialization.Readers.Test
     ///  34-41 last extent of the catalog file, only in the extents overflow file: leaf node 2
     ///  42-43 alternate volume header
     ///
+    /// With resource forks, the volume has more allocation blocks from 42 on, the alternate volume header follows
+    /// them: the resource fork of "README.TXT", with readmeResourceFork, then the resource fork of "iNode21", with
+    /// nodeResourceFork.
+    ///
     /// Catalog leaf records:
     ///  node 1: root folder, root folder thread, "LINK", "README.TXT", "Sub"
     ///  node 2: metadata folder, "Sub" thread, "BIG.BIN", "DATA.BIN", metadata folder thread, "iNode21"
@@ -41,6 +46,16 @@ namespace SabreTools.Serialization.Readers.Test
         public const int ExtentsNodeSize = 512;
         public const int CatalogNodeSize = 4096;
         public const int NodeDescriptorSize = Data.Models.HFS.Constants.NodeDescriptorSize;
+
+        /// <summary>
+        /// Offset of the Finder information and the extended Finder information in the data of a file record or a folder record
+        /// </summary>
+        private const int FinderInfoOffset = 48;
+
+        /// <summary>
+        /// Offset of the resource fork in the data of a file record
+        /// </summary>
+        private const int ResourceForkOffset = 168;
 
         /// <summary>
         /// Size of the volume of the default layout
@@ -110,7 +125,14 @@ namespace SabreTools.Serialization.Readers.Test
         /// <param name="nodeInOverflow">True to have the data fork of the indirect node file in nine extents, the ninth one only in the extents overflow file, with the text of <see cref="GetBigText"/></param>
         /// <param name="duplicateNode">True to add a second file of the name of the indirect node file in its folder, with the data fork "data"</param>
         /// <param name="linkCreator">Creator of the hard link file "LINK"</param>
-        public static byte[] Build(bool hfsx = false, string volumeName = "Volume", string readmeName = "README.TXT", string subName = "Sub", uint subParentId = Constants.RootFolderID, uint readmeParentId = Constants.RootFolderID, string readmeType = "TEXT", string readmeCreator = "ttxt", uint secondLeafForwardLink = 0, string linkType = "hlnk", string nodeName = "iNode21", int blockSize = BlockSize, int catalogNodeSize = CatalogNodeSize, int extentsNodeSize = ExtentsNodeSize, int[]? catalogExtentBlocks = null, uint metadataParentId = Constants.RootFolderID, string metadataName = Constants.MetadataFolderName, uint? nodeParentId = null, bool nodeInOverflow = false, bool duplicateNode = false, string linkCreator = "hfs+")
+        /// <param name="readmeFinderInfo">Finder information followed by the extended Finder information of the file "README.TXT", 32 bytes as they are recorded, null for its file type and creator</param>
+        /// <param name="subFinderInfo">Finder information followed by the extended Finder information of the folder "Sub", 32 bytes as they are recorded, null for zeros</param>
+        /// <param name="rootFinderInfo">Finder information followed by the extended Finder information of the root folder, 32 bytes as they are recorded, null for zeros</param>
+        /// <param name="readmeResourceFork">Resource fork of the file "README.TXT", null for none</param>
+        /// <param name="resourceForkInOverflow">True to have the resource fork of the file "README.TXT" in extents of one allocation block, the ninth one and those after it only in the extents overflow file, with a resource fork of more than eight allocation blocks</param>
+        /// <param name="nodeFinderInfo">Finder information followed by the extended Finder information of the indirect node file "iNode21", 32 bytes as they are recorded, null for its file type and creator</param>
+        /// <param name="nodeResourceFork">Resource fork of the indirect node file "iNode21", null for none</param>
+        public static byte[] Build(bool hfsx = false, string volumeName = "Volume", string readmeName = "README.TXT", string subName = "Sub", uint subParentId = Constants.RootFolderID, uint readmeParentId = Constants.RootFolderID, string readmeType = "TEXT", string readmeCreator = "ttxt", uint secondLeafForwardLink = 0, string linkType = "hlnk", string nodeName = "iNode21", int blockSize = BlockSize, int catalogNodeSize = CatalogNodeSize, int extentsNodeSize = ExtentsNodeSize, int[]? catalogExtentBlocks = null, uint metadataParentId = Constants.RootFolderID, string metadataName = Constants.MetadataFolderName, uint? nodeParentId = null, bool nodeInOverflow = false, bool duplicateNode = false, string linkCreator = "hfs+", byte[]? readmeFinderInfo = null, byte[]? subFinderInfo = null, byte[]? rootFinderInfo = null, byte[]? readmeResourceFork = null, bool resourceForkInOverflow = false, byte[]? nodeFinderInfo = null, byte[]? nodeResourceFork = null)
         {
             int Blocks(int bytes) => (bytes + blockSize - 1) / blockSize;
 
@@ -136,6 +158,17 @@ namespace SabreTools.Serialization.Readers.Test
                 catalogStarts[i] = block;
                 block += catalogBlocks[i];
             }
+
+            // The resource forks are in the allocation blocks after the last extent of the catalog file
+            int readmeForkBlocks = readmeResourceFork is null ? 0 : Blocks(readmeResourceFork.Length);
+            if (resourceForkInOverflow && readmeForkBlocks <= 8)
+                throw new ArgumentException("A resource fork in the extents overflow file has more than eight allocation blocks", nameof(readmeResourceFork));
+
+            int readmeFork = block;
+            block += readmeForkBlocks;
+            int nodeForkBlocks = nodeResourceFork is null ? 0 : Blocks(nodeResourceFork.Length);
+            int nodeFork = block;
+            block += nodeForkBlocks;
 
             // The alternate volume header is 1024 bytes before the end, the size is a multiple of 1024 bytes
             int totalBlocks = block + Blocks(Constants.VolumeHeaderOffset);
@@ -178,6 +211,9 @@ namespace SabreTools.Serialization.Readers.Test
 
             // Extents overflow file
             byte[][] extentsRecords = [ExtentsRecord(BigID, 8, big + 8, 1)];
+            if (resourceForkInOverflow)
+                extentsRecords = [ExtentsRecord(ForkType.RESOURCE, ReadmeID, 8, readmeFork + 8, readmeForkBlocks - 8), .. extentsRecords];
+
             if (catalogBlocks.Length > 1)
                 extentsRecords = [ExtentsRecord(Constants.CatalogFileID, (uint)catalogOverflowStart, catalogOverflowExtents), .. extentsRecords];
 
@@ -192,17 +228,38 @@ namespace SabreTools.Serialization.Readers.Test
             // Catalog file, copied to its extents in the order of the file
             var catalogBytes = new byte[3 * catalogNodeSize];
             WriteHeaderNode(catalogBytes, 0, catalogNodeSize, duplicateNode ? 12u : 11u, 1, 2, 3, 516, hfsx ? (byte)KeyCompareType.BINARY_COMPARE : (byte)0);
+            byte[] rootRecord = FolderRecord(Constants.RootFolderID, 4);
+            rootFinderInfo?.CopyTo(rootRecord, FinderInfoOffset);
+
+            byte[] readmeRecord = FileRecord(ReadmeID, 11, readmeType, readmeCreator, 0, readme, 1);
+            readmeFinderInfo?.CopyTo(readmeRecord, FinderInfoOffset);
+            if (readmeResourceFork is not null)
+            {
+                // One extent, or the first eight extents of one allocation block and the rest in the extents overflow file
+                int[] resourceExtents = resourceForkInOverflow
+                    ? [readmeFork, 1, readmeFork + 1, 1, readmeFork + 2, 1, readmeFork + 3, 1, readmeFork + 4, 1, readmeFork + 5, 1, readmeFork + 6, 1, readmeFork + 7, 1]
+                    : [readmeFork, readmeForkBlocks];
+                SetResourceFork(readmeRecord, readmeResourceFork.Length, readmeForkBlocks, resourceExtents);
+            }
+
+            byte[] subRecord = FolderRecord(SubID, 2);
+            subFinderInfo?.CopyTo(subRecord, FinderInfoOffset);
+
             WriteLeafNode(catalogBytes, catalogNodeSize, catalogNodeSize, 2,
-                CatalogRecord(Constants.RootParentID, volumeName, FolderRecord(Constants.RootFolderID, 4)),
+                CatalogRecord(Constants.RootParentID, volumeName, rootRecord),
                 CatalogRecord(Constants.RootFolderID, string.Empty, ThreadRecord(CatalogRecordType.FOLDER_THREAD, Constants.RootParentID, volumeName)),
                 CatalogRecord(Constants.RootFolderID, "LINK", FileRecord(LinkID, 0, linkType, linkCreator, NodeID)),
-                CatalogRecord(readmeParentId, readmeName, FileRecord(ReadmeID, 11, readmeType, readmeCreator, 0, readme, 1)),
-                CatalogRecord(subParentId, subName, FolderRecord(SubID, 2)));
+                CatalogRecord(readmeParentId, readmeName, readmeRecord),
+                CatalogRecord(subParentId, subName, subRecord));
 
             // The indirect node file has one block, or nine extents of one block with the last bytes in the ninth one
             byte[] nodeRecord = nodeInOverflow
                 ? FileRecord(NodeID, (ulong)((8 * blockSize) + 10), "TEXT", "ttxt", 0, node, 1, node + 1, 1, node + 2, 1, node + 3, 1, node + 4, 1, node + 5, 1, node + 6, 1, node + 7, 1)
                 : FileRecord(NodeID, 11, "TEXT", "ttxt", 0, node, 1);
+            nodeFinderInfo?.CopyTo(nodeRecord, FinderInfoOffset);
+            if (nodeResourceFork is not null)
+                SetResourceFork(nodeRecord, nodeResourceFork.Length, nodeForkBlocks, [nodeFork, nodeForkBlocks]);
+
             var secondLeaf = new List<byte[]>
             {
                 CatalogRecord(metadataParentId, metadataName, FolderRecord(MetadataID, 1)),
@@ -249,6 +306,9 @@ namespace SabreTools.Serialization.Readers.Test
             {
                 WriteAscii(volume, node * blockSize, "linked file");
             }
+
+            readmeResourceFork?.CopyTo(volume, readmeFork * blockSize);
+            nodeResourceFork?.CopyTo(volume, nodeFork * blockSize);
 
             return volume;
         }
@@ -359,15 +419,31 @@ namespace SabreTools.Serialization.Readers.Test
         /// Build a leaf record of the extents overflow file for a data fork
         /// </summary>
         public static byte[] ExtentsRecord(uint fileId, uint startBlock, params int[] extents)
+            => ExtentsRecord(ForkType.DATA, fileId, startBlock, extents);
+
+        /// <summary>
+        /// Build a leaf record of the extents overflow file for a fork
+        /// </summary>
+        public static byte[] ExtentsRecord(ForkType forkType, uint fileId, uint startBlock, params int[] extents)
         {
             var record = new byte[12 + (Constants.ExtentRecordLength * 8)];
             int offset = 0;
             record.WriteBigEndian(ref offset, (ushort)10);
-            offset += 2;
+            record[offset++] = (byte)forkType;
+            offset++;
             record.WriteBigEndian(ref offset, fileId);
             record.WriteBigEndian(ref offset, startBlock);
             WriteExtents(record, ref offset, extents);
             return record;
+        }
+
+        /// <summary>
+        /// Write the resource fork of a file record, with its first extent record from pairs of start block and block count
+        /// </summary>
+        private static void SetResourceFork(byte[] record, int length, int blocks, int[] extents)
+        {
+            int offset = ResourceForkOffset;
+            WriteForkData(record, ref offset, (ulong)length, (uint)blocks, extents);
         }
 
         /// <summary>

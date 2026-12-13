@@ -13,13 +13,15 @@ namespace SabreTools.Wrappers
     {
         /// <inheritdoc/>
         /// <remarks>
-        /// The data fork of every file is extracted. A hard link file is extracted with the data fork of the indirect
-        /// node file that it refers to, which is in the metadata folder in the root folder. If the indirect node file
-        /// is not found, the data fork of the hard link file is extracted, and the result is false. A symbolic link
-        /// file, with the file type "slnk" and the creator "rhap", is extracted as it is stored: a file with the path
-        /// of its target as its data fork. The contents of a compressed file, with the owner flag UF_COMPRESSED, are
-        /// not extracted: they are in its attributes or its resource fork, which are not read. Its data fork is
-        /// extracted, and the result is false.
+        /// The data fork of every file is extracted, then the Finder information and the resource fork of every file and
+        /// folder but the root folder with <see cref="HFS.ExtractAppleDouble"/>. A hard link file is extracted with the
+        /// data fork, the Finder information and the resource fork of the indirect node file that it refers to, which is
+        /// in the metadata folder in the root folder. If the indirect node file is not found, those of the hard link file
+        /// are extracted, and the result is false. A symbolic link file, with the file type "slnk" and the creator
+        /// "rhap", is extracted as it is stored: a file with the path of its target as its data fork. The contents of a
+        /// compressed file, with the owner flag UF_COMPRESSED, are not extracted: they are in its attributes or its
+        /// resource fork, which are not read. Its data fork and its Finder information are extracted, and the result is
+        /// false.
         /// </remarks>
         public bool Extract(string outputDirectory, bool includeDebug)
         {
@@ -70,6 +72,10 @@ namespace SabreTools.Wrappers
                 }
             }
 
+            // The AppleDouble files follow all folders and data forks, so that they don't take the place of a file or a
+            // folder of the volume with the same name
+            succeeded &= ExtractAppleDoubleFiles(catalogRecords, folders, paths, indirectNodes, includeDebug);
+
             // A catalog file whose leaf nodes are not all read lacks the entries of their records
             uint leafRecordCount = Model.CatalogHeaderNode?.HeaderRecord.LeafRecordCount ?? 0;
             if (catalogRecords.Length < leafRecordCount)
@@ -83,6 +89,54 @@ namespace SabreTools.Wrappers
         }
 
         #region Helpers
+
+        /// <summary>
+        /// Extract the Finder information and the resource forks of the files and the folders to AppleDouble files
+        /// </summary>
+        /// <param name="catalogRecords">Leaf records of the catalog file</param>
+        /// <param name="folders">Parent ID and name of the folders by their ID</param>
+        /// <param name="paths">Output paths by folder ID, null for folders that are not reachable</param>
+        /// <param name="indirectNodes">Indirect node files in the metadata folder by their name</param>
+        /// <param name="includeDebug">True to include debug data, false otherwise</param>
+        /// <returns>True if all AppleDouble files were written with their resource forks or are not needed, false otherwise</returns>
+        private bool ExtractAppleDoubleFiles(CatalogRecord[] catalogRecords, Dictionary<uint, KeyValuePair<uint, string>> folders, Dictionary<uint, string?> paths, Dictionary<string, FileRecord> indirectNodes, bool includeDebug)
+        {
+            bool succeeded = true;
+            foreach (var record in catalogRecords)
+            {
+                byte[] finderInfo;
+                long resourceForkSize = 0;
+                ExtentDescriptor[] resourceExtents = [];
+                if (record is FolderRecord folder)
+                {
+                    finderInfo = HFS.GetFinderInfo(folder.FinderInfo, folder.ExtendedFinderInfo);
+                }
+                else if (record is FileRecord file)
+                {
+                    var contents = GetContents(file, indirectNodes);
+                    finderInfo = HFS.GetFinderInfo(contents.FinderInfo, contents.ExtendedFinderInfo);
+
+                    // The resource fork of a compressed file holds its compressed contents, not a resource fork
+                    if ((contents.Permissions.OwnerFlags & Constants.CompressedOwnerFlag) == 0)
+                    {
+                        resourceForkSize = (long)Math.Min(contents.ResourceFork.LogicalSize, long.MaxValue);
+                        resourceExtents = Model.GetForkExtents(contents.FileID, ForkType.RESOURCE, contents.ResourceFork.Extents);
+                    }
+                }
+                else
+                {
+                    continue;
+                }
+
+                // Entries that are not reachable are not extracted, and the root folder, the output directory, has no parent
+                // on the volume
+                string? parentPath = HFS.GetDirectoryPath(record.Key.ParentID, folders, paths);
+                if (parentPath is not null)
+                    succeeded &= HFS.ExtractAppleDouble(_dataSource, _dataSourceLock, finderInfo, resourceForkSize, (long forkOffset, out long available) => Model.GetDataOffset(resourceExtents, forkOffset, out available), parentPath, GetName(record.Key.Name), includeDebug);
+            }
+
+            return succeeded;
+        }
 
         /// <summary>
         /// Create a folder and extract the data fork of a file in it
@@ -101,21 +155,17 @@ namespace SabreTools.Wrappers
                 if (file is null)
                     return true;
 
-                // A hard link file has the contents of its indirect node file, whose name is "iNode" and its link reference
-                var contents = file;
-                bool isHardLink = IsHardLink(file);
-                if (isHardLink && indirectNodes.TryGetValue(Constants.IndirectNodePrefix + file.Permissions.Special.ToString(CultureInfo.InvariantCulture), out var node))
-                    contents = node;
+                var contents = GetContents(file, indirectNodes);
 
                 // A size above the largest file size is beyond the extents too
                 long size = (long)Math.Min(contents.DataFork.LogicalSize, long.MaxValue);
 
                 string filePath = Path.Combine(folderPath, ISO9660.GetSafeName(GetName(file.Key.Name)));
                 var extents = Model.GetForkExtents(contents.FileID, ForkType.DATA, contents.DataFork.Extents);
-                bool written = HFS.ExtractFork(_dataSource, _dataSourceLock, size, (long forkOffset, out long available) => Model.GetDataOffset(extents, forkOffset, out available), filePath, includeDebug);
+                bool written = HFS.ExtractFork(_dataSource, _dataSourceLock, [], size, (long forkOffset, out long available) => Model.GetDataOffset(extents, forkOffset, out available), filePath, includeDebug);
 
                 // A hard link file whose indirect node file is not found is extracted with its own data fork
-                if (isHardLink && contents == file)
+                if (IsHardLink(file) && contents == file)
                 {
                     if (includeDebug) Console.WriteLine($"Indirect node file not found, contents not extracted: {filePath}");
 
@@ -137,6 +187,21 @@ namespace SabreTools.Wrappers
 
                 return false;
             }
+        }
+
+        /// <summary>
+        /// Get the file whose forks and Finder information a file is extracted with
+        /// </summary>
+        /// <param name="file">File to extract</param>
+        /// <param name="indirectNodes">Indirect node files in the metadata folder by their name</param>
+        /// <returns>Indirect node file of a hard link file, the file itself for other files and if it is not found</returns>
+        private static FileRecord GetContents(FileRecord file, Dictionary<string, FileRecord> indirectNodes)
+        {
+            // A hard link file has the contents of its indirect node file, whose name is "iNode" and its link reference
+            if (IsHardLink(file) && indirectNodes.TryGetValue(Constants.IndirectNodePrefix + file.Permissions.Special.ToString(CultureInfo.InvariantCulture), out var node))
+                return node;
+
+            return file;
         }
 
         /// <summary>

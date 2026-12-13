@@ -73,7 +73,9 @@ namespace SabreTools.Wrappers.Test
             try
             {
                 Assert.True(wrapper.Extract(output, false));
-                Assert.Equal(3, Directory.GetFiles(output, "*", SearchOption.AllDirectories).Length);
+
+                // Each of the three files with its AppleDouble file for its Finder information, the directory has none
+                Assert.Equal(6, Directory.GetFiles(output, "*", SearchOption.AllDirectories).Length);
                 Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "README.TXT")));
                 Assert.Equal("data", File.ReadAllText(Path.Combine(output, "Sub", "DATA.BIN")));
 
@@ -197,7 +199,9 @@ namespace SabreTools.Wrappers.Test
             {
                 Assert.False(wrapper.Extract(output, false));
                 Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "README.TXT")));
-                Assert.Single(Directory.GetFileSystemEntries(output, "*", SearchOption.AllDirectories));
+
+                // The file with its AppleDouble file
+                Assert.Equal(new[] { "._README.TXT", "README.TXT" }, GetNames(Directory.GetFileSystemEntries(output, "*", SearchOption.AllDirectories)));
             }
             finally
             {
@@ -240,7 +244,9 @@ namespace SabreTools.Wrappers.Test
             try
             {
                 Assert.False(wrapper.Extract(output, false));
-                Assert.Equal(3, Directory.GetFiles(output).Length);
+
+                // Each of the three files with its AppleDouble file
+                Assert.Equal(6, Directory.GetFiles(output).Length);
                 Assert.Empty(Directory.GetDirectories(output));
             }
             finally
@@ -286,7 +292,9 @@ namespace SabreTools.Wrappers.Test
             {
                 Assert.False(wrapper.Extract(output, false));
                 Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "Sub")));
-                Assert.Single(Directory.GetFileSystemEntries(output, "*", SearchOption.AllDirectories));
+
+                // The file "Sub" with its AppleDouble file
+                Assert.Equal(new[] { "._Sub", "Sub" }, GetNames(Directory.GetFileSystemEntries(output, "*", SearchOption.AllDirectories)));
             }
             finally
             {
@@ -306,7 +314,9 @@ namespace SabreTools.Wrappers.Test
             try
             {
                 Assert.True(wrapper.Extract(output, false));
-                Assert.Equal(3, Directory.GetFiles(output, "*", SearchOption.AllDirectories).Length);
+
+                // Each of the three files with its AppleDouble file
+                Assert.Equal(6, Directory.GetFiles(output, "*", SearchOption.AllDirectories).Length);
                 Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "README.TXT")));
                 Assert.Equal("data", File.ReadAllText(Path.Combine(output, "Sub", "DATA.BIN")));
             }
@@ -385,6 +395,221 @@ namespace SabreTools.Wrappers.Test
                 Assert.False(wrapper.Extract(output, false));
                 Assert.Equal("data", File.ReadAllText(Path.Combine(output, "Sub", "DATA.BIN")));
                 Assert.False(File.Exists(Path.Combine(output, "README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ResourceFork_AppleDoubleFileExtracted(bool resourceForkInOverflow)
+        {
+            // "README.TXT" has a resource fork of four allocation blocks, the fourth one in the extents overflow file or not
+            byte[] resourceFork = HFSImageBuilder.GetResourceFork((3 * HFSImageBuilder.AllocationBlockSize) + 10);
+            var wrapper = HFS.Create(new MemoryStream(HFSImageBuilder.Build(readmeResourceFork: resourceFork, resourceForkInOverflow: resourceForkInOverflow)));
+            Assert.NotNull(wrapper);
+            Assert.Equal(resourceForkInOverflow, wrapper.ExtentsRecords.Any(record => record.FileID == HFSImageBuilder.ReadmeID && record.ForkType == ForkType.RESOURCE));
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                // The Finder information is the file type and the creator of "README.TXT"
+                Assert.True(wrapper.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "README.TXT")));
+                Assert.Equal(ISO9660AssociatedFileTests.ExpectedAppleDouble(Encoding.ASCII.GetBytes("TEXTttxt"), resourceFork), File.ReadAllBytes(Path.Combine(output, "._README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void FinderInfo_AppleDoubleFilesHoldRecordedBytes()
+        {
+            // The Finder information and the extended Finder information of "README.TXT" and of "Sub" are 32 different bytes each
+            byte[] fileInfo = HFSImageBuilder.GetFinderInfo(0x01);
+            byte[] directoryInfo = HFSImageBuilder.GetFinderInfo(0x81);
+            var wrapper = HFS.Create(new MemoryStream(HFSImageBuilder.Build(readmeFinderInfo: fileInfo, subFinderInfo: directoryInfo)));
+            Assert.NotNull(wrapper);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.True(wrapper.Extract(output, false));
+                Assert.Equal(ISO9660AssociatedFileTests.ExpectedAppleDouble(fileInfo, []), File.ReadAllBytes(Path.Combine(output, "._README.TXT")));
+                Assert.Equal(ISO9660AssociatedFileTests.ExpectedAppleDouble(directoryInfo, []), File.ReadAllBytes(Path.Combine(output, "._Sub")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void RootDirectoryFinderInfo_NoAppleDoubleFileOutside()
+        {
+            // The root directory is the output directory, its AppleDouble file would be next to it
+            var wrapper = HFS.Create(new MemoryStream(HFSImageBuilder.Build(rootFinderInfo: HFSImageBuilder.GetFinderInfo(0x01))));
+            Assert.NotNull(wrapper);
+
+            string parent = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                string output = Path.Combine(parent, "out");
+                Assert.True(wrapper.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "README.TXT")));
+                Assert.Single(Directory.GetFileSystemEntries(parent));
+            }
+            finally
+            {
+                if (Directory.Exists(parent))
+                    Directory.Delete(parent, true);
+            }
+        }
+
+        [Fact]
+        public void DirectoryWithoutName_AppleDoubleFileInOutputDirectory()
+        {
+            // "Sub" has no name, so its output path is the output directory and its AppleDouble file is named "._"
+            byte[] finderInfo = HFSImageBuilder.GetFinderInfo(0x01);
+            var wrapper = HFS.Create(new MemoryStream(HFSImageBuilder.Build(subName: string.Empty, subFinderInfo: finderInfo)));
+            Assert.NotNull(wrapper);
+
+            string parent = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                string output = Path.Combine(parent, "out");
+                Assert.True(wrapper.Extract(output, false));
+                Assert.Equal("data", File.ReadAllText(Path.Combine(output, "DATA.BIN")));
+                Assert.Equal(ISO9660AssociatedFileTests.ExpectedAppleDouble(finderInfo, []), File.ReadAllBytes(Path.Combine(output, "._")));
+                Assert.Single(Directory.GetFileSystemEntries(parent));
+            }
+            finally
+            {
+                if (Directory.Exists(parent))
+                    Directory.Delete(parent, true);
+            }
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void NoFinderInfo_AppleDoubleFileOnlyWithResourceFork(bool hasResourceFork)
+        {
+            // "README.TXT" has no Finder information, like macOS an AppleDouble file is written only for a resource fork
+            byte[] resourceFork = HFSImageBuilder.GetResourceFork(100);
+            byte[] image = HFSImageBuilder.Build(readmeFinderInfo: new byte[32], readmeResourceFork: hasResourceFork ? resourceFork : null);
+            var wrapper = HFS.Create(new MemoryStream(image));
+            Assert.NotNull(wrapper);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Assert.True(wrapper.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "README.TXT")));
+
+                string appleDoublePath = Path.Combine(output, "._README.TXT");
+                if (hasResourceFork)
+                    Assert.Equal(ISO9660AssociatedFileTests.ExpectedAppleDouble(new byte[32], resourceFork), File.ReadAllBytes(appleDoublePath));
+                else
+                    Assert.False(File.Exists(appleDoublePath));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void ResourceForkBeyondExtentsOrData_AppleDoubleFileWithoutResourceFork(bool imageCutOff)
+        {
+            // "README.TXT" claims 2000 bytes of resource fork in one allocation block, or the image ends before that block
+            byte[] image = HFSImageBuilder.Build(readmeResourceFork: HFSImageBuilder.GetResourceFork(100));
+            if (imageCutOff)
+                image = image[..HFSImageBuilder.AllocationBlockOffset(HFSImageBuilder.AllocationBlockCount)];
+
+            var wrapper = HFS.Create(new MemoryStream(image));
+            Assert.NotNull(wrapper);
+            if (!imageCutOff)
+            {
+                foreach (var record in wrapper.CatalogRecords)
+                {
+                    if (record is FileRecord file && file.FileID == HFSImageBuilder.ReadmeID)
+                        file.ResourceLogicalLength = 2000;
+                }
+            }
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                // The AppleDouble file holds the Finder information, the file type and the creator of "README.TXT"
+                Assert.False(wrapper.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "README.TXT")));
+                Assert.Equal(ISO9660AssociatedFileTests.ExpectedAppleDouble(Encoding.ASCII.GetBytes("TEXTttxt"), []), File.ReadAllBytes(Path.Combine(output, "._README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void FileNamedLikeAppleDoubleFile_IsKept(bool comesBefore)
+        {
+            // The file "._README.TXT" with the data fork "data" comes before or after "README.TXT"
+            byte[] image = comesBefore
+                ? HFSImageBuilder.BuildContentsBeforeDirectory(Constants.RootDirectoryID, "._README.TXT")
+                : HFSImageBuilder.Build(subFilesParentId: Constants.RootDirectoryID, dataName: "._README.TXT");
+            var wrapper = HFS.Create(new MemoryStream(image));
+            Assert.NotNull(wrapper);
+
+            string[] order = comesBefore ? ["BIG.BIN", "._README.TXT", "README.TXT"] : ["README.TXT", "BIG.BIN", "._README.TXT"];
+            Assert.Equal(order, wrapper.CatalogRecords.OfType<FileRecord>().Select(f => Encoding.ASCII.GetString(f.Key.Name)));
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                // The AppleDouble file of "README.TXT" is not written over the file, which has its own AppleDouble file
+                Assert.False(wrapper.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "README.TXT")));
+                Assert.Equal("data", File.ReadAllText(Path.Combine(output, "._README.TXT")));
+                Assert.Equal(ISO9660AssociatedFileTests.ExpectedAppleDouble(Encoding.ASCII.GetBytes("TEXTttxt"), []), File.ReadAllBytes(Path.Combine(output, "._._README.TXT")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void DirectoryNamedLikeAppleDoubleFile_IsKept()
+        {
+            // The directory "._README.TXT" with the file "DATA.BIN" comes after "README.TXT"
+            var wrapper = HFS.Create(new MemoryStream(HFSImageBuilder.Build(subName: "._README.TXT")));
+            Assert.NotNull(wrapper);
+            Assert.Equal(new[] { "Volume", "README.TXT", "._README.TXT", "BIG.BIN", "DATA.BIN" }, wrapper.CatalogRecords.Where(r => r is not ThreadRecord).Select(r => Encoding.ASCII.GetString(r.Key.Name)));
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                // The AppleDouble file of "README.TXT" cannot be written over the directory
+                Assert.False(wrapper.Extract(output, false));
+                Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "README.TXT")));
+                Assert.Equal("data", File.ReadAllText(Path.Combine(output, "._README.TXT", "DATA.BIN")));
             }
             finally
             {
@@ -529,6 +754,7 @@ namespace SabreTools.Wrappers.Test
             {
                 Assert.True(wrapper.Extract(output, false));
                 Assert.Equal("hello world", File.ReadAllText(Path.Combine(output, "日本語.TXT")));
+                Assert.True(File.Exists(Path.Combine(output, "._日本語.TXT")));
                 Assert.Equal("data", File.ReadAllText(Path.Combine(output, "資料", "DATA.BIN")));
             }
             finally
@@ -562,7 +788,7 @@ namespace SabreTools.Wrappers.Test
             {
                 Assert.True(wrapper.Extract(output, false));
                 Assert.Equal(new[] { "Sub" }, Directory.GetDirectories(output).Select(d => Path.GetFileName(d)));
-                Assert.Equal(new[] { "README.TXT" }, Directory.GetFiles(output).Select(f => Path.GetFileName(f)));
+                Assert.Equal(new[] { "._README.TXT", "README.TXT" }, GetNames(Directory.GetFiles(output)));
                 Assert.Equal("data", File.ReadAllText(Path.Combine(output, "Sub", "DATA.BIN")));
             }
             finally
@@ -776,5 +1002,11 @@ namespace SabreTools.Wrappers.Test
                     Directory.Delete(output, true);
             }
         }
+
+        /// <summary>
+        /// Get the names of paths in order, as <see cref="Directory.GetFiles(string)"/> does not return them in one
+        /// </summary>
+        private static string[] GetNames(string[] paths)
+            => [.. paths.Select(p => Path.GetFileName(p)).OrderBy(n => n, StringComparer.Ordinal)];
     }
 }

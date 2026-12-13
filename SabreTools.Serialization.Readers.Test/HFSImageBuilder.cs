@@ -21,6 +21,7 @@ namespace SabreTools.Serialization.Readers.Test
     ///  3 data fork of "README.TXT"
     ///  4 data fork of "DATA.BIN"
     ///  5, 7, 6 data fork of "BIG.BIN" in its first extent record, 8 in the extents overflow file
+    ///  9 on resource fork of "README.TXT", only with a resource fork
     ///
     /// Catalog leaf records:
     ///  node 1: root directory, root directory thread, "README.TXT", "Sub"
@@ -69,9 +70,22 @@ namespace SabreTools.Serialization.Readers.Test
         /// <param name="subFilesParentId">Parent ID of the files "BIG.BIN" and "DATA.BIN"</param>
         /// <param name="dataId">File ID of the file "DATA.BIN"</param>
         /// <param name="catalogExtentInOverflow">True to have the second extent of the catalog file only in the extents overflow file, false to have both in the Master Directory Block</param>
-        public static byte[] Build(string volumeName = "Volume", string readmeName = "README.TXT", string subName = "Sub", uint subParentId = Constants.RootDirectoryID, uint secondLeafForwardLink = 0, uint readmeParentId = Constants.RootDirectoryID, uint subFilesParentId = SubID, uint dataId = DataID, bool catalogExtentInOverflow = false)
+        /// <param name="readmeFinderInfo">Finder information followed by the extended Finder information of the file "README.TXT", 32 bytes as they are recorded, null for the file type "TEXT" and the creator "ttxt"</param>
+        /// <param name="subFinderInfo">Finder information followed by the extended Finder information of the directory "Sub", 32 bytes as they are recorded, null for zeros</param>
+        /// <param name="rootFinderInfo">Finder information followed by the extended Finder information of the root directory, 32 bytes as they are recorded, null for zeros</param>
+        /// <param name="readmeResourceFork">Resource fork of the file "README.TXT", in the allocation blocks after those of the data forks, null for none</param>
+        /// <param name="resourceForkInOverflow">True to have the resource fork in four extents, the fourth one only in the extents overflow file, with a resource fork of more than three allocation blocks</param>
+        /// <param name="dataName">Name of the file "DATA.BIN"</param>
+        public static byte[] Build(string volumeName = "Volume", string readmeName = "README.TXT", string subName = "Sub", uint subParentId = Constants.RootDirectoryID, uint secondLeafForwardLink = 0, uint readmeParentId = Constants.RootDirectoryID, uint subFilesParentId = SubID, uint dataId = DataID, bool catalogExtentInOverflow = false, byte[]? readmeFinderInfo = null, byte[]? subFinderInfo = null, byte[]? rootFinderInfo = null, byte[]? readmeResourceFork = null, bool resourceForkInOverflow = false, string dataName = "DATA.BIN")
         {
-            var volume = new byte[VolumeSize];
+            // The resource fork is in the allocation blocks after those of the data forks
+            int forkBlocks = readmeResourceFork is null ? 0 : (readmeResourceFork.Length + AllocationBlockSize - 1) / AllocationBlockSize;
+            int blockCount = AllocationBlockCount + forkBlocks;
+            int volumeSize = VolumeSize + (forkBlocks * AllocationBlockSize);
+            if (resourceForkInOverflow && forkBlocks <= 3)
+                throw new ArgumentException("A resource fork in the extents overflow file has more than three allocation blocks", nameof(readmeResourceFork));
+
+            var volume = new byte[volumeSize];
 
             // Master Directory Block
             var mdb = new byte[Constants.MasterDirectoryBlockSize];
@@ -81,7 +95,7 @@ namespace SabreTools.Serialization.Readers.Test
             mdb.WriteBigEndian(ref offset, (ushort)1);
             mdb.WriteBigEndian(ref offset, (ushort)3);
             offset = 18;
-            mdb.WriteBigEndian(ref offset, (ushort)AllocationBlockCount);
+            mdb.WriteBigEndian(ref offset, (ushort)blockCount);
             mdb.WriteBigEndian(ref offset, (uint)AllocationBlockSize);
             mdb.WriteBigEndian(ref offset, (uint)AllocationBlockSize);
             mdb.WriteBigEndian(ref offset, (ushort)AllocationBlockStart);
@@ -102,28 +116,52 @@ namespace SabreTools.Serialization.Readers.Test
                 WriteExtents(mdb, ref offset, 1, 1, 2, 1);
 
             Array.Copy(mdb, 0, volume, Constants.MasterDirectoryBlockOffset, mdb.Length);
-            Array.Copy(mdb, 0, volume, VolumeSize - (2 * Constants.LogicalBlockSize), mdb.Length);
+            Array.Copy(mdb, 0, volume, volumeSize - (2 * Constants.LogicalBlockSize), mdb.Length);
 
             // Extents overflow file
             int extentsFile = AllocationBlockOffset(0);
-            byte[][] extentsRecords = [ExtentsRecord(BigID, 3, 8, 1)];
+            byte[][] extentsRecords = [ExtentsRecord(BigID, ForkType.DATA, 3, 8, 1)];
+            if (resourceForkInOverflow)
+                extentsRecords = [ExtentsRecord(ReadmeID, ForkType.RESOURCE, 3, AllocationBlockCount + 3, (ushort)(forkBlocks - 3)), .. extentsRecords];
+
             if (catalogExtentInOverflow)
-                extentsRecords = [ExtentsRecord(Constants.CatalogFileID, 1, 2, 1), .. extentsRecords];
+                extentsRecords = [ExtentsRecord(Constants.CatalogFileID, ForkType.DATA, 1, 2, 1), .. extentsRecords];
 
             WriteHeaderNode(volume, extentsFile, (uint)extentsRecords.Length, 2, 7);
             WriteLeafNode(volume, extentsFile + Constants.NodeSize, 0, extentsRecords);
 
             // Catalog file
+            byte[] readmeRecord = FileRecord(ReadmeID, 11, 3, 1);
+            if (readmeFinderInfo is not null)
+                SetFinderInfo(readmeRecord, 4, 56, readmeFinderInfo);
+
+            if (readmeResourceFork is not null)
+            {
+                // One extent, or three extents of one allocation block and the rest in the extents overflow file
+                ushort[] resourceExtents = resourceForkInOverflow
+                    ? [AllocationBlockCount, 1, AllocationBlockCount + 1, 1, AllocationBlockCount + 2, 1]
+                    : [AllocationBlockCount, (ushort)forkBlocks];
+                SetResourceFork(readmeRecord, readmeResourceFork.Length, forkBlocks, resourceExtents);
+            }
+
+            byte[] rootRecord = DirectoryRecord(Constants.RootDirectoryID, 2);
+            if (rootFinderInfo is not null)
+                SetFinderInfo(rootRecord, 22, 38, rootFinderInfo);
+
+            byte[] subRecord = DirectoryRecord(SubID, 2);
+            if (subFinderInfo is not null)
+                SetFinderInfo(subRecord, 22, 38, subFinderInfo);
+
             WriteHeaderNode(volume, CatalogNodeOffset(0), 7, 4, 37);
             WriteLeafNode(volume, CatalogNodeOffset(1), 2,
-                CatalogRecord(Constants.RootParentID, volumeName, DirectoryRecord(Constants.RootDirectoryID, 2)),
+                CatalogRecord(Constants.RootParentID, volumeName, rootRecord),
                 CatalogRecord(Constants.RootDirectoryID, string.Empty, ThreadRecord(CatalogRecordType.DIRECTORY_THREAD, Constants.RootParentID, volumeName)),
-                CatalogRecord(readmeParentId, readmeName, FileRecord(ReadmeID, 11, 3, 1)),
-                CatalogRecord(subParentId, subName, DirectoryRecord(SubID, 2)));
+                CatalogRecord(readmeParentId, readmeName, readmeRecord),
+                CatalogRecord(subParentId, subName, subRecord));
             WriteLeafNode(volume, CatalogNodeOffset(2), secondLeafForwardLink,
                 CatalogRecord(SubID, string.Empty, ThreadRecord(CatalogRecordType.DIRECTORY_THREAD, subParentId, subName)),
                 CatalogRecord(subFilesParentId, "BIG.BIN", FileRecord(BigID, BigSize, 5, 1, 7, 1, 6, 1)),
-                CatalogRecord(subFilesParentId, "DATA.BIN", FileRecord(dataId, 4, 4, 1)));
+                CatalogRecord(subFilesParentId, dataName, FileRecord(dataId, 4, 4, 1)));
 
             // Data forks
             WriteAscii(volume, AllocationBlockOffset(3), "hello world");
@@ -132,8 +170,39 @@ namespace SabreTools.Serialization.Readers.Test
             volume.AsSpan(AllocationBlockOffset(7), AllocationBlockSize).Fill((byte)'b');
             volume.AsSpan(AllocationBlockOffset(6), AllocationBlockSize).Fill((byte)'c');
             volume.AsSpan(AllocationBlockOffset(8), 10).Fill((byte)'d');
+            readmeResourceFork?.CopyTo(volume, AllocationBlockOffset(AllocationBlockCount));
 
             return volume;
+        }
+
+        /// <summary>
+        /// Get the Finder information followed by the extended Finder information, 32 bytes that differ from each other and are not 0
+        /// </summary>
+        /// <param name="first">First byte, each of the others is one more than the one before it</param>
+        public static byte[] GetFinderInfo(byte first)
+        {
+            var finderInfo = new byte[32];
+            for (int i = 0; i < finderInfo.Length; i++)
+            {
+                finderInfo[i] = (byte)(first + i);
+            }
+
+            return finderInfo;
+        }
+
+        /// <summary>
+        /// Get the bytes of a resource fork, which differ from the bytes next to them and from those of the data forks
+        /// </summary>
+        /// <param name="length">Length of the resource fork</param>
+        public static byte[] GetResourceFork(int length)
+        {
+            var resourceFork = new byte[length];
+            for (int i = 0; i < length; i++)
+            {
+                resourceFork[i] = (byte)(0x80 + (i % 0x7F));
+            }
+
+            return resourceFork;
         }
 
         /// <summary>
@@ -153,9 +222,11 @@ namespace SabreTools.Serialization.Readers.Test
         /// <summary>
         /// Build a volume whose leaf node with the contents of "Sub" comes first
         /// </summary>
-        public static byte[] BuildContentsBeforeDirectory()
+        /// <param name="subFilesParentId">Parent ID of the files "BIG.BIN" and "DATA.BIN"</param>
+        /// <param name="dataName">Name of the file "DATA.BIN"</param>
+        public static byte[] BuildContentsBeforeDirectory(uint subFilesParentId = SubID, string dataName = "DATA.BIN")
         {
-            byte[] image = Build(secondLeafForwardLink: 1);
+            byte[] image = Build(secondLeafForwardLink: 1, subFilesParentId: subFilesParentId, dataName: dataName);
             int offset = CatalogNodeOffset(0) + Constants.NodeDescriptorSize + 10;
             image.WriteBigEndian(ref offset, 2u);
             offset = CatalogNodeOffset(1);
@@ -292,14 +363,14 @@ namespace SabreTools.Serialization.Readers.Test
         }
 
         /// <summary>
-        /// Build a leaf record of the extents overflow file for a data fork
+        /// Build a leaf record of the extents overflow file for a fork
         /// </summary>
-        private static byte[] ExtentsRecord(uint fileId, ushort startBlock, params ushort[] extents)
+        private static byte[] ExtentsRecord(uint fileId, ForkType forkType, ushort startBlock, params ushort[] extents)
         {
             var record = new byte[8 + (Constants.ExtentRecordLength * 4)];
             int offset = 0;
             record[offset++] = 7;
-            record[offset++] = (byte)ForkType.DATA;
+            record[offset++] = (byte)forkType;
             record.WriteBigEndian(ref offset, fileId);
             record.WriteBigEndian(ref offset, startBlock);
             WriteExtents(record, ref offset, extents);
@@ -347,6 +418,32 @@ namespace SabreTools.Serialization.Readers.Test
             offset = 74;
             WriteExtents(data, ref offset, extents);
             return data;
+        }
+
+        /// <summary>
+        /// Write 32 bytes of Finder information and extended Finder information to a catalog record
+        /// </summary>
+        /// <param name="record">Data of the catalog record</param>
+        /// <param name="infoOffset">Offset of the Finder information in the record</param>
+        /// <param name="extendedInfoOffset">Offset of the extended Finder information in the record</param>
+        /// <param name="finderInfo">Finder information followed by the extended Finder information</param>
+        private static void SetFinderInfo(byte[] record, int infoOffset, int extendedInfoOffset, byte[] finderInfo)
+        {
+            Array.Copy(finderInfo, 0, record, infoOffset, 16);
+            Array.Copy(finderInfo, 16, record, extendedInfoOffset, 16);
+        }
+
+        /// <summary>
+        /// Write the resource fork of a file record, its first extent record from pairs of start block and block count
+        /// </summary>
+        private static void SetResourceFork(byte[] record, int length, int blocks, params ushort[] extents)
+        {
+            int offset = 34;
+            record.WriteBigEndian(ref offset, extents[0]);
+            record.WriteBigEndian(ref offset, (uint)length);
+            record.WriteBigEndian(ref offset, (uint)(blocks * AllocationBlockSize));
+            offset = 86;
+            WriteExtents(record, ref offset, extents);
         }
 
         private static byte[] ThreadRecord(CatalogRecordType type, uint parentId, string name)
