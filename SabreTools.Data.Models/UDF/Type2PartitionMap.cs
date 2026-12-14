@@ -1,3 +1,7 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.UDF
 {
     /// <summary>
@@ -6,6 +10,12 @@ namespace SabreTools.Data.Models.UDF
     /// </summary>
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-167_3rd_edition_june_1997.pdf"/>
     /// <see href="http://www.osta.org/specs/pdf/udf260.pdf"/>
+
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(MetadataPartitionMap))]
+    [JsonDerivedType(typeof(SparablePartitionMap))]
+    [JsonDerivedType(typeof(VirtualPartitionMap))]
+#endif
     public class Type2PartitionMap : PartitionMap
     {
         /// <summary>

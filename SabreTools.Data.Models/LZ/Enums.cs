@@ -1,8 +1,14 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.LZ
 {
     /// <see href="https://www.cabextract.org.uk/libmspack/doc/szdd_kwaj_format.html"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<KWAJCompressionType>))]
+#endif
     public enum KWAJCompressionType : ushort
     {
         /// <summary>
@@ -33,6 +39,9 @@ namespace SabreTools.Data.Models.LZ
 
     /// <see href="https://www.cabextract.org.uk/libmspack/doc/szdd_kwaj_format.html"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<KWAJHeaderFlags>))]
+#endif
     public enum KWAJHeaderFlags : ushort
     {
         /// <summary>
@@ -72,6 +81,9 @@ namespace SabreTools.Data.Models.LZ
 
     /// <see href="https://github.com/wine-mirror/wine/blob/master/dlls/kernel32/lzexpand.c"/>
     /// <see href="https://www.cabextract.org.uk/libmspack/doc/szdd_kwaj_format.html"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ExpandCompressionType>))]
+#endif
     public enum ExpandCompressionType : byte
     {
         /// <summary>

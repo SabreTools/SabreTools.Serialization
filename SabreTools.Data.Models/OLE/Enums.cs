@@ -1,3 +1,7 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.OLE
 {
     /// <summary>
@@ -11,6 +15,9 @@ namespace SabreTools.Data.Models.OLE
     /// NOT have any other properties, except for the special properties specified in section 2.18.
     /// </remarks>
     /// <see href="https://winprotocoldoc.z19.web.core.windows.net/MS-OLEPS/%5bMS-OLEPS%5d.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<PropertyIdentifier>))]
+#endif
     public enum PropertyIdentifier : uint
     {
         /// <summary>
@@ -163,6 +170,9 @@ namespace SabreTools.Data.Models.OLE
     /// are specified as such. PropertyType is an enumeration, which MUST be one of the following values
     /// </summary>
     /// <see href="https://winprotocoldoc.z19.web.core.windows.net/MS-OLEPS/%5bMS-OLEPS%5d.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<PropertyType>))]
+#endif
     public enum PropertyType : ushort
     {
         /// <summary>

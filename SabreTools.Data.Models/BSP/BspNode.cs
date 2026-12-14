@@ -1,4 +1,7 @@
 using System.Runtime.InteropServices;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.BSP
 {
@@ -22,6 +25,9 @@ namespace SabreTools.Data.Models.BSP
     /// </summary>
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_(GoldSrc)"/>
     /// <see href="https://developer.valvesoftware.com/wiki/BSP_(Source)"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(VbspNode))]
+#endif
     [StructLayout(LayoutKind.Sequential)]
     public class BspNode
     {

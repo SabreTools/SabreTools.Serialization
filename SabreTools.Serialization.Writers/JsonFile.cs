@@ -113,16 +113,33 @@ namespace SabreTools.Serialization.Writers
 
             // Perform the deserialization
             serializer.Serialize(jsonWriter, obj);
-#else
-            // Perform the deserialization
-            // TODO: Figure out how to use the encoding here
-            var stream = new MemoryStream();
-            var typeInfo = GetTypeInfo();
-            JsonSerializer.Serialize(stream, obj, typeInfo);
-#endif
+
             // Seek back to the beginning and return
             stream.SeekIfPossible(0, SeekOrigin.Begin);
             return stream;
+#else
+            // Perform the deserialization
+            var stream = new MemoryStream();
+            var typeInfo = GetTypeInfo();
+            JsonSerializer.Serialize(stream, obj, typeInfo);
+
+            // Seek back to the beginning of the stream
+            stream.SeekIfPossible(0, SeekOrigin.Begin);
+
+#if NET5_0_OR_GREATER
+            // If the expected encoding is UTF-8, return
+            if (encoding.CodePage == Encoding.UTF8.CodePage)
+                return stream;
+
+            // Create and return a transcoding stream
+            var transcodingStream = Encoding.CreateTranscodingStream(stream, Encoding.UTF8, encoding);
+            return transcodingStream;
+#else
+            // Return the stream without transcoding
+            // TODO: Figure out how to transcode in earlier .NET versions
+            return stream;
+#endif
+#endif
         }
 
         #endregion

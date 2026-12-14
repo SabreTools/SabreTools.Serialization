@@ -4,6 +4,7 @@ using System.IO;
 using System.Text;
 using SabreTools.Data.Extensions;
 using SabreTools.Data.Models.ISO9660;
+using SabreTools.Data.Models.ISO9660.SystemUseEntries;
 using SabreTools.IO.Extensions;
 using SabreTools.Matching;
 using SabreTools.Numerics.Extensions;
@@ -23,6 +24,17 @@ namespace SabreTools.Wrappers
         /// List of extracted files by their sector offset
         /// </summary>
         private readonly Dictionary<int, uint> extractedFiles = [];
+
+        /// <summary>
+        /// List of files extracted from the directory hierarchies before the current one, by their sector offset
+        /// </summary>
+        private readonly HashSet<int> earlierExtractedFiles = [];
+
+        /// <summary>
+        /// List of written files by their sector offset
+        /// </summary>
+        /// <remarks>Files of one directory hierarchy can share a sector offset, like an empty file and the file after it, so they are marked as extracted when the next directory hierarchy starts</remarks>
+        private readonly Dictionary<int, uint> writtenFiles = [];
 
         /// <summary>
         /// List of multi-extent files written, by their FileIdentifier
@@ -59,6 +71,7 @@ namespace SabreTools.Wrappers
             // Clear the extraction state
             extractedDirectories.Clear();
             extractedFiles.Clear();
+            writtenFiles.Clear();
             multiExtentFiles.Clear();
             extractedAssociatedFiles.Clear();
             extractedAssociatedFileLocations.Clear();
@@ -89,9 +102,21 @@ namespace SabreTools.Wrappers
                 var blockLength = vd.GetLogicalBlockSize(sectorLength);
 
                 // TODO: Better encoding detection (EscapeSequences)
-                var encoding = Encoding.UTF8;
+                var encoding = UTF8OrLatin1;
                 if (vd is SupplementaryVolumeDescriptor)
                     encoding = Encoding.BigEndianUnicode;
+
+                // Note the files extracted from the directory hierarchies before this one
+                foreach (var writtenFile in writtenFiles)
+                {
+                    extractedFiles[writtenFile.Key] = writtenFile.Value;
+                }
+
+                earlierExtractedFiles.Clear();
+                foreach (int extractedLocation in extractedFiles.Keys)
+                {
+                    earlierExtractedFiles.Add(extractedLocation);
+                }
 
                 // Extract all files within root directory hierarchy
                 allExtracted &= ExtractExtent(rootDirectoryRecord.ExtentLocation.LittleEndian, encoding, blockLength, outputDirectory, includeDebug);
@@ -165,7 +190,7 @@ namespace SabreTools.Wrappers
             }
 
             // Mark the file as extracted
-            extractedFiles.Add(extentLocation, dr.ExtentLength);
+            writtenFiles[extentLocation] = dr.ExtentLength;
 
             if (sectorsToWrite < sectorCount)
             {
@@ -206,11 +231,13 @@ namespace SabreTools.Wrappers
                         continue;
 
                     // Append directory name
-                    string outputPath = Path.Combine(outputDirectory, encoding.GetString(dr.FileIdentifier));
+                    string outputPath = Path.Combine(outputDirectory, GetSafeName(encoding.GetString(dr.FileIdentifier)));
                     if (includeDebug) Console.WriteLine($"Extracting to directory: {outputPath}");
 
                     // Create directory (even if empty)
-                    if (!string.IsNullOrEmpty(outputPath) && !Directory.Exists(outputPath))
+                    // Note: A directory whose files were all extracted from an earlier directory hierarchy is skipped
+                    // Note: A directory with an ambiguous extent location is always created, as both extents are extracted
+                    if (!string.IsNullOrEmpty(outputPath) && !Directory.Exists(outputPath) && (!dr.ExtentLocation.IsValid || !IsExtractedDirectory(dr.ExtentLocation.LittleEndian)))
                         Directory.CreateDirectory(outputPath);
 
                     // Recursively extract from LittleEndian extent location
@@ -261,8 +288,13 @@ namespace SabreTools.Wrappers
                 foreach (var pathTable in new[] { group.PathTableL, group.OptionalPathTableL, group.PathTableM, group.OptionalPathTableM })
                 {
                     // The path tables of a directory hierarchy start with its root directory
-                    if (pathTable is null || pathTable[0].ExtentLocation != rootDirectoryRecord.ExtentLocation.LittleEndian)
+                    if (pathTable is null || !Serialization.Readers.ISO9660.PathTableBelongsTo(pathTable, rootDirectoryRecord, VolumeDescriptorSet, DirectoryDescriptors))
                         continue;
+
+                    // A root directory that is only recorded in the path table is extracted into the output directory
+                    int rootLocation = pathTable[0].ExtentLocation;
+                    if (!extractedDirectories.Contains(rootLocation))
+                        ExtractExtent(rootLocation, encoding, blockLength, outputDirectory, includeDebug);
 
                     // Each directory follows its parent directory, which is numbered from 1 in path table order
                     var paths = new string?[pathTable.Length];
@@ -273,7 +305,7 @@ namespace SabreTools.Wrappers
                         if (parent < 0 || parent >= i || paths[parent] is not string parentPath)
                             continue;
 
-                        string path = Path.Combine(parentPath, encoding.GetString(pathTable[i].DirectoryIdentifier));
+                        string path = Path.Combine(parentPath, GetSafeName(encoding.GetString(pathTable[i].DirectoryIdentifier)));
                         paths[i] = path;
 
                         // Each directory is extracted once
@@ -285,13 +317,90 @@ namespace SabreTools.Wrappers
                         if (includeDebug) Console.WriteLine($"Extracting to directory: {outputPath}");
 
                         // Create directory (even if empty)
-                        if (!Directory.Exists(outputPath))
+                        // Note: A directory whose files were all extracted from an earlier directory hierarchy is skipped
+                        if (!Directory.Exists(outputPath) && !IsExtractedDirectory(extentLocation))
                             Directory.CreateDirectory(outputPath);
 
                         ExtractExtent(extentLocation, encoding, blockLength, outputPath, includeDebug);
                     }
                 }
             }
+        }
+
+        /// <summary>
+        /// Check if all files of a directory were extracted from an earlier directory hierarchy
+        /// </summary>
+        /// <param name="extentLocation">Extent location of the directory</param>
+        /// <returns>True if the directory and its subdirectories have files and all of them were extracted from an earlier directory hierarchy, false otherwise</returns>
+        /// <remarks>Such a directory is the record of an extracted directory in another directory hierarchy, like the primary volume's record of a Joliet directory</remarks>
+        private bool IsExtractedDirectory(int extentLocation)
+        {
+            return HasOnlyEarlierExtractedFiles(extentLocation, [], out bool hasFiles) && hasFiles;
+        }
+
+        /// <summary>
+        /// Check if all files of a directory and its subdirectories were extracted from an earlier directory hierarchy
+        /// </summary>
+        /// <param name="extentLocation">Extent location of the directory</param>
+        /// <param name="checkedDirectories">Extent locations of the directories checked so far</param>
+        /// <param name="hasFiles">True if the directory or a subdirectory has a file, only complete if the return value is true</param>
+        /// <returns>False if a file was not extracted from an earlier directory hierarchy or a directory is reached again, true otherwise</returns>
+        private bool HasOnlyEarlierExtractedFiles(int extentLocation, HashSet<int> checkedDirectories, out bool hasFiles)
+        {
+            hasFiles = false;
+            if (!DirectoryDescriptors.TryGetValue(extentLocation, out FileExtent? value) || value is not DirectoryExtent dir)
+                return true;
+
+            // The checked directory is created if a directory is reached again, like a directory that records itself
+            // as its subdirectory
+            if (!checkedDirectories.Add(extentLocation))
+                return false;
+
+            var records = dir.DirectoryRecords;
+            for (int i = 0; i < records.Length; i++)
+            {
+                var dr = records[i];
+#if NET20 || NET35
+                if ((dr.FileFlags & FileFlags.DIRECTORY) != 0)
+#else
+                if (dr.FileFlags.HasFlag(FileFlags.DIRECTORY))
+#endif
+                {
+                    // Don't check up or self
+                    if (dr.FileIdentifier.EqualsExactly(Constants.CurrentDirectory) || dr.FileIdentifier.EqualsExactly(Constants.ParentDirectory))
+                        continue;
+
+                    if (!HasOnlyEarlierExtractedFiles(dr.ExtentLocation.LittleEndian, checkedDirectories, out bool subdirectoryHasFiles))
+                        return false;
+
+                    hasFiles |= subdirectoryHasFiles;
+                }
+#if NET20 || NET35
+                else if ((dr.FileFlags & FileFlags.ASSOCIATED_FILE) != 0)
+#else
+                else if (dr.FileFlags.HasFlag(FileFlags.ASSOCIATED_FILE))
+#endif
+                {
+                    // An associated file that was already written is not written again, unless the record after it has
+                    // its name and was not extracted from an earlier directory hierarchy
+                    bool fileFollows = i + 1 < records.Length && records[i + 1].FileIdentifier.EqualsExactly(dr.FileIdentifier);
+                    if (!extractedAssociatedFileLocations.Contains(dr.ExtentLocation.LittleEndian)
+                        || (fileFollows && !earlierExtractedFiles.Contains(records[i + 1].ExtentLocation.LittleEndian)))
+                    {
+                        return false;
+                    }
+                }
+                else if (earlierExtractedFiles.Contains(dr.ExtentLocation.LittleEndian))
+                {
+                    hasFiles = true;
+                }
+                else
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         /// <summary>
@@ -353,6 +462,10 @@ namespace SabreTools.Wrappers
                 // If it's the last extent of a multi-extent file, continue to append
                 if (!multiExtentFiles.Exists(item => item.EqualsExactly(dr.FileIdentifier)))
                 {
+                    // A file sharing the location of a written file is only extracted if its name is free
+                    if (writtenFiles.ContainsKey(extentLocation))
+                        return true;
+
                     if (includeDebug) Console.WriteLine($"File/Folder already exists, cannot extract: {filename}");
                     return false;
                 }
@@ -410,7 +523,7 @@ namespace SabreTools.Wrappers
                 }
 
                 // Mark the file as extracted
-                extractedFiles.Add(extentLocation, dr.ExtentLength);
+                writtenFiles[extentLocation] = dr.ExtentLength;
             }
 
             return true;
@@ -437,8 +550,8 @@ namespace SabreTools.Wrappers
             // Take the Finder info from the file, which directly follows, or else from the associated file
             bool fileFollows = last + 1 < records.Length && records[last + 1].FileIdentifier.EqualsExactly(dr.FileIdentifier);
             byte[] finderInfo = new byte[32];
-            bool appleExtensions = (fileFollows && ReadFinderInfo(records[last + 1].SystemUse, finderInfo))
-                || ReadFinderInfo(dr.SystemUse, finderInfo);
+            bool appleExtensions = (fileFollows && ReadFinderInfo(records[last + 1], finderInfo))
+                || ReadFinderInfo(dr, finderInfo);
 
             // Get the output file path
             string filename = appleExtensions ? $"._{GetFileName(dr, encoding)}" : $"{GetFileName(dr, encoding)}.associated";
@@ -540,7 +653,7 @@ namespace SabreTools.Wrappers
         }
 
         /// <summary>
-        /// Get the name of the file of a directory record, without its version number
+        /// Get the name of the file of a directory record, without its version number, as a name for the output file
         /// </summary>
         private static string GetFileName(DirectoryRecord dr, Encoding encoding)
         {
@@ -554,7 +667,36 @@ namespace SabreTools.Wrappers
                 filename = filename.Substring(0, index);
 #endif
 
-            return filename;
+            return GetSafeName(filename);
+        }
+
+        /// <summary>
+        /// Get a name that can be used as one component of an output path
+        /// </summary>
+        /// <remarks>
+        /// Characters that are invalid in a file name on the current platform, the path separators among them, are
+        /// replaced with "_", and so are the dots of the names "." and "..", so that every name is written inside its
+        /// directory. On Windows, periods and spaces at the end of a name are removed, as Windows does when it creates
+        /// the file or directory, so that a directory is found again under that name, and a name of only periods and
+        /// spaces is replaced with "_" characters.
+        /// </remarks>
+        private static string GetSafeName(string name)
+        {
+            if (name == "." || name == "..")
+                return new string('_', name.Length);
+
+            foreach (char invalid in Path.GetInvalidFileNameChars())
+            {
+                name = name.Replace(invalid, '_');
+            }
+
+            if (Path.DirectorySeparatorChar == '\\')
+            {
+                string trimmed = name.TrimEnd('.', ' ');
+                name = trimmed.Length > 0 ? trimmed : new string('_', name.Length);
+            }
+
+            return name;
         }
 
         /// <summary>
@@ -564,31 +706,24 @@ namespace SabreTools.Wrappers
             => ((long)dr.ExtentLocation.LittleEndian + dr.ExtendedAttributeRecordLength) * blockLength;
 
         /// <summary>
-        /// Read the Finder type, creator and flags from the Apple extension in a System Use field
+        /// Read the Finder type, creator and flags from the Apple extension in the System Use entries of a directory record
         /// </summary>
-        /// <param name="systemUse">System Use field of a directory record</param>
+        /// <param name="dr">Directory record</param>
         /// <param name="finderInfo">Finder info to fill</param>
-        /// <returns>True if the System Use field holds the Apple extension for HFS, false otherwise</returns>
-        private static bool ReadFinderInfo(byte[] systemUse, byte[] finderInfo)
+        /// <returns>True if the System Use entries hold the Apple extension for HFS, false otherwise</returns>
+        private static bool ReadFinderInfo(DirectoryRecord dr, byte[] finderInfo)
         {
-            // The System Use entries follow the CD-ROM XA system use information, if there is any
-            int offset = systemUse.Length >= 14 && systemUse[6] == 'X' && systemUse[7] == 'A' ? 14 : 0;
-
-            // Every entry starts with a signature of 2 bytes and its length
-            while (offset + 4 <= systemUse.Length)
+            foreach (var entry in dr.SystemUseEntries)
             {
-                int entryLength = systemUse[offset + 2];
-                if (entryLength < 4 || offset + entryLength > systemUse.Length)
-                    return false;
-
                 // Apple extension for HFS: type, creator and Finder flags
-                if (systemUse[offset] == 'A' && systemUse[offset + 1] == 'A' && entryLength == 14 && systemUse[offset + 3] == 2)
+                if (entry is UnknownEntry unknownEntry
+                    && unknownEntry.Length == 14
+                    && unknownEntry.Version == 2
+                    && Encoding.ASCII.GetString(unknownEntry.Signature) == Constants.AppleExtensionSignature)
                 {
-                    Array.Copy(systemUse, offset + 4, finderInfo, 0, 10);
+                    Array.Copy(unknownEntry.Data, 0, finderInfo, 0, 10);
                     return true;
                 }
-
-                offset += entryLength;
             }
 
             return false;

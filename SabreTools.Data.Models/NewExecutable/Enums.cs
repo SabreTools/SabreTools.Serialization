@@ -1,9 +1,15 @@
 ﻿using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 #pragma warning disable CA1069 // Enums values should not be duplicated
 namespace SabreTools.Data.Models.NewExecutable
 {
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<FixedSegmentEntryFlag>))]
+#endif
     public enum FixedSegmentEntryFlag : byte
     {
         /// <summary>
@@ -24,6 +30,9 @@ namespace SabreTools.Data.Models.NewExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<HeaderFlag>))]
+#endif
     public enum HeaderFlag : ushort
     {
         #region Program Flags
@@ -134,6 +143,9 @@ namespace SabreTools.Data.Models.NewExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<MoveableSegmentEntryFlag>))]
+#endif
     public enum MoveableSegmentEntryFlag : byte
     {
         /// <summary>
@@ -147,6 +159,9 @@ namespace SabreTools.Data.Models.NewExecutable
         Global = 0x02,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<OperatingSystem>))]
+#endif
     public enum OperatingSystem : byte
     {
         Unknown = 0x00,
@@ -158,6 +173,9 @@ namespace SabreTools.Data.Models.NewExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<OS2Flag>))]
+#endif
     public enum OS2Flag : byte
     {
         /// <summary>
@@ -186,6 +204,9 @@ namespace SabreTools.Data.Models.NewExecutable
         Unknown = 0xF0,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<OSFixupType>))]
+#endif
     public enum OSFixupType : ushort
     {
         /// <summary>
@@ -211,6 +232,9 @@ namespace SabreTools.Data.Models.NewExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<RelocationRecordFlag>))]
+#endif
     public enum RelocationRecordFlag : byte
     {
         TARGET_MASK = 0x03,
@@ -226,6 +250,9 @@ namespace SabreTools.Data.Models.NewExecutable
         ADDITIVE = 0x04,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<RelocationRecordSourceType>))]
+#endif
     public enum RelocationRecordSourceType : byte
     {
         SOURCE_MASK = 0x0F,
@@ -246,6 +273,9 @@ namespace SabreTools.Data.Models.NewExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<ResourceTypeResourceFlag>))]
+#endif
     public enum ResourceTypeResourceFlag : ushort
     {
         /// <summary>
@@ -264,6 +294,9 @@ namespace SabreTools.Data.Models.NewExecutable
         PRELOAD = 0x0040,
     }
 
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SegmentEntryType>))]
+#endif
     public enum SegmentEntryType
     {
         /// <summary>
@@ -286,6 +319,9 @@ namespace SabreTools.Data.Models.NewExecutable
     }
 
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<SegmentTableEntryFlag>))]
+#endif
     public enum SegmentTableEntryFlag : ushort
     {
         /// <summary>

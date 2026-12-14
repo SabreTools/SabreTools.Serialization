@@ -1,14 +1,23 @@
 using System;
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 
 namespace SabreTools.Data.Models.CHD
 {
     /// <see href="https://github.com/mamedev/mame/blob/master/src/lib/util/chdcodec.h"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<AVHuffCodec>))]
+#endif
     public enum AVHuffCodec
     {
         DECOMPRESS_CONFIG = 1,
     }
 
     /// <see href="https://github.com/mamedev/mame/blob/master/src/lib/util/chdcodec.h"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CodecType>))]
+#endif
     public enum CodecType : uint
     {
         CHD_CODEC_NONE = 0,
@@ -76,6 +85,9 @@ namespace SabreTools.Data.Models.CHD
     }
 
     /// <see href="https://github.com/mamedev/mame/blob/master/src/lib/util/chd.h"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<CompressionType>))]
+#endif
     public enum CompressionType : uint
     {
         #region V1
@@ -99,6 +111,9 @@ namespace SabreTools.Data.Models.CHD
     }
 
     /// <see href="https://github.com/mamedev/mame/blob/master/src/lib/util/chd.h"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Error>))]
+#endif
     public enum Error : uint
     {
         NO_INTERFACE = 1,
@@ -129,6 +144,9 @@ namespace SabreTools.Data.Models.CHD
 
     /// <see href="https://github.com/mamedev/mame/blob/master/src/lib/util/chd.h"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<Flags>))]
+#endif
     public enum Flags : uint
     {
         /// <summary>
@@ -144,6 +162,9 @@ namespace SabreTools.Data.Models.CHD
 
     /// <see href="https://github.com/mamedev/mame/blob/master/src/lib/util/chd.h"/>
     [Flags]
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<MetadataFlags>))]
+#endif
     public enum MetadataFlags : byte
     {
         /// <summary>
@@ -153,6 +174,9 @@ namespace SabreTools.Data.Models.CHD
     }
 
     /// <see href="https://github.com/mamedev/mame/blob/master/src/lib/util/chd.h"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<MetadataTag>))]
+#endif
     public enum MetadataTag : uint
     {
         CHDMETATAG_WILDCARD = 0,
@@ -240,6 +264,9 @@ namespace SabreTools.Data.Models.CHD
     }
 
     /// <see href="https://github.com/mamedev/mame/blob/master/src/lib/util/chd.cpp"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<V34EntryType>))]
+#endif
     public enum V34EntryType : uint
     {
         /// <summary>
@@ -279,6 +306,9 @@ namespace SabreTools.Data.Models.CHD
     }
 
     /// <see href="https://github.com/mamedev/mame/blob/master/src/lib/util/chd.cpp"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonConverter(typeof(JsonStringEnumConverter<V5CompressionType>))]
+#endif
     public enum V5CompressionType : uint
     {
         // These types are live when running

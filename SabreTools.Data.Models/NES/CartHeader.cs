@@ -1,3 +1,7 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.NES
 {
     /// <summary>
@@ -5,6 +9,10 @@ namespace SabreTools.Data.Models.NES
     /// </summary>
     /// <see href="https://www.nesdev.org/wiki/INES"/>
     /// <see href="https://www.nesdev.org/wiki/NES_2.0"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(CartHeader1))]
+    [JsonDerivedType(typeof(CartHeader2))]
+#endif
     public abstract class CartHeader
     {
         /// <summary>

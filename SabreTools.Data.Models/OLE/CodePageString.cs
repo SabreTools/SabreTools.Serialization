@@ -1,3 +1,7 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
+
 namespace SabreTools.Data.Models.OLE
 {
     /// <summary>
@@ -5,6 +9,9 @@ namespace SabreTools.Data.Models.OLE
     /// value of the property set's CodePage property.
     /// </summary>
     /// <see href="https://winprotocoldoc.z19.web.core.windows.net/MS-OLEPS/%5bMS-OLEPS%5d.pdf"/>
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(IndirectPropertyName))]
+#endif
     public class CodePageString
     {
         /// <summary>

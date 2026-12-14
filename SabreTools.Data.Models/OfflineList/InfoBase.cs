@@ -1,8 +1,28 @@
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json.Serialization;
+#endif
 using System.Xml;
 using System.Xml.Serialization;
 
 namespace SabreTools.Data.Models.OfflineList
 {
+
+#if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonDerivedType(typeof(Title))]
+    [JsonDerivedType(typeof(Location))]
+    [JsonDerivedType(typeof(Publisher))]
+    [JsonDerivedType(typeof(SourceRom))]
+    [JsonDerivedType(typeof(SaveType))]
+    [JsonDerivedType(typeof(RomSize))]
+    [JsonDerivedType(typeof(ReleaseNumber))]
+    [JsonDerivedType(typeof(ImageNumber))]
+    [JsonDerivedType(typeof(LanguageNumber))]
+    [JsonDerivedType(typeof(Comment))]
+    [JsonDerivedType(typeof(RomCRC))]
+    [JsonDerivedType(typeof(Im1CRC))]
+    [JsonDerivedType(typeof(Im2CRC))]
+    [JsonDerivedType(typeof(Languages))]
+#endif
     public class InfoBase
     {
         /// <remarks>(true|false) "false"</remarks>
