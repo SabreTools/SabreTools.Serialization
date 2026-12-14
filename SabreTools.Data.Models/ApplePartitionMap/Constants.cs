@@ -57,5 +57,11 @@ namespace SabreTools.Data.Models.ApplePartitionMap
         /// Partition type of an HFS or HFS Plus volume
         /// </summary>
         public const string HFSType = "Apple_HFS";
+
+        /// <summary>
+        /// Partition type of an HFSX volume
+        /// </summary>
+        /// <see href="https://github.com/apple-oss-distributions/hfs/blob/main/fs/Info.plist"/>
+        public const string HFSXType = "Apple_HFSX";
     }
 }

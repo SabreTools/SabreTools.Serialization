@@ -38,6 +38,7 @@ Below is a list of all existing namespaces with the `SabreTools.Data.Models` pre
 | `GZIP` | gzip archive |
 | `Hashfile` | Individual hash metadata file formats |
 | `HFS` | Hierarchical File System (HFS) |
+| `HFSPlus` | HFS Plus (Mac OS Extended) and HFSX |
 | `InstallShieldArchiveV3` | InstallShield archive V3 (.z) |
 | `InstallShieldCabinet` | InstallShield cabinet (IS-CAB) |
 | `InstallShieldExecutable` | InstallShield Executable SFX |
@@ -124,6 +125,7 @@ Not all of this information was able to be gathered directly from the files in q
 | [GuitarGame_ChartFormats](https://github.com/TheNathannator/GuitarGame_ChartFormats/) | Charts |
 | [HandWiki](https://handwiki.org/wiki/Start) | Quantum |
 | [Handy SDL](https://github.com/mozzwald/handy-sdl) | AtariLynxCart |
+| [hfs](https://github.com/apple-oss-distributions/hfs) | ApplePartitionMap |
 | [HLLib](https://github.com/RavuAlHemio/hllib/) | BSP, GCF, NCF, PAK, SGA, VPK, WAD3, XZP |
 | [IBM Documentation](https://www.ibm.com/docs/en) | TAR |
 | [IETF](https://www.ietf.org/) | GZIP |
@@ -151,6 +153,7 @@ Not all of this information was able to be gathered directly from the files in q
 | [SharpCompress](https://github.com/adamhathcock/sharpcompress) | PKZIP |
 | [Source SDK 2013](https://github.com/ValveSoftware/source-sdk-2013) | BSP |
 | [Technical Committee T10](https://www.t10.org/) | PIC |
+| [Technical Note TN1150](https://developer.apple.com/library/archive/technotes/tn/tn1150.html) | HFSPlus |
 | [The Go tools for Windows + Assembler](https://www.godevtool.com/) | PortableExecutable |
 | [The Whole Half-Life](https://twhl.info/wiki/page/Specification:_WAD3) | WAD3 |
 | [Tukaani](https://tukaani.org/xz/format.html) | XZ |
@@ -161,3 +164,4 @@ Not all of this information was able to be gathered directly from the files in q
 | [Wine](https://github.com/wine-mirror/wine/) | LZ |
 | [XboxDevWiki.net](https://xboxdevwiki.net/Main_Page) | Xbox |
 | [XeNTaX Game Research Forum](http://web.archive.org/web/20231031162306/https://forum.xentax.com/) | SFFS |
+| [xnu](https://github.com/apple-oss-distributions/xnu) | HFSPlus |
