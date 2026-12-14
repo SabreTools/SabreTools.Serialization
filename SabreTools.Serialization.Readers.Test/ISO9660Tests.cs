@@ -10,7 +10,7 @@ using Xunit;
 
 namespace SabreTools.Serialization.Readers.Test
 {
-    public class ISO9660Tests
+    public partial class ISO9660Tests
     {
         /// <summary>
         /// File flags of a plain file record
@@ -191,6 +191,83 @@ namespace SabreTools.Serialization.Readers.Test
         }
 
         [Fact]
+        public void Deserialize_RootDirectoryOnlyInPathTable_ParsesIt()
+        {
+            // The root directory record points to sector 20, which holds no directory,
+            // the path table at sector 18 starts with the root directory at sector 22, which holds SUB at sector 30
+            byte[] image = new byte[32 * 2048];
+            WriteVolumeDescriptorSet(image, 20, 18, 22);
+            int offset = WritePathTableRecord(image, 18 * 2048, [0], 22, 1);
+            WritePathTableRecord(image, offset, Encoding.ASCII.GetBytes("SUB"), 30, 1);
+            WriteDirectory(image, 22, ("SUB", 30, FileFlags.DIRECTORY));
+            WriteDirectory(image, 30);
+            var deserializer = new ISO9660();
+
+            var actual = deserializer.Deserialize(new MemoryStream(image));
+
+            Assert.NotNull(actual);
+            Assert.Equal(new[] { 22, 30 }, actual.DirectoryDescriptors.Keys.OrderBy(k => k));
+        }
+
+        [Fact]
+        public void Deserialize_NoDirectory_Null()
+        {
+            // Neither the root directory record nor the path table points to a directory
+            byte[] image = new byte[32 * 2048];
+            WriteVolumeDescriptorSet(image, 20, 18, 10);
+            WritePathTableRecord(image, 18 * 2048, [0], 22, 1);
+            var deserializer = new ISO9660();
+
+            var actual = deserializer.Deserialize(new MemoryStream(image));
+
+            Assert.Null(actual);
+        }
+
+        [Fact]
+        public void PathTableBelongsTo_RootDirectoryNotRead_True()
+        {
+            // The path table starts with sector 22, the root directory at sector 20 was not read
+            var vdSet = new VolumeDescriptor[] { CreatePrimaryVolumeDescriptor(20) };
+            var rootDirectoryRecord = ((PrimaryVolumeDescriptor)vdSet[0]).RootDirectoryRecord;
+
+            bool actual = ISO9660.PathTableBelongsTo(CreatePathTableGroup(22, 30).PathTableL!, rootDirectoryRecord, vdSet, []);
+
+            Assert.True(actual);
+        }
+
+        [Fact]
+        public void PathTableBelongsTo_RootDirectoryRead_False()
+        {
+            // The path table starts with sector 22, the root directory at sector 20 was read
+            var vdSet = new VolumeDescriptor[] { CreatePrimaryVolumeDescriptor(20) };
+            var rootDirectoryRecord = ((PrimaryVolumeDescriptor)vdSet[0]).RootDirectoryRecord;
+            var directories = new Dictionary<int, FileExtent> { [20] = new DirectoryExtent() };
+
+            bool actual = ISO9660.PathTableBelongsTo(CreatePathTableGroup(22, 30).PathTableL!, rootDirectoryRecord, vdSet, directories);
+
+            Assert.False(actual);
+        }
+
+        [Fact]
+        public void PathTableBelongsTo_RootDirectoryOfOtherVolumeDescriptor_False()
+        {
+            // The path table starts with the root directory of the primary volume descriptor at sector 20,
+            // the root directory of the supplementary volume descriptor at sector 24 was not read
+            var svd = new SupplementaryVolumeDescriptor
+            {
+                LogicalBlockSize = 2048,
+                RootDirectoryRecord = CreatePrimaryVolumeDescriptor(24).RootDirectoryRecord,
+            };
+
+            var vdSet = new VolumeDescriptor[] { CreatePrimaryVolumeDescriptor(20), svd };
+            var directories = new Dictionary<int, FileExtent> { [20] = new DirectoryExtent() };
+
+            bool actual = ISO9660.PathTableBelongsTo(CreatePathTableGroup(20, 30).PathTableL!, svd.RootDirectoryRecord, vdSet, directories);
+
+            Assert.False(actual);
+        }
+
+        [Fact]
         public void ParsePathTableDirectories_DirectoryOnlyInPathTable_ParsesItsHierarchy()
         {
             // The root directory at sector 20 holds A at sector 21 but not HIDDEN at sector 30,
@@ -308,6 +385,24 @@ namespace SabreTools.Serialization.Readers.Test
             ISO9660.ParsePathTableDirectories(stream, 2048, vdSet, [CreatePathTableGroup(20, 32, 40, -1)], directories);
 
             Assert.Equal(new[] { 20 }, directories.Keys);
+        }
+
+        [Fact]
+        public void ParsePathTableGroup_PathTableBeyond2GiB_ReadsIt()
+        {
+            // The path table at block 1048576 starts 2 GiB into the volume
+            byte[] pathTable = new byte[10];
+            WritePathTableRecord(pathTable, 0, [0], 20, 1);
+            var vd = CreatePrimaryVolumeDescriptor(20);
+            vd.PathTableSize = pathTable.Length;
+            vd.PathTableLocationL = 1048576;
+            var stream = new SparseStream(1048577L * 2048, 1048576L * 2048, pathTable);
+
+            var actual = ISO9660.ParsePathTableGroup(stream, 2048, vd);
+
+            var group = Assert.Single(actual);
+            Assert.NotNull(group.PathTableL);
+            Assert.Equal(20, Assert.Single(group.PathTableL).ExtentLocation);
         }
 
         [Fact]
@@ -1069,6 +1164,50 @@ namespace SabreTools.Serialization.Readers.Test
 
                 return base.Seek(offset, loc);
             }
+        }
+
+        /// <summary>
+        /// Read-only stream that holds data at an offset and zeroes everywhere else, without allocating its length
+        /// </summary>
+        private sealed class SparseStream(long length, long dataOffset, byte[] data) : Stream
+        {
+            public override bool CanRead => true;
+            public override bool CanSeek => true;
+            public override bool CanWrite => false;
+            public override long Length => length;
+            public override long Position { get; set; }
+
+            public override int Read(byte[] buffer, int offset, int count)
+            {
+                int read = (int)Math.Min(count, length - Position);
+                for (int i = 0; i < read; i++)
+                {
+                    long index = Position + i - dataOffset;
+                    buffer[offset + i] = index >= 0 && index < data.Length ? data[index] : (byte)0;
+                }
+
+                Position += read;
+                return read;
+            }
+
+            public override long Seek(long offset, SeekOrigin origin)
+            {
+                Position = origin switch
+                {
+                    SeekOrigin.Begin => offset,
+                    SeekOrigin.Current => Position + offset,
+                    SeekOrigin.End => length + offset,
+                    _ => throw new ArgumentOutOfRangeException(nameof(origin)),
+                };
+
+                return Position;
+            }
+
+            public override void Flush() { }
+
+            public override void SetLength(long value) => throw new NotSupportedException();
+
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
         }
     }
 }

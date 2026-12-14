@@ -52,6 +52,21 @@ namespace SabreTools.Data.Models.HFS
         public const int ExtentRecordLength = 3;
 
         /// <summary>
+        /// Size of the data of a directory record (cdrDirRec)
+        /// </summary>
+        public const int DirectoryRecordSize = 70;
+
+        /// <summary>
+        /// Size of the data of a file record (cdrFilRec)
+        /// </summary>
+        public const int FileRecordSize = 102;
+
+        /// <summary>
+        /// Size of the data of a directory thread record (cdrThdRec) or file thread record (cdrFThdRec)
+        /// </summary>
+        public const int ThreadRecordSize = 46;
+
+        /// <summary>
         /// Catalog node ID of the parent of the root directory (fsRtParID)
         /// </summary>
         public const uint RootParentID = 1;

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+using System.Text.Json;
 using System.Text.Json.Serialization;
 #endif
 using System.Xml;
@@ -41,11 +42,7 @@ namespace SabreTools.Wrappers
         public string ExportJSON(bool recursive) => Newtonsoft.Json.JsonConvert.SerializeObject(Model, _jsonSerializerOptions);
 #else
         /// <inheritdoc/>
-        public string ExportJSON(bool recursive)
-        {
-            var typeInfo = PortableExecutableExecutablePrinterContext.Default.PortableExecutable;
-            return System.Text.Json.JsonSerializer.Serialize(Model, typeInfo);
-        }
+        public string ExportJSON(bool recursive) => JsonSerializer.Serialize(Model, PortableExecutableExecutablePrinterContext.Default.PortableExecutable);
 #endif
 
         /// <inheritdoc/>
