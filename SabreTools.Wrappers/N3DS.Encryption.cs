@@ -294,6 +294,7 @@ namespace SabreTools.Wrappers
 #if NET6_0_OR_GREATER
             // In .NET 6.0, this operation is not picked up by the reader, so we have to force it to reload its buffer
             reader.Seek(0, SeekOrigin.Begin);
+            writer.Seek(0, SeekOrigin.Begin);
 #endif
             writer.Flush();
             return true;
@@ -387,6 +388,7 @@ namespace SabreTools.Wrappers
 #if NET6_0_OR_GREATER
             // In .NET 6.0, this operation is not picked up by the reader, so we have to force it to reload its buffer
             reader.Seek(0, SeekOrigin.Begin);
+            writer.Seek(0, SeekOrigin.Begin);
 #endif
             writer.Flush();
         }
@@ -408,8 +410,8 @@ namespace SabreTools.Wrappers
 
             // Reread the decrypted ExeFS header
             uint exeFsHeaderOffset = GetExeFSOffset(index);
-            reader.Seek(exeFsHeaderOffset, SeekOrigin.Begin);
-            ExeFSHeaders[index] = Serialization.Readers.N3DS.ParseExeFSHeader(reader);
+            writer.Seek(exeFsHeaderOffset, SeekOrigin.Begin);
+            ExeFSHeaders[index] = Serialization.Readers.N3DS.ParseExeFSHeader(writer);
 
             // Get the ExeFS header
             var exeFsHeader = ExeFSHeaders[index];
@@ -724,6 +726,7 @@ namespace SabreTools.Wrappers
 #if NET6_0_OR_GREATER
             // In .NET 6.0, this operation is not picked up by the reader, so we have to force it to reload its buffer
             reader.Seek(0, SeekOrigin.Begin);
+            writer.Seek(0, SeekOrigin.Begin);
 #endif
             writer.Flush();
             return true;
@@ -818,6 +821,7 @@ namespace SabreTools.Wrappers
 #if NET6_0_OR_GREATER
             // In .NET 6.0, this operation is not picked up by the reader, so we have to force it to reload its buffer
             reader.Seek(0, SeekOrigin.Begin);
+            writer.Seek(0, SeekOrigin.Begin);
 #endif
             writer.Flush();
         }
