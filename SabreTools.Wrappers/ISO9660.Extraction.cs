@@ -21,17 +21,17 @@ namespace SabreTools.Wrappers
         private readonly HashSet<int> extractedDirectories = [];
 
         /// <summary>
-        /// List of extracted files by their sector offset
+        /// List of extracted files by their sector offset, with the length of the longest file extracted from that sector offset
         /// </summary>
         private readonly Dictionary<int, uint> extractedFiles = [];
 
         /// <summary>
-        /// List of files extracted from the directory hierarchies before the current one, by their sector offset
+        /// List of files extracted from the directory hierarchies before the current one, by their sector offset, with the length of the longest file extracted from that sector offset
         /// </summary>
-        private readonly HashSet<int> earlierExtractedFiles = [];
+        private readonly Dictionary<int, uint> earlierExtractedFiles = [];
 
         /// <summary>
-        /// List of written files by their sector offset
+        /// List of written files by their sector offset, with the length of the longest file written from that sector offset
         /// </summary>
         /// <remarks>Files of one directory hierarchy can share a sector offset, like an empty file and the file after it, so they are marked as extracted when the next directory hierarchy starts</remarks>
         private readonly Dictionary<int, uint> writtenFiles = [];
@@ -109,13 +109,13 @@ namespace SabreTools.Wrappers
                 // Note the files extracted from the directory hierarchies before this one
                 foreach (var writtenFile in writtenFiles)
                 {
-                    extractedFiles[writtenFile.Key] = writtenFile.Value;
+                    MarkFile(extractedFiles, writtenFile.Key, writtenFile.Value);
                 }
 
                 earlierExtractedFiles.Clear();
-                foreach (int extractedLocation in extractedFiles.Keys)
+                foreach (var extractedFile in extractedFiles)
                 {
-                    earlierExtractedFiles.Add(extractedLocation);
+                    earlierExtractedFiles.Add(extractedFile.Key, extractedFile.Value);
                 }
 
                 // Extract all files within root directory hierarchy
@@ -190,7 +190,7 @@ namespace SabreTools.Wrappers
             }
 
             // Mark the file as extracted
-            writtenFiles[extentLocation] = dr.ExtentLength;
+            MarkFile(writtenFiles, extentLocation, dr.ExtentLength);
 
             if (sectorsToWrite < sectorCount)
             {
@@ -385,12 +385,12 @@ namespace SabreTools.Wrappers
                     // its name and was not extracted from an earlier directory hierarchy
                     bool fileFollows = i + 1 < records.Length && records[i + 1].FileIdentifier.EqualsExactly(dr.FileIdentifier);
                     if (!extractedAssociatedFileLocations.Contains(dr.ExtentLocation.LittleEndian)
-                        || (fileFollows && !earlierExtractedFiles.Contains(records[i + 1].ExtentLocation.LittleEndian)))
+                        || (fileFollows && !earlierExtractedFiles.ContainsKey(records[i + 1].ExtentLocation.LittleEndian)))
                     {
                         return false;
                     }
                 }
-                else if (earlierExtractedFiles.Contains(dr.ExtentLocation.LittleEndian))
+                else if (IsExtractedFile(earlierExtractedFiles, dr.ExtentLocation.LittleEndian, dr.ExtentLength))
                 {
                     hasFiles = true;
                 }
@@ -401,6 +401,31 @@ namespace SabreTools.Wrappers
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Check if a file counts as extracted from its sector offset
+        /// </summary>
+        /// <param name="files">Lengths of the extracted files by their sector offset</param>
+        /// <param name="extentLocation">Extent location of the file</param>
+        /// <param name="extentLength">Extent length of the file</param>
+        /// <returns>True if the file counts as extracted, false otherwise</returns>
+        /// <remarks>A file with data does not count as extracted if only empty files were extracted from its sector offset, like the empty file before a file that is not recorded in every directory hierarchy</remarks>
+        private static bool IsExtractedFile(Dictionary<int, uint> files, int extentLocation, uint extentLength)
+        {
+            return files.TryGetValue(extentLocation, out uint length) && (length > 0 || extentLength == 0);
+        }
+
+        /// <summary>
+        /// Mark a file by its sector offset, keeping the length of the longest file marked there
+        /// </summary>
+        /// <param name="files">Lengths of the marked files by their sector offset</param>
+        /// <param name="extentLocation">Extent location of the file</param>
+        /// <param name="extentLength">Extent length of the file</param>
+        private static void MarkFile(Dictionary<int, uint> files, int extentLocation, uint extentLength)
+        {
+            files.TryGetValue(extentLocation, out uint length);
+            files[extentLocation] = Math.Max(length, extentLength);
         }
 
         /// <summary>
@@ -419,7 +444,7 @@ namespace SabreTools.Wrappers
             int extentLocation = bigEndian ? dr.ExtentLocation.BigEndian : dr.ExtentLocation.LittleEndian;
 
             // Check that the file hasn't been extracted already
-            if (extractedFiles.ContainsKey(extentLocation))
+            if (IsExtractedFile(extractedFiles, extentLocation, dr.ExtentLength))
                 return true;
 
             string filename = GetFileName(dr, encoding);
@@ -449,7 +474,7 @@ namespace SabreTools.Wrappers
                 if (dr.FileUnitSize == 0)
                 {
                     Console.WriteLine($"Interleaved file has no file unit size, cannot extract: {filename}");
-                    extractedFiles.Add(extentLocation, dr.ExtentLength);
+                    extractedFiles[extentLocation] = dr.ExtentLength;
                     return false;
                 }
 
@@ -523,7 +548,7 @@ namespace SabreTools.Wrappers
                 }
 
                 // Mark the file as extracted
-                writtenFiles[extentLocation] = dr.ExtentLength;
+                MarkFile(writtenFiles, extentLocation, dr.ExtentLength);
             }
 
             return true;
@@ -565,7 +590,7 @@ namespace SabreTools.Wrappers
             // hierarchy of a volume with Joliet, unless it has a file that wasn't extracted yet, as empty associated
             // files can share their sector offset
             if (extractedAssociatedFileLocations.Contains(extentLocation)
-                && (!fileFollows || extractedFiles.ContainsKey(records[last + 1].ExtentLocation.LittleEndian)))
+                && (!fileFollows || IsExtractedFile(extractedFiles, records[last + 1].ExtentLocation.LittleEndian, records[last + 1].ExtentLength)))
             {
                 return true;
             }
