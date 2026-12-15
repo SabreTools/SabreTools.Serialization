@@ -133,6 +133,20 @@ namespace SabreTools.Wrappers
             byte[]? keyX0x2C = null,
             byte[]? devKeyX0x2C = null)
         {
+            // Check input stream access
+            if (!input.CanRead)
+            {
+                Console.WriteLine("Input stream must have FileAccess.Read");
+                return;
+            }
+
+            // Check output stream access
+            if (!output.CanRead || !output.CanWrite)
+            {
+                Console.WriteLine("Output stream must have FileAccess.ReadWrite");
+                return;
+            }
+
             // Check the partitions table
             if (PartitionsTable is null || Partitions is null)
             {
@@ -559,6 +573,20 @@ namespace SabreTools.Wrappers
             byte[]? keyX0x2C = null,
             byte[]? devKeyX0x2C = null)
         {
+            // Check input stream access
+            if (!input.CanRead)
+            {
+                Console.WriteLine("Input stream must have FileAccess.Read");
+                return;
+            }
+
+            // Check output stream access
+            if (!output.CanWrite)
+            {
+                Console.WriteLine("Output stream must have FileAccess.Write");
+                return;
+            }
+
             // Check the partitions table
             if (PartitionsTable is null || Partitions is null)
             {
