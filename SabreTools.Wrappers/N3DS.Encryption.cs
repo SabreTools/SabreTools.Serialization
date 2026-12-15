@@ -107,8 +107,8 @@ namespace SabreTools.Wrappers
         /// Decrypt all partitions in the partition table of an NCSD header
         /// </summary>
         /// <param name="force">Indicates if the operation should be forced</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
         /// <param name="development">Indicates if development images are expected</param>
         /// <param name="aesHardwareConstant">AES Hardware Constant</param>
         /// <param name="keyX0x18">KeyX 0x18 (New 3DS 9.3)</param>
@@ -206,8 +206,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="settings">Encryption settings</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
         private void DecryptPartition(int index, N3DSEncryptionSettings settings, Stream input, Stream output)
         {
             // Determine the keys needed for this partition
@@ -260,8 +260,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
         private bool DecryptExtendedHeader(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Get required offsets
@@ -305,8 +305,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
         private bool DecryptExeFS(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Validate the ExeFS
@@ -359,8 +359,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
         private void DecryptExeFSFilenameTable(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Get ExeFS offset
@@ -398,8 +398,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
         private void DecryptExeFSFileEntries(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             if (ExeFSHeaders is null || index < 0 || index > ExeFSHeaders.Length)
@@ -461,8 +461,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="keys">Keys for the partition</param>
         /// <param name="index">Index of the partition</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
         private bool DecryptRomFS(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Validate the RomFS
@@ -501,7 +501,7 @@ namespace SabreTools.Wrappers
         /// Update the CryptoMethod and BitMasks for the decrypted partition
         /// </summary>
         /// <param name="index">Index of the partition</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
         private void UpdateDecryptCryptoAndMasks(int index, Stream output)
         {
             // Get required offsets
@@ -533,8 +533,8 @@ namespace SabreTools.Wrappers
         /// Encrypt all partitions in the partition table of an NCSD header
         /// </summary>
         /// <param name="force">Indicates if the operation should be forced</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
         /// <param name="development">Indicates if development images are expected</param>
         /// <param name="aesHardwareConstant">AES Hardware Constant</param>
         /// <param name="keyX0x18">KeyX 0x18 (New 3DS 9.3)</param>
@@ -633,8 +633,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="settings">Encryption settings</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
         private void EncryptPartition(int index, N3DSEncryptionSettings settings, Stream input, Stream output)
         {
             // Determine the keys needed for this partition
@@ -692,8 +692,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
         private bool EncryptExtendedHeader(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Get required offsets
@@ -737,8 +737,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
         private bool EncryptExeFS(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             if (ExeFSHeaders is null || index < 0 || index > ExeFSHeaders.Length)
@@ -792,8 +792,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
         private void EncryptExeFSFilenameTable(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Get ExeFS offset
@@ -831,8 +831,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
         private void EncryptExeFSFileEntries(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Get ExeFS offset
@@ -892,8 +892,8 @@ namespace SabreTools.Wrappers
         /// <param name="index">Index of the partition</param>
         /// <param name="settings">Encryption settings</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="input">Stream representing the input</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
         private bool EncryptRomFS(int index, N3DSEncryptionSettings settings, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Validate the RomFS
@@ -947,7 +947,7 @@ namespace SabreTools.Wrappers
         /// Update the CryptoMethod and BitMasks for the encrypted partition
         /// </summary>
         /// <param name="index">Index of the partition</param>
-        /// <param name="output">Stream representing the output</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
         private void UpdateEncryptCryptoAndMasks(int index, Stream output)
         {
             // Get required offsets
