@@ -350,6 +350,56 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_JolietRecordOfSymbolicLinkWithOtherName_Skipped()
+        {
+            // Like genisoimage, the Joliet directory records the symbolic link as an empty file with the extent of the
+            // file after it, and cuts its name to 64 characters
+            string name = "a_link_with_a_name_that_is_longer_than_the_sixty_four_characters_of_joliet";
+            var link = new DirectoryRecord { ExtentLocation = 25, FileIdentifier = Encoding.ASCII.GetBytes("A_LINK.;1") };
+            var jolietLink = FileEntry(name[..64], 25, Encoding.BigEndianUnicode);
+            jolietLink.ExtentLength = 0;
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = RockRidgeListing(RootDirectory,
+                    WithEntries(link, Name(name), Link(Component("target"))),
+                    WithEntries(FileEntry("C_DATA.BIN", 25), Name("c_data.bin"))),
+                [JolietRootDirectory] = Listing(JolietRootDirectory, JolietRootDirectory,
+                    jolietLink,
+                    FileEntry("c_data.bin", 25, Encoding.BigEndianUnicode)),
+            };
+
+            string outputDirectory = Extract(CreateVolume(directories, joliet: true));
+
+            Assert.Equal(new[] { name, "c_data.bin" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_JolietRecordOfSymbolicLinkInDirectoryWithOtherName_Skipped()
+        {
+            // Like genisoimage, the Joliet directory cuts the name of the directory to 64 characters, and records the
+            // symbolic link in it as an empty file with the extent of the file after it
+            string name = "directory_with_a_name_that_is_longer_than_the_sixty_four_characters_of_joliet";
+            var link = new DirectoryRecord { ExtentLocation = 25, FileIdentifier = Encoding.ASCII.GetBytes("A_LINK.;1") };
+            var jolietLink = FileEntry("a_link", 25, Encoding.BigEndianUnicode);
+            jolietLink.ExtentLength = 0;
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = RockRidgeListing(RootDirectory, WithEntries(DirectoryEntry("DIRECTOR", 30), Name(name))),
+                [30] = Listing(30, RootDirectory,
+                    WithEntries(link, Name("a_link"), Link(Component("target"))),
+                    WithEntries(FileEntry("C_DATA.BIN", 25), Name("c_data.bin"))),
+                [JolietRootDirectory] = Listing(JolietRootDirectory, JolietRootDirectory, DirectoryEntry(name[..64], 31, Encoding.BigEndianUnicode)),
+                [31] = Listing(31, JolietRootDirectory, jolietLink, FileEntry("c_data.bin", 25, Encoding.BigEndianUnicode)),
+            };
+
+            string outputDirectory = Extract(CreateVolume(directories, joliet: true));
+
+            Assert.Equal(new[] { name, $"{name}/a_link", $"{name}/c_data.bin" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_SymbolicLinkBeforeJolietFileOfSameExtent_ExtractsBoth()
         {
             // Like genisoimage with -hide, the file after the symbolic link is only recorded in the Joliet directory
@@ -368,6 +418,27 @@ namespace SabreTools.Wrappers.Test
             Assert.Equal(new[] { "Hidden.txt", "link" }, Entries(outputDirectory));
             Assert.Equal(ExpectedData(25), File.ReadAllBytes(Path.Combine(outputDirectory, "Hidden.txt")));
             Assert.Equal(Encoding.ASCII.GetBytes("target"), File.ReadAllBytes(Path.Combine(outputDirectory, "link")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_JolietEmptyFileAtExtentOfSymbolicLink_IsExtracted()
+        {
+            // Like xorriso with -hide, the empty file is only recorded in the Joliet directory and has the extent of the
+            // symbolic link, which the Joliet directory does not record
+            var link = new DirectoryRecord { ExtentLocation = 25, FileIdentifier = Encoding.ASCII.GetBytes("B_LINK.;1") };
+            var emptyFile = FileEntry("a_empty.txt", 25, Encoding.BigEndianUnicode);
+            emptyFile.ExtentLength = 0;
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = RockRidgeListing(RootDirectory, WithEntries(link, Name("b_link"), Link(Component("target")))),
+                [JolietRootDirectory] = Listing(JolietRootDirectory, JolietRootDirectory, emptyFile),
+            };
+
+            string outputDirectory = Extract(CreateVolume(directories, joliet: true));
+
+            Assert.Equal(new[] { "a_empty.txt", "b_link" }, Entries(outputDirectory));
+            Assert.Empty(File.ReadAllBytes(Path.Combine(outputDirectory, "a_empty.txt")));
             Directory.Delete(outputDirectory, recursive: true);
         }
 

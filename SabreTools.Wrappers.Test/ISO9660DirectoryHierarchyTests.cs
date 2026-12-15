@@ -219,6 +219,43 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_EmptyFileSharingLocationWithFileOfEarlierHierarchy_IsExtracted()
+        {
+            // As genisoimage records an empty file hidden from the Joliet directories, A.TXT is only recorded in the
+            // primary volume descriptor and has the location of the file after it
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, EmptyFileEntry("A.TXT", 40), FileEntry("B.TXT", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, FileEntry("b.txt", 40, Unicode)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "A.TXT", "b.txt" }, Entries(outputDirectory));
+            Assert.Empty(File.ReadAllBytes(Path.Combine(outputDirectory, "A.TXT")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_DirectoryWithEmptyFileSharingLocationWithFileOfEarlierHierarchy_IsCreated()
+        {
+            // As genisoimage records an empty file hidden from the Joliet directories, EMPTY.TXT is only recorded in
+            // the primary volume descriptor and has the location of the file after it
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("DOCS", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, EmptyFileEntry("EMPTY.TXT", 40), FileEntry("README.TXT", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, DirectoryEntry("Documents", 32, Unicode)),
+                [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Read me.txt", 40, Unicode)),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "DOCS", "DOCS/EMPTY.TXT", "Documents", "Documents/Read me.txt" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_AssociatedFileOfFileSharingLocationWithEmptyFileOfEarlierHierarchy_IsExtracted()
         {
             // HIDDEN is only recorded in the primary volume descriptor, the empty files and empty associated files
@@ -278,6 +315,28 @@ namespace SabreTools.Wrappers.Test
             string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
 
             Assert.Equal(new[] { "Movies", "Movies/Empty file.txt" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_EmptyFileAfterInterleavedFileWithoutFileUnitSizeSharingLocationWithEmptyFileOfEarlierHierarchy_IsNotExtractedAgain()
+        {
+            // Both volume descriptors record the empty file, the primary volume descriptor records it after the
+            // interleaved file of its location
+            var interleavedFile = FileEntry("A.STR", 40);
+            interleavedFile.InterleaveGapSize = 1;
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, interleavedFile, EmptyFileEntry("EMPTY.TXT", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory, EmptyFileEntry("Empty file.txt", 40, Unicode)),
+            };
+
+            var iso = new ISO9660(CreateVolume(directories), CreateData());
+            string outputDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            Directory.CreateDirectory(outputDirectory);
+
+            Assert.False(iso.Extract(outputDirectory, includeDebug: false));
+            Assert.Equal(new[] { "Empty file.txt" }, Entries(outputDirectory));
             Directory.Delete(outputDirectory, recursive: true);
         }
 
