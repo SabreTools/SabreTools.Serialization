@@ -128,6 +128,24 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_CDDAFileBeforeEmptyCDDAFileOfSameLocationInEarlierHierarchy_IsNotWrittenAgain()
+        {
+            // The Joliet directory is extracted first, the empty CD-DA file after Track 2.cda has its location
+            byte[] userData = ISO9660ImageBuilder.BuildImage(DataSectors,
+                ("EMPTY.CDA", DataSectors, 0, NoFlags, XASystemUse(0x4111)),
+                ("TRACK02.CDA", DataSectors, 5 * BlockLength, NoFlags, XASystemUse(0x4111)));
+            AddJolietHierarchy(userData, 21, 29,
+                ("Track 2.cda", DataSectors, 5 * BlockLength, NoFlags, XASystemUse(0x4111)),
+                ("empty.cda", DataSectors, 0, NoFlags, XASystemUse(0x4111)));
+            byte[] image = RawImage(userData, 5);
+            string outputDirectory = Extract(image, expected: true);
+
+            Assert.Equal(new[] { "Track 2.cda", "empty.cda" }, ISO9660ModelBuilder.Entries(outputDirectory));
+            Assert.Equal(Wave(RawSectors(image, DataSectors, 5)), File.ReadAllBytes(Path.Combine(outputDirectory, "Track 2.cda")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_XAFileWithoutCDDAAttribute_WritesUserData()
         {
             byte[] image = BuildImage(5, ("DATA.BIN", 22, (2 * BlockLength) + 50, NoFlags, XASystemUse(0x0D55)));
@@ -178,9 +196,13 @@ namespace SabreTools.Wrappers.Test
         /// byte i of an audio sector holds the low byte of the sector number plus i
         /// </remarks>
         private static byte[] BuildImage(int audioSectors, params (string Name, int Location, int Length, FileFlags Flags, byte[] SystemUse)[] files)
-        {
-            byte[] userData = ISO9660ImageBuilder.BuildImage(DataSectors, files);
+            => RawImage(ISO9660ImageBuilder.BuildImage(DataSectors, files), audioSectors);
 
+        /// <summary>
+        /// Build a raw image of Mode 1 data sectors with the given user data, followed by audio sectors
+        /// </summary>
+        private static byte[] RawImage(byte[] userData, int audioSectors)
+        {
             // The volume space also holds the audio sectors
             WriteBothEndian(userData.AsSpan((16 * BlockLength) + 80), DataSectors + audioSectors);
 
