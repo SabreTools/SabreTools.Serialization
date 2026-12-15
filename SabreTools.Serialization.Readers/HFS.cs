@@ -210,8 +210,7 @@ namespace SabreTools.Serialization.Readers
             obj.MapRecord = data.ReadBytes(ref offset, 256);
 
             // The offset of the first record is the last one in the node
-            obj.RecordOffsets = new ushort[4];
-            for (int i = 3; i >= 0; i--)
+            for (int i = obj.RecordOffsets.Length - 1; i >= 0; i--)
             {
                 obj.RecordOffsets[i] = data.ReadUInt16BigEndian(ref offset);
             }
@@ -293,10 +292,10 @@ namespace SabreTools.Serialization.Readers
             key.Padding = data.ReadBytes(ref offset, dataOffset - offset);
             CatalogRecord? obj = (CatalogRecordType)data[offset] switch
             {
-                CatalogRecordType.DIRECTORY when data.Length - offset == 70 => ParseDirectoryRecord(data, ref offset),
-                CatalogRecordType.FILE when data.Length - offset == 102 => ParseFileRecord(data, ref offset),
-                CatalogRecordType.DIRECTORY_THREAD when data.Length - offset == 46 => ParseThreadRecord(data, ref offset),
-                CatalogRecordType.FILE_THREAD when data.Length - offset == 46 => ParseThreadRecord(data, ref offset),
+                CatalogRecordType.DIRECTORY when data.Length - offset == Constants.DirectoryRecordSize => ParseDirectoryRecord(data, ref offset),
+                CatalogRecordType.FILE when data.Length - offset == Constants.FileRecordSize => ParseFileRecord(data, ref offset),
+                CatalogRecordType.DIRECTORY_THREAD when data.Length - offset == Constants.ThreadRecordSize => ParseThreadRecord(data, ref offset),
+                CatalogRecordType.FILE_THREAD when data.Length - offset == Constants.ThreadRecordSize => ParseThreadRecord(data, ref offset),
                 _ => null,
             };
 

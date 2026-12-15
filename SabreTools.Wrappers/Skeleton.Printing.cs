@@ -24,7 +24,7 @@ namespace SabreTools.Wrappers
             Print(builder, Model.VolumeDescriptorSet);
 
             // TODO: Parse the volume descriptors to print the Path Table Groups and Directory Descriptors with proper encoding
-            Encoding encoding = Encoding.UTF8;
+            Encoding encoding = UTF8OrLatin1;
             Print(builder, Model.PathTableGroups);
             Print(builder, Model.DirectoryDescriptors, encoding);
         }
