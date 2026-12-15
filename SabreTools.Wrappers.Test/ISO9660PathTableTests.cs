@@ -38,6 +38,54 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_RootDirectoryOnlyInPathTable_ExtractsItIntoOutputDirectory()
+        {
+            // The root directory record points to block 20, which holds no directory,
+            // the path table starts with the root directory at block 22, which holds SUB at block 30
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [22] = Listing(22, 22, FileEntry("ROOT.TXT", 25), DirectoryEntry("SUB", 30)),
+                [30] = Listing(30, 22, FileEntry("DEEP.TXT", 26)),
+            };
+
+            PathTableRecord[] pathTable = [PathTableEntry(22, 1, "\0"), PathTableEntry(30, 1, "SUB")];
+
+            string outputDirectory = Extract(CreateVolume(RootDirectory, directories, pathTable));
+
+            Assert.Equal(new[] { "ROOT.TXT", "SUB", "SUB/DEEP.TXT" }, Entries(outputDirectory));
+            Assert.Equal(ExpectedData(25), File.ReadAllBytes(Path.Combine(outputDirectory, "ROOT.TXT")));
+            Assert.Equal(ExpectedData(26), File.ReadAllBytes(Path.Combine(outputDirectory, "SUB", "DEEP.TXT")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_SupplementaryRootDirectoryNotRead_IgnoresPrimaryPathTable()
+        {
+            // The supplementary volume descriptor has its root directory at block 21, which holds no directory,
+            // the path table starts with the root directory of the primary volume descriptor
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = Listing(RootDirectory, RootDirectory, FileEntry("A.TXT", 25)),
+                [30] = Listing(30, RootDirectory, FileEntry("B.TXT", 26)),
+            };
+
+            PathTableRecord[] pathTable = [PathTableEntry(RootDirectory, 1, "\0"), PathTableEntry(30, 1, "HIDDEN")];
+            var volume = CreateVolume(RootDirectory, directories, pathTable);
+            var svd = new SupplementaryVolumeDescriptor
+            {
+                LogicalBlockSize = BlockLength,
+                RootDirectoryRecord = DirectoryEntry(Constants.CurrentDirectory, 21),
+            };
+
+            volume.VolumeDescriptorSet = [.. volume.VolumeDescriptorSet, svd];
+
+            string outputDirectory = Extract(volume);
+
+            Assert.Equal(new[] { "A.TXT", "HIDDEN", "HIDDEN/B.TXT" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_ReachedDirectoryUnderOtherName_ExtractsItOnce()
         {
             // The path table records SUB as OTHER

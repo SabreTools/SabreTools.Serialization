@@ -107,8 +107,8 @@ namespace SabreTools.Wrappers
         /// Decrypt all partitions in the partition table of an NCSD header
         /// </summary>
         /// <param name="force">Indicates if the operation should be forced</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
         /// <param name="development">Indicates if development images are expected</param>
         /// <param name="aesHardwareConstant">AES Hardware Constant</param>
         /// <param name="keyX0x18">KeyX 0x18 (New 3DS 9.3)</param>
@@ -120,8 +120,8 @@ namespace SabreTools.Wrappers
         /// <param name="keyX0x2C">KeyX 0x2C (< 6.x)</param>
         /// <param name="devKeyX0x2C">Dev KeyX 0x2C (< 6.x)</param>
         public void DecryptAllPartitions(bool force,
-            Stream reader,
-            Stream writer,
+            Stream input,
+            Stream output,
             bool development = false,
             byte[]? aesHardwareConstant = null,
             byte[]? keyX0x18 = null,
@@ -133,6 +133,20 @@ namespace SabreTools.Wrappers
             byte[]? keyX0x2C = null,
             byte[]? devKeyX0x2C = null)
         {
+            // Check input stream access
+            if (!input.CanRead)
+            {
+                Console.WriteLine("Input stream must have FileAccess.Read");
+                return;
+            }
+
+            // Check output stream access
+            if (!output.CanRead || !output.CanWrite)
+            {
+                Console.WriteLine("Output stream must have FileAccess.ReadWrite");
+                return;
+            }
+
             // Check the partitions table
             if (PartitionsTable is null || Partitions is null)
             {
@@ -175,7 +189,7 @@ namespace SabreTools.Wrappers
 
                 // Decrypt the partition, if possible
                 if (ShouldDecryptPartition(p, force))
-                    DecryptPartition(p, settings, reader, writer);
+                    DecryptPartition(p, settings, input, output);
             }
         }
 
@@ -206,9 +220,9 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="settings">Encryption settings</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
-        private void DecryptPartition(int index, N3DSEncryptionSettings settings, Stream reader, Stream writer)
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
+        private void DecryptPartition(int index, N3DSEncryptionSettings settings, Stream input, Stream output)
         {
             // Determine the keys needed for this partition
             N3DSPartitionKeys? keys = GetDecryptionKeys(index, settings);
@@ -219,12 +233,12 @@ namespace SabreTools.Wrappers
             }
 
             // Decrypt the parts of the partition
-            DecryptExtendedHeader(index, keys, reader, writer);
-            DecryptExeFS(index, keys, reader, writer);
-            DecryptRomFS(index, keys, reader, writer);
+            DecryptExtendedHeader(index, keys, input, output);
+            DecryptExeFS(index, keys, input, output);
+            DecryptRomFS(index, keys, input, output);
 
             // Update the flags
-            UpdateDecryptCryptoAndMasks(index, writer);
+            UpdateDecryptCryptoAndMasks(index, output);
         }
 
         /// <summary>
@@ -260,13 +274,13 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
-        private bool DecryptExtendedHeader(int index, N3DSPartitionKeys keys, Stream reader, Stream writer)
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
+        private bool DecryptExtendedHeader(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Get required offsets
             uint partitionOffset = GetPartitionOffset(index);
-            if (partitionOffset == 0 || partitionOffset > reader.Length)
+            if (partitionOffset == 0 || partitionOffset > input.Length)
             {
                 Console.WriteLine($"Partition {index} No Data... Skipping...");
                 return false;
@@ -280,8 +294,8 @@ namespace SabreTools.Wrappers
             }
 
             // Seek to the extended header
-            reader.Seek(partitionOffset + 0x200, SeekOrigin.Begin);
-            writer.Seek(partitionOffset + 0x200, SeekOrigin.Begin);
+            input.Seek(partitionOffset + 0x200, SeekOrigin.Begin);
+            output.Seek(partitionOffset + 0x200, SeekOrigin.Begin);
 
             Console.WriteLine($"Partition {index}: Decrypting - ExHeader");
 
@@ -289,13 +303,14 @@ namespace SabreTools.Wrappers
             var cipher = AESCTR.CreateDecryptionCipher(keys.NormalKey2C, PlainIV(index));
 
             // Process the extended header
-            AESCTR.PerformOperation(CXTExtendedDataHeaderLength, cipher, reader, writer, null);
+            AESCTR.PerformOperation(CXTExtendedDataHeaderLength, cipher, input, output, null);
 
 #if NET6_0_OR_GREATER
-            // In .NET 6.0, this operation is not picked up by the reader, so we have to force it to reload its buffer
-            reader.Seek(0, SeekOrigin.Begin);
+            // In .NET 6.0, this operation is not picked up by the input, so we have to force it to reload its buffer
+            input.Seek(0, SeekOrigin.Begin);
+            output.Seek(0, SeekOrigin.Begin);
 #endif
-            writer.Flush();
+            output.Flush();
             return true;
         }
 
@@ -304,13 +319,13 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
-        private bool DecryptExeFS(int index, N3DSPartitionKeys keys, Stream reader, Stream writer)
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
+        private bool DecryptExeFS(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Validate the ExeFS
             uint exeFsHeaderOffset = GetExeFSOffset(index);
-            if (exeFsHeaderOffset == 0 || exeFsHeaderOffset > reader.Length)
+            if (exeFsHeaderOffset == 0 || exeFsHeaderOffset > input.Length)
             {
                 Console.WriteLine($"Partition {index} ExeFS: No Data... Skipping...");
                 return false;
@@ -324,18 +339,18 @@ namespace SabreTools.Wrappers
             }
 
             // Decrypt the filename table
-            DecryptExeFSFilenameTable(index, keys, reader, writer);
+            DecryptExeFSFilenameTable(index, keys, input, output);
 
             // For all but the original crypto method, process each of the files in the table
             if (GetCryptoMethod(index) != CryptoMethod.Original)
-                DecryptExeFSFileEntries(index, keys, reader, writer);
+                DecryptExeFSFileEntries(index, keys, input, output);
 
             // Get the ExeFS files offset
             uint exeFsFilesOffset = exeFsHeaderOffset + MediaUnitSize;
 
             // Seek to the ExeFS
-            reader.Seek(exeFsFilesOffset, SeekOrigin.Begin);
-            writer.Seek(exeFsFilesOffset, SeekOrigin.Begin);
+            input.Seek(exeFsFilesOffset, SeekOrigin.Begin);
+            output.Seek(exeFsFilesOffset, SeekOrigin.Begin);
 
             // Create the ExeFS AES cipher for this partition
             uint ctroffsetE = MediaUnitSize / 0x10;
@@ -346,8 +361,8 @@ namespace SabreTools.Wrappers
             exeFsSize -= MediaUnitSize;
             AESCTR.PerformOperation(exeFsSize,
                 cipher,
-                reader,
-                writer,
+                input,
+                output,
                 s => Console.WriteLine($"\rPartition {index} ExeFS: Decrypting - {s}"));
 
             return true;
@@ -358,21 +373,21 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
-        private void DecryptExeFSFilenameTable(int index, N3DSPartitionKeys keys, Stream reader, Stream writer)
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
+        private void DecryptExeFSFilenameTable(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Get ExeFS offset
             uint exeFsOffset = GetExeFSOffset(index);
-            if (exeFsOffset == 0 || exeFsOffset > reader.Length)
+            if (exeFsOffset == 0 || exeFsOffset > input.Length)
             {
                 Console.WriteLine($"Partition {index} ExeFS: No Data... Skipping...");
                 return;
             }
 
             // Seek to the ExeFS header
-            reader.Seek(exeFsOffset, SeekOrigin.Begin);
-            writer.Seek(exeFsOffset, SeekOrigin.Begin);
+            input.Seek(exeFsOffset, SeekOrigin.Begin);
+            output.Seek(exeFsOffset, SeekOrigin.Begin);
 
             Console.WriteLine($"Partition {index} ExeFS: Decrypting - ExeFS Filename Table");
 
@@ -380,15 +395,16 @@ namespace SabreTools.Wrappers
             var cipher = AESCTR.CreateDecryptionCipher(keys.NormalKey2C, ExeFSIV(index));
 
             // Process the filename table
-            byte[] readBytes = reader.ReadBytes((int)MediaUnitSize);
+            byte[] readBytes = input.ReadBytes((int)MediaUnitSize);
             byte[] processedBytes = cipher.ProcessBytes(readBytes);
-            writer.Write(processedBytes);
+            output.Write(processedBytes);
 
 #if NET6_0_OR_GREATER
-            // In .NET 6.0, this operation is not picked up by the reader, so we have to force it to reload its buffer
-            reader.Seek(0, SeekOrigin.Begin);
+            // In .NET 6.0, this operation is not picked up by the input, so we have to force it to reload its buffer
+            input.Seek(0, SeekOrigin.Begin);
+            output.Seek(0, SeekOrigin.Begin);
 #endif
-            writer.Flush();
+            output.Flush();
         }
 
         /// <summary>
@@ -396,9 +412,9 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
-        private void DecryptExeFSFileEntries(int index, N3DSPartitionKeys keys, Stream reader, Stream writer)
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
+        private void DecryptExeFSFileEntries(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             if (ExeFSHeaders is null || index < 0 || index > ExeFSHeaders.Length)
             {
@@ -408,8 +424,8 @@ namespace SabreTools.Wrappers
 
             // Reread the decrypted ExeFS header
             uint exeFsHeaderOffset = GetExeFSOffset(index);
-            reader.Seek(exeFsHeaderOffset, SeekOrigin.Begin);
-            ExeFSHeaders[index] = Serialization.Readers.N3DS.ParseExeFSHeader(reader);
+            output.Seek(exeFsHeaderOffset, SeekOrigin.Begin);
+            ExeFSHeaders[index] = Serialization.Readers.N3DS.ParseExeFSHeader(output);
 
             // Get the ExeFS header
             var exeFsHeader = ExeFSHeaders[index];
@@ -441,15 +457,15 @@ namespace SabreTools.Wrappers
                 var secondCipher = AESCTR.CreateEncryptionCipher(keys.NormalKey2C, exefsIVWithOffsetForHeader);
 
                 // Seek to the file entry
-                reader.Seek(exeFsFilesOffset + fileHeader.FileOffset, SeekOrigin.Begin);
-                writer.Seek(exeFsFilesOffset + fileHeader.FileOffset, SeekOrigin.Begin);
+                input.Seek(exeFsFilesOffset + fileHeader.FileOffset, SeekOrigin.Begin);
+                output.Seek(exeFsFilesOffset + fileHeader.FileOffset, SeekOrigin.Begin);
 
                 // Setup and perform the encryption
                 AESCTR.PerformOperation(fileHeader.FileSize,
                     firstCipher,
                     secondCipher,
-                    reader,
-                    writer,
+                    input,
+                    output,
                     s => Console.WriteLine($"\rPartition {index} ExeFS: Decrypting - {fileHeader.FileName}...{s}"));
             }
         }
@@ -459,13 +475,13 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="keys">Keys for the partition</param>
         /// <param name="index">Index of the partition</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
-        private bool DecryptRomFS(int index, N3DSPartitionKeys keys, Stream reader, Stream writer)
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
+        private bool DecryptRomFS(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Validate the RomFS
             uint romFsOffset = GetRomFSOffset(index);
-            if (romFsOffset == 0 || romFsOffset > reader.Length)
+            if (romFsOffset == 0 || romFsOffset > input.Length)
             {
                 Console.WriteLine($"Partition {index} RomFS: No Data... Skipping...");
                 return false;
@@ -479,8 +495,8 @@ namespace SabreTools.Wrappers
             }
 
             // Seek to the RomFS
-            reader.Seek(romFsOffset, SeekOrigin.Begin);
-            writer.Seek(romFsOffset, SeekOrigin.Begin);
+            input.Seek(romFsOffset, SeekOrigin.Begin);
+            output.Seek(romFsOffset, SeekOrigin.Begin);
 
             // Create the RomFS AES cipher for this partition
             var cipher = AESCTR.CreateDecryptionCipher(keys.NormalKey, RomFSIV(index));
@@ -488,8 +504,8 @@ namespace SabreTools.Wrappers
             // Setup and perform the decryption
             AESCTR.PerformOperation(romFsSize,
                 cipher,
-                reader,
-                writer,
+                input,
+                output,
                 s => Console.WriteLine($"\rPartition {index} RomFS: Decrypting - {s}"));
 
             return true;
@@ -499,28 +515,28 @@ namespace SabreTools.Wrappers
         /// Update the CryptoMethod and BitMasks for the decrypted partition
         /// </summary>
         /// <param name="index">Index of the partition</param>
-        /// <param name="writer">Stream representing the output</param>
-        private void UpdateDecryptCryptoAndMasks(int index, Stream writer)
+        /// <param name="output">Stream representing the output, requires read and write permissions</param>
+        private void UpdateDecryptCryptoAndMasks(int index, Stream output)
         {
             // Get required offsets
             uint partitionOffset = GetPartitionOffset(index);
 
             // Seek to the CryptoMethod location
-            writer.Seek(partitionOffset + 0x18B, SeekOrigin.Begin);
+            output.Seek(partitionOffset + 0x18B, SeekOrigin.Begin);
 
             // Write the new CryptoMethod
-            writer.Write((byte)CryptoMethod.Original);
-            writer.Flush();
+            output.Write((byte)CryptoMethod.Original);
+            output.Flush();
 
             // Seek to the BitMasks location
-            writer.Seek(partitionOffset + 0x18F, SeekOrigin.Begin);
+            output.Seek(partitionOffset + 0x18F, SeekOrigin.Begin);
 
             // Write the new BitMasks flag
             BitMasks flag = GetBitMasks(index);
             flag &= (BitMasks)((byte)(BitMasks.FixedCryptoKey | BitMasks.NewKeyYGenerator) ^ 0xFF);
             flag |= BitMasks.NoCrypto;
-            writer.Write((byte)flag);
-            writer.Flush();
+            output.Write((byte)flag);
+            output.Flush();
         }
 
         #endregion
@@ -531,8 +547,8 @@ namespace SabreTools.Wrappers
         /// Encrypt all partitions in the partition table of an NCSD header
         /// </summary>
         /// <param name="force">Indicates if the operation should be forced</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
         /// <param name="development">Indicates if development images are expected</param>
         /// <param name="aesHardwareConstant">AES Hardware Constant</param>
         /// <param name="keyX0x18">KeyX 0x18 (New 3DS 9.3)</param>
@@ -544,8 +560,8 @@ namespace SabreTools.Wrappers
         /// <param name="keyX0x2C">KeyX 0x2C (< 6.x)</param>
         /// <param name="devKeyX0x2C">Dev KeyX 0x2C (< 6.x)</param>
         public void EncryptAllPartitions(bool force,
-            Stream reader,
-            Stream writer,
+            Stream input,
+            Stream output,
             bool development = false,
             byte[]? aesHardwareConstant = null,
             byte[]? keyX0x18 = null,
@@ -557,6 +573,20 @@ namespace SabreTools.Wrappers
             byte[]? keyX0x2C = null,
             byte[]? devKeyX0x2C = null)
         {
+            // Check input stream access
+            if (!input.CanRead)
+            {
+                Console.WriteLine("Input stream must have FileAccess.Read");
+                return;
+            }
+
+            // Check output stream access
+            if (!output.CanWrite)
+            {
+                Console.WriteLine("Output stream must have FileAccess.Write");
+                return;
+            }
+
             // Check the partitions table
             if (PartitionsTable is null || Partitions is null)
             {
@@ -600,7 +630,7 @@ namespace SabreTools.Wrappers
 
                 // Encrypt the partition, if possible
                 if (ShouldEncryptPartition(p, force))
-                    EncryptPartition(p, settings, reader, writer);
+                    EncryptPartition(p, settings, input, output);
             }
         }
 
@@ -631,9 +661,9 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="settings">Encryption settings</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
-        private void EncryptPartition(int index, N3DSEncryptionSettings settings, Stream reader, Stream writer)
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
+        private void EncryptPartition(int index, N3DSEncryptionSettings settings, Stream input, Stream output)
         {
             // Determine the keys needed for this partition
             N3DSPartitionKeys? keys = GetEncryptionKeys(index, settings);
@@ -644,12 +674,12 @@ namespace SabreTools.Wrappers
             }
 
             // Encrypt the parts of the partition
-            EncryptExtendedHeader(index, keys, reader, writer);
-            EncryptExeFS(index, keys, reader, writer);
-            EncryptRomFS(index, settings, keys, reader, writer);
+            EncryptExtendedHeader(index, keys, input, output);
+            EncryptExeFS(index, keys, input, output);
+            EncryptRomFS(index, settings, keys, input, output);
 
             // Update the flags
-            UpdateEncryptCryptoAndMasks(index, writer);
+            UpdateEncryptCryptoAndMasks(index, output);
         }
 
         /// <summary>
@@ -690,13 +720,13 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
-        private bool EncryptExtendedHeader(int index, N3DSPartitionKeys keys, Stream reader, Stream writer)
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
+        private bool EncryptExtendedHeader(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Get required offsets
             uint partitionOffset = GetPartitionOffset(index);
-            if (partitionOffset == 0 || partitionOffset > reader.Length)
+            if (partitionOffset == 0 || partitionOffset > input.Length)
             {
                 Console.WriteLine($"Partition {index} No Data... Skipping...");
                 return false;
@@ -710,8 +740,8 @@ namespace SabreTools.Wrappers
             }
 
             // Seek to the extended header
-            reader.Seek(partitionOffset + 0x200, SeekOrigin.Begin);
-            writer.Seek(partitionOffset + 0x200, SeekOrigin.Begin);
+            input.Seek(partitionOffset + 0x200, SeekOrigin.Begin);
+            output.Seek(partitionOffset + 0x200, SeekOrigin.Begin);
 
             Console.WriteLine($"Partition {index}: Encrypting - ExHeader");
 
@@ -719,13 +749,14 @@ namespace SabreTools.Wrappers
             var cipher = AESCTR.CreateEncryptionCipher(keys.NormalKey2C, PlainIV(index));
 
             // Process the extended header
-            AESCTR.PerformOperation(CXTExtendedDataHeaderLength, cipher, reader, writer, null);
+            AESCTR.PerformOperation(CXTExtendedDataHeaderLength, cipher, input, output, null);
 
 #if NET6_0_OR_GREATER
-            // In .NET 6.0, this operation is not picked up by the reader, so we have to force it to reload its buffer
-            reader.Seek(0, SeekOrigin.Begin);
+            // In .NET 6.0, this operation is not picked up by the input, so we have to force it to reload its buffer
+            input.Seek(0, SeekOrigin.Begin);
+            output.Seek(0, SeekOrigin.Begin);
 #endif
-            writer.Flush();
+            output.Flush();
             return true;
         }
 
@@ -734,9 +765,9 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
-        private bool EncryptExeFS(int index, N3DSPartitionKeys keys, Stream reader, Stream writer)
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
+        private bool EncryptExeFS(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             if (ExeFSHeaders is null || index < 0 || index > ExeFSHeaders.Length)
             {
@@ -755,18 +786,18 @@ namespace SabreTools.Wrappers
             // For all but the original crypto method, process each of the files in the table
             var backupHeader = BackupHeader;
             if (backupHeader!.Flags!.CryptoMethod != CryptoMethod.Original)
-                EncryptExeFSFileEntries(index, keys, reader, writer);
+                EncryptExeFSFileEntries(index, keys, input, output);
 
             // Encrypt the filename table
-            EncryptExeFSFilenameTable(index, keys, reader, writer);
+            EncryptExeFSFilenameTable(index, keys, input, output);
 
             // Get the ExeFS files offset
             uint exeFsHeaderOffset = GetExeFSOffset(index);
             uint exeFsFilesOffset = exeFsHeaderOffset + MediaUnitSize;
 
             // Seek to the ExeFS
-            reader.Seek(exeFsFilesOffset, SeekOrigin.Begin);
-            writer.Seek(exeFsFilesOffset, SeekOrigin.Begin);
+            input.Seek(exeFsFilesOffset, SeekOrigin.Begin);
+            output.Seek(exeFsFilesOffset, SeekOrigin.Begin);
 
             // Create the ExeFS AES cipher for this partition
             uint ctroffsetE = MediaUnitSize / 0x10;
@@ -777,8 +808,8 @@ namespace SabreTools.Wrappers
             uint exeFsSize = GetExeFSSize(index) - MediaUnitSize;
             AESCTR.PerformOperation(exeFsSize,
                 cipher,
-                reader,
-                writer,
+                input,
+                output,
                 s => Console.WriteLine($"\rPartition {index} ExeFS: Encrypting - {s}"));
 
             return true;
@@ -789,21 +820,21 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
-        private void EncryptExeFSFilenameTable(int index, N3DSPartitionKeys keys, Stream reader, Stream writer)
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
+        private void EncryptExeFSFilenameTable(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Get ExeFS offset
             uint exeFsOffset = GetExeFSOffset(index);
-            if (exeFsOffset == 0 || exeFsOffset > reader.Length)
+            if (exeFsOffset == 0 || exeFsOffset > input.Length)
             {
                 Console.WriteLine($"Partition {index} ExeFS: No Data... Skipping...");
                 return;
             }
 
             // Seek to the ExeFS header
-            reader.Seek(exeFsOffset, SeekOrigin.Begin);
-            writer.Seek(exeFsOffset, SeekOrigin.Begin);
+            input.Seek(exeFsOffset, SeekOrigin.Begin);
+            output.Seek(exeFsOffset, SeekOrigin.Begin);
 
             Console.WriteLine($"Partition {index} ExeFS: Encrypting - ExeFS Filename Table");
 
@@ -811,15 +842,16 @@ namespace SabreTools.Wrappers
             var cipher = AESCTR.CreateEncryptionCipher(keys.NormalKey2C, ExeFSIV(index));
 
             // Process the filename table
-            byte[] readBytes = reader.ReadBytes((int)MediaUnitSize);
+            byte[] readBytes = input.ReadBytes((int)MediaUnitSize);
             byte[] processedBytes = cipher.ProcessBytes(readBytes);
-            writer.Write(processedBytes);
+            output.Write(processedBytes);
 
 #if NET6_0_OR_GREATER
-            // In .NET 6.0, this operation is not picked up by the reader, so we have to force it to reload its buffer
-            reader.Seek(0, SeekOrigin.Begin);
+            // In .NET 6.0, this operation is not picked up by the input, so we have to force it to reload its buffer
+            input.Seek(0, SeekOrigin.Begin);
+            output.Seek(0, SeekOrigin.Begin);
 #endif
-            writer.Flush();
+            output.Flush();
         }
 
         /// <summary>
@@ -827,13 +859,13 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <param name="index">Index of the partition</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
-        private void EncryptExeFSFileEntries(int index, N3DSPartitionKeys keys, Stream reader, Stream writer)
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
+        private void EncryptExeFSFileEntries(int index, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Get ExeFS offset
             uint exeFsHeaderOffset = GetExeFSOffset(index);
-            if (exeFsHeaderOffset == 0 || exeFsHeaderOffset > reader.Length)
+            if (exeFsHeaderOffset == 0 || exeFsHeaderOffset > input.Length)
             {
                 Console.WriteLine($"Partition {index} ExeFS: No Data... Skipping...");
                 return;
@@ -869,15 +901,15 @@ namespace SabreTools.Wrappers
                 var secondCipher = AESCTR.CreateDecryptionCipher(keys.NormalKey2C, exefsIVWithOffsetForHeader);
 
                 // Seek to the file entry
-                reader.Seek(exeFsFilesOffset + fileHeader.FileOffset, SeekOrigin.Begin);
-                writer.Seek(exeFsFilesOffset + fileHeader.FileOffset, SeekOrigin.Begin);
+                input.Seek(exeFsFilesOffset + fileHeader.FileOffset, SeekOrigin.Begin);
+                output.Seek(exeFsFilesOffset + fileHeader.FileOffset, SeekOrigin.Begin);
 
                 // Setup and perform the encryption
                 AESCTR.PerformOperation(fileHeader.FileSize,
                     firstCipher,
                     secondCipher,
-                    reader,
-                    writer,
+                    input,
+                    output,
                     s => Console.WriteLine($"\rPartition {index} ExeFS: Encrypting - {fileHeader.FileName}...{s}"));
             }
         }
@@ -888,13 +920,13 @@ namespace SabreTools.Wrappers
         /// <param name="index">Index of the partition</param>
         /// <param name="settings">Encryption settings</param>
         /// <param name="keys">Keys for the partition</param>
-        /// <param name="reader">Stream representing the input</param>
-        /// <param name="writer">Stream representing the output</param>
-        private bool EncryptRomFS(int index, N3DSEncryptionSettings settings, N3DSPartitionKeys keys, Stream reader, Stream writer)
+        /// <param name="input">Stream representing the input, requires read permission</param>
+        /// <param name="output">Stream representing the output, requires write permission</param>
+        private bool EncryptRomFS(int index, N3DSEncryptionSettings settings, N3DSPartitionKeys keys, Stream input, Stream output)
         {
             // Validate the RomFS
             uint romFsOffset = GetRomFSOffset(index);
-            if (romFsOffset == 0 || romFsOffset > reader.Length)
+            if (romFsOffset == 0 || romFsOffset > input.Length)
             {
                 Console.WriteLine($"Partition {index} RomFS: No Data... Skipping...");
                 return false;
@@ -908,8 +940,8 @@ namespace SabreTools.Wrappers
             }
 
             // Seek to the RomFS
-            reader.Seek(romFsOffset, SeekOrigin.Begin);
-            writer.Seek(romFsOffset, SeekOrigin.Begin);
+            input.Seek(romFsOffset, SeekOrigin.Begin);
+            output.Seek(romFsOffset, SeekOrigin.Begin);
 
             // Force setting encryption keys for partitions 1 and above
             if (index > 0)
@@ -932,8 +964,8 @@ namespace SabreTools.Wrappers
             // Setup and perform the decryption
             AESCTR.PerformOperation(romFsSize,
                 cipher,
-                reader,
-                writer,
+                input,
+                output,
                 s => Console.WriteLine($"\rPartition {index} RomFS: Encrypting - {s}"));
 
             return true;
@@ -943,8 +975,8 @@ namespace SabreTools.Wrappers
         /// Update the CryptoMethod and BitMasks for the encrypted partition
         /// </summary>
         /// <param name="index">Index of the partition</param>
-        /// <param name="writer">Stream representing the output</param>
-        private void UpdateEncryptCryptoAndMasks(int index, Stream writer)
+        /// <param name="output">Stream representing the output, requires write permission</param>
+        private void UpdateEncryptCryptoAndMasks(int index, Stream output)
         {
             // Get required offsets
             uint partitionOffset = GetPartitionOffset(index);
@@ -955,24 +987,24 @@ namespace SabreTools.Wrappers
                 return;
 
             // Seek to the CryptoMethod location
-            writer.Seek(partitionOffset + 0x18B, SeekOrigin.Begin);
+            output.Seek(partitionOffset + 0x18B, SeekOrigin.Begin);
 
             // Write the new CryptoMethod
             // - For partitions 1 and up, set crypto-method to 0x00
             // - If partition 0, restore crypto-method from backup flags
             byte cryptoMethod = index > 0 ? (byte)CryptoMethod.Original : (byte)backupHeader.Flags.CryptoMethod;
-            writer.Write(cryptoMethod);
-            writer.Flush();
+            output.Write(cryptoMethod);
+            output.Flush();
 
             // Seek to the BitMasks location
-            writer.Seek(partitionOffset + 0x18F, SeekOrigin.Begin);
+            output.Seek(partitionOffset + 0x18F, SeekOrigin.Begin);
 
             // Write the new BitMasks flag
             BitMasks flag = GetBitMasks(index);
             flag &= (BitMasks.FixedCryptoKey | BitMasks.NewKeyYGenerator | BitMasks.NoCrypto) ^ (BitMasks)0xFF;
             flag |= (BitMasks.FixedCryptoKey | BitMasks.NewKeyYGenerator) & backupHeader.Flags.BitMasks;
-            writer.Write((byte)flag);
-            writer.Flush();
+            output.Write((byte)flag);
+            output.Flush();
         }
 
         #endregion
