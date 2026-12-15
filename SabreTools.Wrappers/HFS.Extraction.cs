@@ -11,9 +11,66 @@ namespace SabreTools.Wrappers
 {
     public partial class HFS : IExtractable
     {
+        /// <summary>
+        /// Get the offset in the data of an offset in a fork
+        /// </summary>
+        /// <param name="forkOffset">Offset in the fork</param>
+        /// <param name="available">Number of bytes from the offset to the end of its extent</param>
+        /// <returns>Offset from the start of the data, -1 if the offset is beyond the extents of the fork</returns>
+        internal delegate long DataOffsetGetter(long forkOffset, out long available);
+
         /// <inheritdoc/>
-        /// <remarks>The data fork of every file is extracted</remarks>
+        /// <remarks>
+        /// The data fork of every file is extracted. An HFS volume with an embedded HFS Plus volume, an HFS wrapper, is
+        /// extracted with <see cref="ExtractWrapper"/> to directories named after the volume.
+        /// </remarks>
         public bool Extract(string outputDirectory, bool includeDebug)
+        {
+            var embeddedVolume = GetEmbeddedVolume();
+            if (embeddedVolume is not null)
+                return ExtractWrapper(embeddedVolume, outputDirectory, ISO9660.GetSafeName(VolumeName), includeDebug);
+
+            return ExtractFiles(outputDirectory, includeDebug);
+        }
+
+        #region Helpers
+
+        /// <summary>
+        /// Create a directory and extract the data fork of a file in it
+        /// </summary>
+        /// <param name="directoryPath">Output path of the directory</param>
+        /// <param name="file">File to extract in the directory, null to create the directory only</param>
+        /// <param name="includeDebug">True to include debug data, false otherwise</param>
+        /// <returns>True if the directory and the file were written, false otherwise</returns>
+        private bool ExtractEntry(string directoryPath, FileRecord? file, bool includeDebug)
+        {
+            try
+            {
+                // The record of a directory can follow the records of its contents
+                Directory.CreateDirectory(directoryPath);
+                if (file is null)
+                    return true;
+
+                string filePath = Path.Combine(directoryPath, ISO9660.GetSafeName(GetName(file.Key.Name, NameEncoding)));
+                var extents = Model.GetForkExtents(file.FileID, ForkType.DATA, file.DataExtents);
+                return ExtractFork(_dataSource, _dataSourceLock, file.DataLogicalLength, (long forkOffset, out long available) => Model.GetDataOffset(extents, forkOffset, out available), filePath, includeDebug);
+            }
+            catch (Exception ex)
+            {
+                // An entry that cannot be written does not stop the extraction of the others
+                if (includeDebug) Console.Error.WriteLine(ex);
+
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Extract the files of the volume
+        /// </summary>
+        /// <param name="outputDirectory">Output directory to write to</param>
+        /// <param name="includeDebug">True to include debug data, false otherwise</param>
+        /// <returns>True if all files were extracted, false otherwise</returns>
+        private bool ExtractFiles(string outputDirectory, bool includeDebug)
         {
             // Map the parent ID and the name of the directories by their ID
             var catalogRecords = CatalogRecords;
@@ -72,46 +129,17 @@ namespace SabreTools.Wrappers
             return succeeded;
         }
 
-        #region Helpers
-
-        /// <summary>
-        /// Create a directory and extract the data fork of a file in it
-        /// </summary>
-        /// <param name="directoryPath">Output path of the directory</param>
-        /// <param name="file">File to extract in the directory, null to create the directory only</param>
-        /// <param name="includeDebug">True to include debug data, false otherwise</param>
-        /// <returns>True if the directory and the file were written, false otherwise</returns>
-        private bool ExtractEntry(string directoryPath, FileRecord? file, bool includeDebug)
-        {
-            try
-            {
-                // The record of a directory can follow the records of its contents
-                Directory.CreateDirectory(directoryPath);
-                if (file is null)
-                    return true;
-
-                string filePath = Path.Combine(directoryPath, ISO9660.GetSafeName(GetName(file.Key.Name, NameEncoding)));
-                var extents = Model.GetForkExtents(file.FileID, ForkType.DATA, file.DataExtents);
-                return ExtractFork(file.DataLogicalLength, extents, filePath, includeDebug);
-            }
-            catch (Exception ex)
-            {
-                // An entry that cannot be written does not stop the extraction of the others
-                if (includeDebug) Console.Error.WriteLine(ex);
-
-                return false;
-            }
-        }
-
         /// <summary>
         /// Extract a fork to a file
         /// </summary>
+        /// <param name="dataSource">Data that holds the fork</param>
+        /// <param name="dataSourceLock">Lock of the data</param>
         /// <param name="size">Size of the fork in bytes</param>
-        /// <param name="extents">Extents of the fork</param>
+        /// <param name="getDataOffset">Gets the offset in the data of an offset in the fork</param>
         /// <param name="filePath">Path of the file to write</param>
         /// <param name="includeDebug">True to include debug data, false otherwise</param>
         /// <returns>True if the whole fork was written, false otherwise</returns>
-        private bool ExtractFork(long size, ExtentDescriptor[] extents, string filePath, bool includeDebug)
+        internal static bool ExtractFork(Stream dataSource, object dataSourceLock, long size, DataOffsetGetter getDataOffset, string filePath, bool includeDebug)
         {
             if (File.Exists(filePath))
             {
@@ -122,9 +150,9 @@ namespace SabreTools.Wrappers
             // Make sure the fork is in its extents and won't EOF before the file is created
             for (long position = 0; position < size;)
             {
-                long dataOffset = Model.GetDataOffset(extents, position, out long available);
+                long dataOffset = getDataOffset(position, out long available);
                 long count = Math.Min(available, size - position);
-                if (dataOffset < 0 || dataOffset + count > _dataSource.Length)
+                if (dataOffset < 0 || dataOffset + count > dataSource.Length)
                 {
                     if (includeDebug) Console.WriteLine($"Data fork beyond its extents or the data, cannot extract: {filePath}");
                     return false;
@@ -141,14 +169,14 @@ namespace SabreTools.Wrappers
             long written = 0;
             while (written < size)
             {
-                long dataOffset = Model.GetDataOffset(extents, written, out long available);
+                long dataOffset = getDataOffset(written, out long available);
                 int count = (int)Math.Min(Math.Min(available, size - written), chunkSize);
 
                 byte[] buffer;
-                lock (_dataSourceLock)
+                lock (dataSourceLock)
                 {
-                    _dataSource.SeekIfPossible(dataOffset, SeekOrigin.Begin);
-                    buffer = _dataSource.ReadBytes(count);
+                    dataSource.SeekIfPossible(dataOffset, SeekOrigin.Begin);
+                    buffer = dataSource.ReadBytes(count);
                 }
 
                 fs.Write(buffer, 0, count);
@@ -156,6 +184,25 @@ namespace SabreTools.Wrappers
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Extract an HFS wrapper, the volume and the HFS Plus volume embedded in it
+        /// </summary>
+        /// <param name="embeddedVolume">HFS Plus volume embedded in the volume</param>
+        /// <param name="outputDirectory">Output directory to write to</param>
+        /// <param name="directoryName">Name of the directory for the files of the HFS Plus volume</param>
+        /// <param name="includeDebug">True to include debug data, false otherwise</param>
+        /// <returns>True if all files were extracted, false otherwise</returns>
+        /// <remarks>
+        /// The files of the volume, which systems without HFS Plus show instead of the HFS Plus volume, are extracted to
+        /// a directory of the same name followed by " (HFS wrapper)"
+        /// </remarks>
+        internal bool ExtractWrapper(HFSPlus embeddedVolume, string outputDirectory, string directoryName, bool includeDebug)
+        {
+            bool succeeded = embeddedVolume.Extract(Path.Combine(outputDirectory, directoryName), includeDebug);
+            succeeded &= ExtractFiles(Path.Combine(outputDirectory, $"{directoryName} (HFS wrapper)"), includeDebug);
+            return succeeded;
         }
 
         /// <summary>

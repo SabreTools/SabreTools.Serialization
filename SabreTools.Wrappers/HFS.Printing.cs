@@ -9,6 +9,18 @@ using SabreTools.Text.Extensions;
 namespace SabreTools.Wrappers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
+    [JsonSerializable(typeof(Data.Models.HFSPlus.CatalogKey), TypeInfoPropertyName = "HFSPlusCatalogKey")]
+    [JsonSerializable(typeof(Data.Models.HFSPlus.CatalogLeafNode), TypeInfoPropertyName = "HFSPlusCatalogLeafNode")]
+    [JsonSerializable(typeof(Data.Models.HFSPlus.CatalogRecord), TypeInfoPropertyName = "HFSPlusCatalogRecord")]
+    [JsonSerializable(typeof(Data.Models.HFSPlus.CatalogRecord[]), TypeInfoPropertyName = "HFSPlusCatalogRecordArray")]
+    [JsonSerializable(typeof(Data.Models.HFSPlus.CatalogRecordType), TypeInfoPropertyName = "HFSPlusCatalogRecordType")]
+    [JsonSerializable(typeof(Data.Models.HFSPlus.ExtentDescriptor), TypeInfoPropertyName = "HFSPlusExtentDescriptor")]
+    [JsonSerializable(typeof(Data.Models.HFSPlus.ExtentDescriptor[]), TypeInfoPropertyName = "HFSPlusExtentDescriptorArray")]
+    [JsonSerializable(typeof(Data.Models.HFSPlus.ExtentsLeafNode), TypeInfoPropertyName = "HFSPlusExtentsLeafNode")]
+    [JsonSerializable(typeof(Data.Models.HFSPlus.ExtentsRecord), TypeInfoPropertyName = "HFSPlusExtentsRecord")]
+    [JsonSerializable(typeof(Data.Models.HFSPlus.ExtentsRecord[]), TypeInfoPropertyName = "HFSPlusExtentsRecordArray")]
+    [JsonSerializable(typeof(Data.Models.HFSPlus.FileRecord), TypeInfoPropertyName = "HFSPlusFileRecord")]
+    [JsonSerializable(typeof(Data.Models.HFSPlus.ThreadRecord), TypeInfoPropertyName = "HFSPlusThreadRecord")]
     [JsonSerializable(typeof(Volume))]
     [JsonSourceGenerationOptions(IncludeFields = true, WriteIndented = true)]
     internal partial class HFSVolumePrinterContext : JsonSerializerContext { }
@@ -36,6 +48,9 @@ namespace SabreTools.Wrappers
             Print(builder, ExtentsRecords);
             Print(builder, "Catalog File Header", Model.CatalogHeaderNode?.HeaderRecord);
             Print(builder, CatalogRecords, NameEncoding);
+
+            // The HFS Plus volume embedded in an HFS wrapper
+            GetEmbeddedVolume()?.PrintInformation(builder, recursive);
         }
 
         internal static void Print(StringBuilder builder, MasterDirectoryBlock mdb, string volumeName)

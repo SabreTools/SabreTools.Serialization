@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using SabreTools.Data.Models.XDVDFS;
+using SabreTools.Serialization.Readers.Test;
 using Xunit;
 
 namespace SabreTools.Wrappers.Test
@@ -43,6 +44,39 @@ namespace SabreTools.Wrappers.Test
             Stream data = new MemoryStream(image);
             var actual = WrapperFactory.CreateWrapper(WrapperType.ISO9660, data);
             Assert.IsType<XDVDFS>(actual);
+        }
+
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public void DiscImage_HFSPlusImage_HFSPlus(bool hfsx)
+        {
+            // An HFS Plus or HFSX volume without an Apple Partition Map
+            Stream data = new MemoryStream(HFSPlusImageBuilder.Build(hfsx));
+            var actual = WrapperFactory.CreateDiscImageWrapper(data);
+            Assert.IsType<HFSPlus>(actual);
+        }
+
+        [Fact]
+        public void DiscImage_HFSWrapperImage_HFS()
+        {
+            // An HFS volume with an HFS Plus volume embedded in it is an HFS volume
+            Stream data = new MemoryStream(HFSPlusImageBuilder.BuildWrapped(HFSPlusImageBuilder.Build()));
+            var actual = WrapperFactory.CreateDiscImageWrapper(data);
+            Assert.IsType<HFS>(actual);
+        }
+
+        [Fact]
+        public void DiscImage_ISO9660AndHFSPlusImage_ISO9660()
+        {
+            // A disc with an ISO9660 file system and an HFS Plus volume, whose 22528 bytes end before the block 16 of the volume descriptor
+            byte[] image = ISO9660ImageBuilder.BuildImage(ISO9660ImageBuilder.RootDirectory + 1);
+            HFSPlusImageBuilder.Build().CopyTo(image, 0);
+            Assert.NotNull(HFSPlus.Create(new MemoryStream(image)));
+
+            var actual = WrapperFactory.CreateDiscImageWrapper(new MemoryStream(image));
+
+            Assert.IsType<ISO9660>(actual);
         }
 
         #region Helpers

@@ -621,7 +621,7 @@ namespace SabreTools.Serialization.Readers
         /// <param name="descriptor">Node descriptor of the node</param>
         /// <param name="recordOffsets">Offsets of the records and of the free space, empty if they do not fit in the node</param>
         /// <returns>Filled Generic Node</returns>
-        private static GenericNode ParseGenericNode(byte[] data, NodeDescriptor descriptor, ushort[] recordOffsets)
+        internal static GenericNode ParseGenericNode(byte[] data, NodeDescriptor descriptor, ushort[] recordOffsets)
         {
             var obj = new GenericNode();
 
@@ -640,7 +640,7 @@ namespace SabreTools.Serialization.Readers
         /// <param name="data">Bytes of the node</param>
         /// <param name="descriptor">Node descriptor of the node</param>
         /// <returns>Offsets of the records and of the free space in record order, empty if more than fit after the node descriptor</returns>
-        private static ushort[] ParseRecordOffsets(byte[] data, NodeDescriptor descriptor)
+        internal static ushort[] ParseRecordOffsets(byte[] data, NodeDescriptor descriptor)
         {
             int offsetCount = descriptor.RecordCount + 1;
             int offset = data.Length - (offsetCount * 2);
@@ -665,7 +665,7 @@ namespace SabreTools.Serialization.Readers
         /// <param name="parseRecord">Parses the bytes of a record, null if the record cannot be read</param>
         /// <param name="freeSpace">Free space, the bytes between the last record and the record offsets</param>
         /// <returns>Records on success, null if a record cannot be read or the records do not follow each other from the node descriptor to the free space</returns>
-        private static T[]? ParseRecords<T>(byte[] data, ushort[] recordOffsets, Func<byte[], T?> parseRecord, out byte[] freeSpace) where T : class
+        internal static T[]? ParseRecords<T>(byte[] data, ushort[] recordOffsets, Func<byte[], T?> parseRecord, out byte[] freeSpace) where T : class
         {
             freeSpace = [];
             if (recordOffsets.Length == 0 || recordOffsets[0] != Constants.NodeDescriptorSize)

@@ -122,5 +122,34 @@ namespace SabreTools.Wrappers
         }
 
         #endregion
+
+        #region Embedded Volume
+
+        /// <summary>
+        /// Get the HFS Plus volume that is embedded in this volume
+        /// </summary>
+        /// <returns>Embedded HFS Plus volume on success, null if the volume holds none that can be read</returns>
+        /// <remarks>
+        /// An HFS Plus volume can be embedded in an HFS volume, the HFS wrapper, whose Master Directory Block holds the
+        /// signature and the allocation blocks of the embedded volume
+        /// </remarks>
+        public HFSPlus? GetEmbeddedVolume()
+        {
+            var mdb = MasterDirectoryBlock;
+            if (mdb.VolumeCacheSize != Constants.EmbeddedHFSPlusSignature)
+                return null;
+
+            // The embedded volume ends with the data if it is cut off
+            long offset = ((long)mdb.AllocationBlockStart * Constants.LogicalBlockSize) + ((long)mdb.VolumeBitmapCacheSize * mdb.AllocationBlockSize);
+            long length = (long)mdb.CommonVolumeCacheSize * mdb.AllocationBlockSize;
+            if (offset >= _dataSource.Length)
+                return null;
+            if (length > _dataSource.Length - offset)
+                length = _dataSource.Length - offset;
+
+            return HFSPlus.Create(new ReadOnlyViewStream(_dataSource, offset, length));
+        }
+
+        #endregion
     }
 }
