@@ -21,17 +21,17 @@ namespace SabreTools.Wrappers
         private readonly HashSet<int> extractedDirectories = [];
 
         /// <summary>
-        /// List of extracted files by their sector offset
+        /// List of extracted files by their sector offset, with the length of the longest file extracted from that sector offset
         /// </summary>
         private readonly Dictionary<int, uint> extractedFiles = [];
 
         /// <summary>
-        /// List of files extracted from the directory hierarchies before the current one, by their sector offset
+        /// List of files extracted from the directory hierarchies before the current one, by their sector offset, with the length of the longest file extracted from that sector offset
         /// </summary>
         private readonly Dictionary<int, uint> earlierExtractedFiles = [];
 
         /// <summary>
-        /// List of written files by their sector offset
+        /// List of written files by their sector offset, with the length of the longest file written from that sector offset
         /// </summary>
         /// <remarks>Files of one directory hierarchy can share a sector offset, like an empty file and the file after it, so they are marked as extracted when the next directory hierarchy starts</remarks>
         private readonly Dictionary<int, uint> writtenFiles = [];
