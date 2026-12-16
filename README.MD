@@ -56,8 +56,8 @@ Options:
 | Half-Life Package File (PAK) | |
 | Half-Life Texture Package File (WAD3) | |
 | Half-Life 2 Level (VBSP) | |
-| HFS Plus (Mac OS Extended) | Data forks, also of the HFS Plus and HFSX volumes in an HFS wrapper or an Apple partition map |
-| Hierarchical File System (HFS) | Data forks, also of the HFS volumes in an Apple partition map |
+| HFS Plus (Mac OS Extended) | Data forks, and Finder info and resource forks as AppleDouble files, also of the HFS Plus and HFSX volumes in an HFS wrapper or an Apple partition map |
+| Hierarchical File System (HFS) | Data forks, and Finder info and resource forks as AppleDouble files, also of the HFS volumes in an Apple partition map |
 | InstallShield Archive V3 (Z) | |
 | InstallShield CAB | |
 | ISO9660 | ISO and BIN files |

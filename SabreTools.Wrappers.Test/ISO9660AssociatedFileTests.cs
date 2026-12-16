@@ -382,7 +382,7 @@ namespace SabreTools.Wrappers.Test
         /// <summary>
         /// AppleDouble file with the given Finder type, creator and flags and resource fork
         /// </summary>
-        private static byte[] ExpectedAppleDouble(byte[] finderInfo, byte[] resourceFork)
+        internal static byte[] ExpectedAppleDouble(byte[] finderInfo, byte[] resourceFork)
         {
             // Header as macOS writes it to a FAT volume, up to the end of its empty extended attributes header
             byte[] appleDouble = new byte[ResourceForkOffset + resourceFork.Length];
