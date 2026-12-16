@@ -134,6 +134,22 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_EmptyFilePastEndOfImage_IsWritten()
+        {
+            // An empty file reads nothing from its extent, which starts after the last of the 30 blocks
+            TestFile file = new("EMPTY.TXT", 40, 0, 0, 0, 0, []);
+            var iso = ISO9660.Create(new MemoryStream(BuildImage(30, file)));
+            Assert.NotNull(iso);
+
+            string outputDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            Directory.CreateDirectory(outputDirectory);
+            Assert.True(iso.Extract(outputDirectory, includeDebug: false));
+
+            Assert.Empty(File.ReadAllBytes(Path.Combine(outputDirectory, file.Name)));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_MultiExtentFileWithInterleavedSections()
         {
             // The sections of M.TXT fill each other's gaps, N.TXT has an interleaved and a non-interleaved section

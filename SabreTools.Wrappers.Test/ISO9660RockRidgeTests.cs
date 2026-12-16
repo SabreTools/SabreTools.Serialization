@@ -294,11 +294,13 @@ namespace SabreTools.Wrappers.Test
             Directory.Delete(outputDirectory, recursive: true);
         }
 
-        [Fact]
-        public void Extract_SymbolicLinkWithExtentPastEnd_WritesPath()
+        [Theory]
+        [InlineData(63)]
+        [InlineData(100)]
+        public void Extract_SymbolicLinkWithExtentPastEnd_WritesPath(int location)
         {
             // The extent of a symbolic link holds no data, so it can run past the last of the 64 blocks
-            var link = new DirectoryRecord { ExtentLocation = 63, ExtentLength = 2 * BlockLength, FileIdentifier = Encoding.ASCII.GetBytes("LINK.;1") };
+            var link = new DirectoryRecord { ExtentLocation = location, ExtentLength = 2 * BlockLength, FileIdentifier = Encoding.ASCII.GetBytes("LINK.;1") };
             var directories = new Dictionary<int, FileExtent>
             {
                 [RootDirectory] = RockRidgeListing(RootDirectory, WithEntries(link, Name("link"), Link(Component("target")))),
