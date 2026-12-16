@@ -14,7 +14,7 @@
         <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
         <SymbolPackageFormat>snupkg</SymbolPackageFormat>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-        <Version>3.3.0</Version>
+        <Version>3.4.0</Version>
 
         <!-- Debug Properties -->
         <VerifyReferenceTrimCompatibility>true</VerifyReferenceTrimCompatibility>
