@@ -88,7 +88,7 @@ namespace SabreTools.Wrappers
 
                     // TODO: Better encoding detection (EscapeSequences)
                     encoding = UTF8OrLatin1;
-                    if (vd is SupplementaryVolumeDescriptor)
+                    if (vd.IsJoliet())
                         encoding = Encoding.BigEndianUnicode;
 
                     RecursivePrint(builder, rootDirectoryRecord.ExtentLocation.LittleEndian, "\\", encoding, blockLength, initialOffset);
@@ -285,7 +285,9 @@ namespace SabreTools.Wrappers
             else if (vd is SupplementaryVolumeDescriptor svd)
             {
                 // Decode strings using UTF-16 BigEndian (note: Spec says SVD uses UCS-2, but UTF-16 is used here as it is a strict superset)
-                encoding = Encoding.BigEndianUnicode;
+                if (svd.IsJoliet())
+                    encoding = Encoding.BigEndianUnicode;
+
                 builder.AppendLine("    Volume Flags:");
 #if NET20 || NET35
                 builder.AppendLine((svd.VolumeFlags & VolumeFlags.UNREGISTERED_ESCAPE_SEQUENCES) != 0, "    Unregistered Escape Sequences");

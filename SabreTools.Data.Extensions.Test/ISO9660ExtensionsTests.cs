@@ -177,5 +177,26 @@ namespace SabreTools.Data.Extensions.Test
             bool actual = dr.IsCDDA();
             Assert.Equal(expected, actual);
         }
+
+        [Theory]
+        [InlineData("252F40", true)]
+        [InlineData("252F43", true)]
+        [InlineData("252F452020202020202020202020202020202020202020202020202020202020", true)]
+        [InlineData("252F46", false)]
+        [InlineData("252E45", false)]
+        [InlineData("242F45", false)]
+        [InlineData("000000", false)]
+        [InlineData("252F", false)]
+        [InlineData("", false)]
+        public void IsJoliet_EscapeSequences_ReadsJolietEscapeSequence(string escapeSequences, bool expected)
+        {
+            VolumeDescriptor vd = new SupplementaryVolumeDescriptor
+            {
+                EscapeSequences = System.Convert.FromHexString(escapeSequences)
+            };
+
+            bool actual = vd.IsJoliet();
+            Assert.Equal(expected, actual);
+        }
     }
 }

@@ -221,6 +221,7 @@ namespace SabreTools.Wrappers.Test
             {
                 LogicalBlockSize = BlockLength,
                 RootDirectoryRecord = DirectoryEntry(Constants.CurrentDirectory, 21),
+                EscapeSequences = Constants.JolietEscapeSequences,
             };
 
             volume.VolumeDescriptorSet = [.. volume.VolumeDescriptorSet, svd];

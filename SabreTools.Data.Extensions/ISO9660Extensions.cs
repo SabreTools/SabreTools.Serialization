@@ -64,6 +64,33 @@ namespace SabreTools.Data.Extensions
         }
 
         /// <summary>
+        /// Indicates if a volume descriptor is a Joliet supplementary volume descriptor
+        /// </summary>
+        /// <param name="vd">Volume descriptor to check</param>
+        /// <returns>True if the escape sequences of a supplementary volume descriptor start with a Joliet escape sequence, false otherwise</returns>
+        /// <remarks>
+        /// Constants.JolietEscapeSequences lists the three Joliet escape sequences (UCS-2 level 1, 2 and 3) one after the other.
+        /// A supplementary or enhanced volume descriptor without one of them does not record its identifiers in UCS-2.
+        /// </remarks>
+        public static bool IsJoliet(this VolumeDescriptor vd)
+        {
+            if (vd is not SupplementaryVolumeDescriptor svd || svd.EscapeSequences.Length < 3)
+                return false;
+
+            for (int i = 0; i < 9; i += 3)
+            {
+                if (svd.EscapeSequences[0] == Constants.JolietEscapeSequences[i]
+                    && svd.EscapeSequences[1] == Constants.JolietEscapeSequences[i + 1]
+                    && svd.EscapeSequences[2] == Constants.JolietEscapeSequences[i + 2])
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Indicates if a block size is valid
         /// </summary>
         /// <param name="blockSize">Block length to check</param>

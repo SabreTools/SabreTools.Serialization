@@ -547,6 +547,7 @@ namespace SabreTools.Wrappers.Test
                     {
                         LogicalBlockSize = BlockLength,
                         RootDirectoryRecord = DirectoryEntry(Constants.CurrentDirectory, SupplementaryRootDirectory),
+                        EscapeSequences = Constants.JolietEscapeSequences,
                     },
                 ],
                 PathTableGroups = [],

@@ -154,7 +154,7 @@ namespace SabreTools.Wrappers
 
                 // TODO: Better encoding detection (EscapeSequences)
                 var encoding = UTF8OrLatin1;
-                if (vd is SupplementaryVolumeDescriptor)
+                if (vd.IsJoliet())
                     encoding = Encoding.BigEndianUnicode;
 
                 // Note the files extracted from the directory hierarchies before this one

@@ -583,6 +583,7 @@ namespace SabreTools.Wrappers.Test
                     {
                         LogicalBlockSize = BlockLength,
                         RootDirectoryRecord = DirectoryEntry(Constants.CurrentDirectory, JolietRootDirectory),
+                        EscapeSequences = Constants.JolietEscapeSequences,
                     },
                 ];
             }
