@@ -16,25 +16,47 @@ namespace SabreTools.Wrappers
         #region Extraction State
 
         /// <summary>
+        /// Kinds of files extracted from one sector offset
+        /// </summary>
+        [Flags]
+        private enum FileKinds
+        {
+            /// <summary>
+            /// File without data
+            /// </summary>
+            Empty = 1 << 0,
+
+            /// <summary>
+            /// File with data
+            /// </summary>
+            Data = 1 << 1,
+
+            /// <summary>
+            /// Rock Ridge symbolic link, its extent holds no data
+            /// </summary>
+            Link = 1 << 2,
+        }
+
+        /// <summary>
         /// List of extracted directories by their sector offset
         /// </summary>
         private readonly HashSet<int> extractedDirectories = [];
 
         /// <summary>
-        /// List of extracted files by their sector offset, with the length of the longest file extracted from that sector offset
+        /// List of extracted files by their sector offset, with the kinds of the files extracted from that sector offset
         /// </summary>
-        private readonly Dictionary<int, uint> extractedFiles = [];
+        private readonly Dictionary<int, FileKinds> extractedFiles = [];
 
         /// <summary>
-        /// List of files extracted from the directory hierarchies before the current one, by their sector offset, with the length of the longest file extracted from that sector offset
+        /// List of files extracted from the directory hierarchies before the current one, by their sector offset, with the kinds of the files extracted from that sector offset
         /// </summary>
-        private readonly Dictionary<int, uint> earlierExtractedFiles = [];
+        private readonly Dictionary<int, FileKinds> earlierExtractedFiles = [];
 
         /// <summary>
-        /// List of written files by their sector offset, with the length of the longest file written from that sector offset
+        /// List of written files by their sector offset, with the kinds of the files written from that sector offset
         /// </summary>
         /// <remarks>Files of one directory hierarchy can share a sector offset, like an empty file and the file after it, so they are marked as extracted when the next directory hierarchy starts</remarks>
-        private readonly Dictionary<int, uint> writtenFiles = [];
+        private readonly Dictionary<int, FileKinds> writtenFiles = [];
 
         /// <summary>
         /// List of multi-extent files written, by their FileIdentifier
@@ -219,7 +241,7 @@ namespace SabreTools.Wrappers
             }
 
             // Mark the file as extracted
-            MarkFile(writtenFiles, extentLocation, dr.ExtentLength);
+            MarkFile(writtenFiles, extentLocation, GetFileKind(dr.ExtentLength));
 
             if (sectorsToWrite < sectorCount)
             {
@@ -440,28 +462,46 @@ namespace SabreTools.Wrappers
         }
 
         /// <summary>
-        /// Check if a file counts as extracted from its sector offset
+        /// Get the kind of a file from its extent length
         /// </summary>
-        /// <param name="files">Lengths of the extracted files by their sector offset</param>
-        /// <param name="extentLocation">Extent location of the file</param>
         /// <param name="extentLength">Extent length of the file</param>
-        /// <returns>True if the file counts as extracted, false otherwise</returns>
-        /// <remarks>A file with data does not count as extracted if only empty files were extracted from its sector offset, like the empty file before a file that is not recorded in every directory hierarchy</remarks>
-        private static bool IsExtractedFile(Dictionary<int, uint> files, int extentLocation, uint extentLength)
+        /// <returns>Kind of the file</returns>
+        private static FileKinds GetFileKind(uint extentLength)
         {
-            return files.TryGetValue(extentLocation, out uint length) && (length > 0 || extentLength == 0);
+            return extentLength == 0 ? FileKinds.Empty : FileKinds.Data;
         }
 
         /// <summary>
-        /// Mark a file by its sector offset, keeping the length of the longest file marked there
+        /// Check if a file counts as extracted from its sector offset
         /// </summary>
-        /// <param name="files">Lengths of the marked files by their sector offset</param>
+        /// <param name="files">Kinds of the extracted files by their sector offset</param>
         /// <param name="extentLocation">Extent location of the file</param>
         /// <param name="extentLength">Extent length of the file</param>
-        private static void MarkFile(Dictionary<int, uint> files, int extentLocation, uint extentLength)
+        /// <returns>True if the file counts as extracted, false otherwise</returns>
+        /// <remarks>A file with data does not count as extracted if only empty files were extracted from its sector offset, like the empty file before a file that is not recorded in every directory hierarchy. An empty file does not count as extracted if only files with data were extracted from its sector offset, unless a symbolic link was extracted from it as well</remarks>
+        private static bool IsExtractedFile(Dictionary<int, FileKinds> files, int extentLocation, uint extentLength)
         {
-            files.TryGetValue(extentLocation, out uint length);
-            files[extentLocation] = Math.Max(length, extentLength);
+            if (!files.TryGetValue(extentLocation, out FileKinds kinds))
+                return false;
+
+            // A directory hierarchy without Rock Ridge can record a symbolic link as an empty file with the sector offset
+            // of the file after it, and with another name
+            if ((kinds & FileKinds.Link) != 0 && (kinds & FileKinds.Data) != 0)
+                return true;
+
+            return (kinds & GetFileKind(extentLength)) != 0;
+        }
+
+        /// <summary>
+        /// Mark a file by its sector offset, keeping the kinds of the files marked there
+        /// </summary>
+        /// <param name="files">Kinds of the marked files by their sector offset</param>
+        /// <param name="extentLocation">Extent location of the file</param>
+        /// <param name="kinds">Kinds to mark</param>
+        private static void MarkFile(Dictionary<int, FileKinds> files, int extentLocation, FileKinds kinds)
+        {
+            files.TryGetValue(extentLocation, out FileKinds marked);
+            files[extentLocation] = marked | kinds;
         }
 
         /// <summary>
@@ -488,7 +528,7 @@ namespace SabreTools.Wrappers
             // Get the output file path
             var filepath = GetOutputPath(dr, encoding, outputDirectory, filename);
 
-            // Symbolic links don't mark their extent as extracted, so a record of the same path in another directory hierarchy is skipped by its path
+            // Symbolic links only mark their extent as the extent of a symbolic link, so a record of the same path in another directory hierarchy is skipped by its path
             if (extractedLinks.Contains(filepath))
                 return true;
 
@@ -514,7 +554,7 @@ namespace SabreTools.Wrappers
                 if (dr.FileUnitSize == 0)
                 {
                     Console.WriteLine($"Interleaved file has no file unit size, cannot extract: {filename}");
-                    extractedFiles[extentLocation] = dr.ExtentLength;
+                    MarkFile(extractedFiles, extentLocation, GetFileKind(dr.ExtentLength));
                     return false;
                 }
 
@@ -571,9 +611,10 @@ namespace SabreTools.Wrappers
                 using var fs = File.Open(filepath, FileMode.Append, FileAccess.Write, FileShare.ReadWrite);
                 if (linkTarget is not null)
                 {
-                    // The extent is not marked as extracted, as it can be the extent of the file after the symbolic link
+                    // The extent is only marked as the extent of a symbolic link, as it can be the extent of the file after it
                     fs.Write(linkTarget, 0, linkTarget.Length);
                     extractedLinks.Add(filepath);
+                    MarkFile(extractedFiles, extentLocation, FileKinds.Link);
                     return true;
                 }
 
@@ -599,7 +640,7 @@ namespace SabreTools.Wrappers
                 }
 
                 // Mark the file as extracted
-                MarkFile(writtenFiles, extentLocation, dr.ExtentLength);
+                MarkFile(writtenFiles, extentLocation, GetFileKind(dr.ExtentLength));
             }
 
             return true;
