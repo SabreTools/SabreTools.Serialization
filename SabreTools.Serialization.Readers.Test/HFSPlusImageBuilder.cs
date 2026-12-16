@@ -132,7 +132,34 @@ namespace SabreTools.Serialization.Readers.Test
         /// <param name="resourceForkInOverflow">True to have the resource fork of the file "README.TXT" in extents of one allocation block, the ninth one and those after it only in the extents overflow file, with a resource fork of more than eight allocation blocks</param>
         /// <param name="nodeFinderInfo">Finder information followed by the extended Finder information of the indirect node file "iNode21", 32 bytes as they are recorded, null for its file type and creator</param>
         /// <param name="nodeResourceFork">Resource fork of the indirect node file "iNode21", null for none</param>
-        public static byte[] Build(bool hfsx = false, string volumeName = "Volume", string readmeName = "README.TXT", string subName = "Sub", uint subParentId = Constants.RootFolderID, uint readmeParentId = Constants.RootFolderID, string readmeType = "TEXT", string readmeCreator = "ttxt", uint secondLeafForwardLink = 0, string linkType = "hlnk", string nodeName = "iNode21", int blockSize = BlockSize, int catalogNodeSize = CatalogNodeSize, int extentsNodeSize = ExtentsNodeSize, int[]? catalogExtentBlocks = null, uint metadataParentId = Constants.RootFolderID, string metadataName = Constants.MetadataFolderName, uint? nodeParentId = null, bool nodeInOverflow = false, bool duplicateNode = false, string linkCreator = "hfs+", byte[]? readmeFinderInfo = null, byte[]? subFinderInfo = null, byte[]? rootFinderInfo = null, byte[]? readmeResourceFork = null, bool resourceForkInOverflow = false, byte[]? nodeFinderInfo = null, byte[]? nodeResourceFork = null)
+        public static byte[] Build(bool hfsx = false,
+            string volumeName = "Volume",
+            string readmeName = "README.TXT",
+            string subName = "Sub",
+            uint subParentId = Constants.RootFolderID,
+            uint readmeParentId = Constants.RootFolderID,
+            string readmeType = "TEXT",
+            string readmeCreator = "ttxt",
+            uint secondLeafForwardLink = 0,
+            string linkType = "hlnk",
+            string nodeName = "iNode21",
+            int blockSize = BlockSize,
+            int catalogNodeSize = CatalogNodeSize,
+            int extentsNodeSize = ExtentsNodeSize,
+            int[]? catalogExtentBlocks = null,
+            uint metadataParentId = Constants.RootFolderID,
+            string metadataName = Constants.MetadataFolderName,
+            uint? nodeParentId = null,
+            bool nodeInOverflow = false,
+            bool duplicateNode = false,
+            string linkCreator = "hfs+",
+            byte[]? readmeFinderInfo = null,
+            byte[]? subFinderInfo = null,
+            byte[]? rootFinderInfo = null,
+            byte[]? readmeResourceFork = null,
+            bool resourceForkInOverflow = false,
+            byte[]? nodeFinderInfo = null,
+            byte[]? nodeResourceFork = null)
         {
             int Blocks(int bytes) => (bytes + blockSize - 1) / blockSize;
 

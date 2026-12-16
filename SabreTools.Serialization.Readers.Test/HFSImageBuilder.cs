@@ -76,7 +76,21 @@ namespace SabreTools.Serialization.Readers.Test
         /// <param name="readmeResourceFork">Resource fork of the file "README.TXT", in the allocation blocks after those of the data forks, null for none</param>
         /// <param name="resourceForkInOverflow">True to have the resource fork in four extents, the fourth one only in the extents overflow file, with a resource fork of more than three allocation blocks</param>
         /// <param name="dataName">Name of the file "DATA.BIN"</param>
-        public static byte[] Build(string volumeName = "Volume", string readmeName = "README.TXT", string subName = "Sub", uint subParentId = Constants.RootDirectoryID, uint secondLeafForwardLink = 0, uint readmeParentId = Constants.RootDirectoryID, uint subFilesParentId = SubID, uint dataId = DataID, bool catalogExtentInOverflow = false, byte[]? readmeFinderInfo = null, byte[]? subFinderInfo = null, byte[]? rootFinderInfo = null, byte[]? readmeResourceFork = null, bool resourceForkInOverflow = false, string dataName = "DATA.BIN")
+        public static byte[] Build(string volumeName = "Volume",
+            string readmeName = "README.TXT",
+            string subName = "Sub",
+            uint subParentId = Constants.RootDirectoryID,
+            uint secondLeafForwardLink = 0,
+            uint readmeParentId = Constants.RootDirectoryID,
+            uint subFilesParentId = SubID,
+            uint dataId = DataID,
+            bool catalogExtentInOverflow = false,
+            byte[]? readmeFinderInfo = null,
+            byte[]? subFinderInfo = null,
+            byte[]? rootFinderInfo = null,
+            byte[]? readmeResourceFork = null,
+            bool resourceForkInOverflow = false,
+            string dataName = "DATA.BIN")
         {
             // The resource fork is in the allocation blocks after those of the data forks
             int forkBlocks = readmeResourceFork is null ? 0 : (readmeResourceFork.Length + AllocationBlockSize - 1) / AllocationBlockSize;

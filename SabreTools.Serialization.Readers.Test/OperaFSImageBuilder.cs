@@ -47,7 +47,14 @@ namespace SabreTools.Serialization.Readers.Test
         /// <param name="emptyDeep">True to write "Deep" without entries, with filler after its header</param>
         /// <param name="otherCopyFilename">Name of the file of "Other" in its copies</param>
         /// <param name="otherSecondCopy">True to add a second copy of "Other" at sector 17</param>
-        public static byte[] Build(uint subBlockCount = 2, int subNextBlock = 1, int? subCopyNextBlock = null, uint deepSector = 10, uint otherCopySector = 14, bool emptyDeep = false, string otherCopyFilename = "OTHER.BIN", bool otherSecondCopy = false)
+        public static byte[] Build(uint subBlockCount = 2,
+            int subNextBlock = 1,
+            int? subCopyNextBlock = null,
+            uint deepSector = 10,
+            uint otherCopySector = 14,
+            bool emptyDeep = false,
+            string otherCopyFilename = "OTHER.BIN",
+            bool otherSecondCopy = false)
         {
             var image = new byte[Sectors * SectorSize];
 
