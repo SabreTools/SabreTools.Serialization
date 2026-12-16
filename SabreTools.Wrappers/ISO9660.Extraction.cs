@@ -605,7 +605,10 @@ namespace SabreTools.Wrappers
                 uint length = linkTarget is null ? dr.ExtentLength : 0;
                 long lastUnit = length == 0 ? 0 : (length - 1) / unitLength;
                 if (length > 0 && fileOffset + (lastUnit * unitDistance) + (length - (lastUnit * unitLength)) > _dataSource.Length)
+                {
+                    Console.WriteLine($"File ends past the end of the image, cannot extract: {filepath}");
                     return false;
+                }
 
                 // Write the output file
                 if (includeDebug) Console.WriteLine($"Extracting: {filepath}");
@@ -717,7 +720,10 @@ namespace SabreTools.Wrappers
                 {
                     uint extentLength = records[i].ExtentLength;
                     if (extentLength > 0 && GetFileOffset(records[i], blockLength) + extentLength > _dataSource.Length)
+                    {
+                        Console.WriteLine($"Associated file ends past the end of the image, cannot extract: {filepath}");
                         return false;
+                    }
                 }
 
                 // Write the AppleDouble header if there is one, followed by the associated file
