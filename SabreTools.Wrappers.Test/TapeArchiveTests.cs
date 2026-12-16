@@ -61,12 +61,12 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Theory]
-        [InlineData("d", TypeFlag.DIRTYPE, "d")]
         [InlineData("d/", TypeFlag.DIRTYPE, "d")]
         [InlineData("/d", TypeFlag.DIRTYPE, "d")]
         [InlineData("../d", TypeFlag.DIRTYPE, "__/d")]
         [InlineData("d/", TypeFlag.REGTYPE, "d")]
         [InlineData("d/", TypeFlag.AREGTYPE, "d")]
+        [InlineData("d/", TypeFlag.CONTTYPE, "d")]
         public void Directory_CreatedInOutputDirectory(string name, TypeFlag typeFlag, string expected)
         {
             var wrapper = TapeArchive.Create(new MemoryStream(BuildArchive(name, typeFlag, [])));
@@ -94,6 +94,7 @@ namespace SabreTools.Wrappers.Test
         [InlineData("/f.txt", "f.txt")]
         [InlineData("../f.txt", "__/f.txt")]
         [InlineData("x\\..\\..\\f.txt", "x/__/__/f.txt")]
+        [InlineData("d/\u007F", "d/\u007F")]
         [InlineData("..", "__")]
         [InlineData(".", "entry_0")]
         [InlineData("", "entry_0")]

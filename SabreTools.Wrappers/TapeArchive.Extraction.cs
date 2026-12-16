@@ -70,7 +70,7 @@ namespace SabreTools.Wrappers
                         case TypeFlag.DIRTYPE:
 
                         // Older archives record a directory as a file with a name that ends with "/"
-                        case TypeFlag.REGTYPE or TypeFlag.AREGTYPE when header.FileName.TrimEnd('\0').EndsWith("/", StringComparison.Ordinal):
+                        case TypeFlag.REGTYPE or TypeFlag.AREGTYPE or TypeFlag.CONTTYPE when header.FileName.TrimEnd('\0').EndsWith("/", StringComparison.Ordinal):
                             string? entryDirectory = header.FileName?.TrimEnd('\0');
                             if (entryDirectory is null)
                             {
