@@ -68,6 +68,9 @@ namespace SabreTools.Wrappers
 
                         // Directories
                         case TypeFlag.DIRTYPE:
+
+                        // Older archives record a directory as a file with a name that ends with "/"
+                        case TypeFlag.REGTYPE or TypeFlag.AREGTYPE when header.FileName.TrimEnd('\0').EndsWith("/", StringComparison.Ordinal):
                             string? entryDirectory = header.FileName?.TrimEnd('\0');
                             if (entryDirectory is null)
                             {
@@ -165,8 +168,8 @@ namespace SabreTools.Wrappers
         /// </summary>
         /// <remarks>
         /// Both "/" and "\" separate the components of the name of an entry. The components "." are left out, and
-        /// every other component is made safe with <see cref="ISO9660.GetSafeName"/>, so that no entry is written
-        /// outside of the output directory.
+        /// every other component is made safe with <see cref="ISO9660.GetSafeName"/>, so that the path of every entry
+        /// stays below the output directory.
         /// </remarks>
         private static string GetSafePath(string name)
         {

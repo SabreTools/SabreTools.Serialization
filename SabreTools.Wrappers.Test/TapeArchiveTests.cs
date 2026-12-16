@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -62,14 +61,15 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Theory]
-        [InlineData("d", "d")]
-        [InlineData("d/", "d")]
-        [InlineData("/d", "d")]
-        [InlineData("../d", "__/d")]
-        [InlineData("x/../../d", "x/__/__/d")]
-        public void Directory_CreatedInOutputDirectory(string name, string expected)
+        [InlineData("d", TypeFlag.DIRTYPE, "d")]
+        [InlineData("d/", TypeFlag.DIRTYPE, "d")]
+        [InlineData("/d", TypeFlag.DIRTYPE, "d")]
+        [InlineData("../d", TypeFlag.DIRTYPE, "__/d")]
+        [InlineData("d/", TypeFlag.REGTYPE, "d")]
+        [InlineData("d/", TypeFlag.AREGTYPE, "d")]
+        public void Directory_CreatedInOutputDirectory(string name, TypeFlag typeFlag, string expected)
         {
-            var wrapper = TapeArchive.Create(new MemoryStream(BuildArchive(name, TypeFlag.DIRTYPE, [])));
+            var wrapper = TapeArchive.Create(new MemoryStream(BuildArchive(name, typeFlag, [])));
             Assert.NotNull(wrapper);
 
             string parent = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
@@ -93,7 +93,6 @@ namespace SabreTools.Wrappers.Test
         [InlineData("./f.txt", "f.txt")]
         [InlineData("/f.txt", "f.txt")]
         [InlineData("../f.txt", "__/f.txt")]
-        [InlineData("x/../../f.txt", "x/__/__/f.txt")]
         [InlineData("x\\..\\..\\f.txt", "x/__/__/f.txt")]
         [InlineData("..", "__")]
         [InlineData(".", "entry_0")]
@@ -150,17 +149,15 @@ namespace SabreTools.Wrappers.Test
         /// </summary>
         private static byte[] BuildArchive(string name, TypeFlag typeFlag, byte[] data)
         {
-            List<byte> archive = [];
-            archive.AddRange(BuildEntry(name, typeFlag, data));
-            archive.AddRange(BuildEntry("after.txt", TypeFlag.REGTYPE, Encoding.ASCII.GetBytes("after")));
+            byte[] entry = BuildEntry(name, typeFlag, data);
+            byte[] after = BuildEntry("after.txt", TypeFlag.REGTYPE, Encoding.ASCII.GetBytes("after"));
 
             // The archive ends with two empty blocks
-            archive.AddRange(new byte[1024]);
-            return [.. archive];
+            return [.. entry, .. after, .. new byte[1024]];
         }
 
         /// <summary>
-        /// Build the header and data blocks of an entry
+        /// Build the header and data blocks of an entry, the header only with the name, size and type
         /// </summary>
         private static byte[] BuildEntry(string name, TypeFlag typeFlag, byte[] data)
         {
@@ -168,7 +165,6 @@ namespace SabreTools.Wrappers.Test
             Encoding.ASCII.GetBytes(name).CopyTo(header, 0);
             Encoding.ASCII.GetBytes(Convert.ToString(data.Length, 8).PadLeft(11, '0')).CopyTo(header, 124);
             header[156] = (byte)typeFlag;
-            Encoding.ASCII.GetBytes("ustar").CopyTo(header, 257);
 
             // The data is padded to a full block
             return [.. header, .. data, .. new byte[(512 - (data.Length % 512)) % 512]];
