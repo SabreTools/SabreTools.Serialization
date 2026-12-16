@@ -144,7 +144,7 @@ namespace SabreTools.Serialization.Readers
             if ((offset * Constants.SectorSize) + size > data.Length)
                 return null;
 
-            var obj = new Dictionary<uint, DirectoryDescriptor>();
+            Dictionary<uint, DirectoryDescriptor>? obj = [];
 
             // Seek to current descriptor
             data.SeekIfPossible(initialOffset + (((long)offset) * Constants.SectorSize), SeekOrigin.Begin);
@@ -159,23 +159,24 @@ namespace SabreTools.Serialization.Readers
             // Parse all child descriptors
             foreach (var dr in dd.DirectoryRecords)
             {
-                if ((dr.FileFlags & FileFlags.DIRECTORY) == FileFlags.DIRECTORY)
+                // Ignore anything that isn't a directory
+                if ((dr.FileFlags & FileFlags.DIRECTORY) != FileFlags.DIRECTORY)
+                    continue;
+
+                // Ensure same descriptor is never parsed twice
+                if (obj.ContainsKey(dr.ExtentOffset))
+                    continue;
+
+                // Get all descriptors from child
+                var descriptors = ParseDirectoryDescriptors(data, initialOffset, dr.ExtentOffset, dr.ExtentSize);
+                if (descriptors is null)
+                    continue;
+
+                // Merge dictionaries
+                foreach (var kvp in descriptors)
                 {
-                    // Ensure same descriptor is never parsed twice
-                    if (obj.ContainsKey(dr.ExtentOffset))
-                        continue;
-
-                    // Get all descriptors from child
-                    var descriptors = ParseDirectoryDescriptors(data, initialOffset, dr.ExtentOffset, dr.ExtentSize);
-                    if (descriptors is null)
-                        continue;
-
-                    // Merge dictionaries
-                    foreach (var kvp in descriptors)
-                    {
-                        if (!obj.ContainsKey(kvp.Key))
-                            obj.Add(kvp.Key, kvp.Value);
-                    }
+                    if (!obj.ContainsKey(kvp.Key))
+                        obj.Add(kvp.Key, kvp.Value);
                 }
             }
 

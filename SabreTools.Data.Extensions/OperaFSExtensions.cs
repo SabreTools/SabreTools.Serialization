@@ -38,8 +38,8 @@ namespace SabreTools.Data.Extensions
         /// <summary>
         /// Compare two DirectoryRecord objects
         /// </summary>
-        /// <param name="dir1">The provided DirectoryRecord</param>
-        /// <param name="dir2">The DirectoryRecord to compare against</param>
+        /// <param name="dr1">The provided DirectoryRecord</param>
+        /// <param name="dr2">The DirectoryRecord to compare against</param>
         /// <returns>True if all fields are equal, otherwise false</returns>
         public static bool EqualsExactly(this DirectoryRecord dr1, DirectoryRecord dr2)
         {

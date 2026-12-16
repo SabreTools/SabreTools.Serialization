@@ -54,6 +54,7 @@ namespace SabreTools.Serialization.Readers
                 VolumeStructureDescriptor[] sequence = [];
                 VolumeStructureDescriptor[] sequence2048 = [];
                 long sequence2048Offset = -1;
+
                 foreach (int size in Constants.SectorSizes)
                 {
                     // Read the Volume Recognition Sequence

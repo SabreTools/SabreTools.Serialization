@@ -4,6 +4,7 @@ using SabreTools.IO.Extensions;
 using SabreTools.Matching;
 using SabreTools.Numerics.Extensions;
 
+#pragma warning disable IDE0017 // Simplify object initialization
 namespace SabreTools.Serialization.Readers
 {
     public class PCEngineCDROM : BaseBinaryReader<Header>
@@ -47,13 +48,13 @@ namespace SabreTools.Serialization.Readers
         /// <returns>Filled BootSector on success, null on error</returns>
         public static BootSector ParseBootSector(Stream data)
         {
-            var bootSector = new BootSector();
+            var obj = new BootSector();
 
-            bootSector.CopyrightString = data.ReadBytes(806);
-            bootSector.BootROM = data.ReadBytes(432);
-            bootSector.Padding = data.ReadBytes(810);
+            obj.CopyrightString = data.ReadBytes(806);
+            obj.BootROM = data.ReadBytes(432);
+            obj.Padding = data.ReadBytes(810);
 
-            return bootSector;
+            return obj;
         }
 
         /// <summary>
@@ -63,27 +64,27 @@ namespace SabreTools.Serialization.Readers
         /// <returns>Filled IPL on success, null on error</returns>
         public static IPL ParseIPL(Stream data)
         {
-            var ipl = new IPL();
+            var obj = new IPL();
 
-            ipl.IPLBLK = data.ReadUInt24BigEndian();
-            ipl.IPLBLN = data.ReadByteValue();
-            ipl.IPLSTA = data.ReadUInt16LittleEndian();
-            ipl.IPLJMP = data.ReadUInt16LittleEndian();
-            ipl.IPLMPR = data.ReadBytes(5);
-            ipl.OpenMode = (OpenMode)data.ReadByteValue();
-            ipl.GRPBLK = data.ReadUInt24BigEndian();
-            ipl.GRPBLN = data.ReadByteValue();
-            ipl.GRPADR = data.ReadUInt16LittleEndian();
-            ipl.ADPBLK = data.ReadUInt24BigEndian();
-            ipl.ADPBLN = data.ReadByteValue();
-            ipl.ADPRATE = data.ReadByteValue();
-            ipl.Reserved = data.ReadBytes(7);
-            ipl.SystemString = data.ReadBytes(24);
-            ipl.CopyrightString = data.ReadBytes(50);
-            ipl.ProgramName = data.ReadBytes(16);
-            ipl.AdditionalString = data.ReadBytes(6);
+            obj.IPLBLK = data.ReadUInt24BigEndian();
+            obj.IPLBLN = data.ReadByteValue();
+            obj.IPLSTA = data.ReadUInt16LittleEndian();
+            obj.IPLJMP = data.ReadUInt16LittleEndian();
+            obj.IPLMPR = data.ReadBytes(5);
+            obj.OpenMode = (OpenMode)data.ReadByteValue();
+            obj.GRPBLK = data.ReadUInt24BigEndian();
+            obj.GRPBLN = data.ReadByteValue();
+            obj.GRPADR = data.ReadUInt16LittleEndian();
+            obj.ADPBLK = data.ReadUInt24BigEndian();
+            obj.ADPBLN = data.ReadByteValue();
+            obj.ADPRATE = data.ReadByteValue();
+            obj.Reserved = data.ReadBytes(7);
+            obj.SystemString = data.ReadBytes(24);
+            obj.CopyrightString = data.ReadBytes(50);
+            obj.ProgramName = data.ReadBytes(16);
+            obj.AdditionalString = data.ReadBytes(6);
 
-            return ipl;
+            return obj;
         }
     }
 }

@@ -16,13 +16,8 @@ namespace SabreTools.Data.Extensions
             List<CatalogRecord> records = [];
             foreach (var node in volume.CatalogLeafNodes)
             {
-                if (node is not CatalogLeafNode leafNode)
-                    continue;
-
-                foreach (var record in leafNode.Records)
-                {
-                    records.Add(record);
-                }
+                if (node is CatalogLeafNode leafNode)
+                    records.AddRange(leafNode.Records);
             }
 
             return [.. records];
@@ -38,13 +33,8 @@ namespace SabreTools.Data.Extensions
             List<ExtentsRecord> records = [];
             foreach (var node in volume.ExtentsLeafNodes)
             {
-                if (node is not ExtentsLeafNode leafNode)
-                    continue;
-
-                foreach (var record in leafNode.Records)
-                {
-                    records.Add(record);
-                }
+                if (node is ExtentsLeafNode leafNode)
+                    records.AddRange(leafNode.Records);
             }
 
             return [.. records];

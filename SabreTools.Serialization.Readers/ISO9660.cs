@@ -815,6 +815,7 @@ namespace SabreTools.Serialization.Readers
             var directories = new Dictionary<int, FileExtent>();
             var parsed = new Dictionary<long, bool>();
             var pending = new List<PendingExtent>();
+
             foreach (VolumeDescriptor vd in vdSet)
             {
                 DirectoryRecord rootDirectoryRecord;

@@ -6,6 +6,7 @@ using SabreTools.IO.Extensions;
 using SabreTools.Matching;
 using SabreTools.Numerics.Extensions;
 
+#pragma warning disable IDE0017
 namespace SabreTools.Serialization.Readers
 {
     public class OperaFS : BaseBinaryReader<FileSystem>
@@ -62,40 +63,40 @@ namespace SabreTools.Serialization.Readers
         /// <returns>Filled VolumeDescriptor on success, null on error</returns>
         public static VolumeDescriptor ParseVolumeDescriptor(Stream data)
         {
-            var volumeDescriptor = new VolumeDescriptor();
+            var obj = new VolumeDescriptor();
 
-            volumeDescriptor.RecordType = data.ReadByteValue();
-            volumeDescriptor.VolumeSyncBytes = data.ReadBytes(5);
-            volumeDescriptor.StructureVersion = data.ReadByteValue();
-            volumeDescriptor.VolumeFlags = (VolumeFlags)data.ReadByteValue();
-            volumeDescriptor.VolumeCommentary = data.ReadBytes(32);
-            volumeDescriptor.VolumeIdentifier = data.ReadBytes(32);
-            volumeDescriptor.VolumeUniqueIdentifier = data.ReadUInt32BigEndian();
-            volumeDescriptor.VolumeBlockSize = data.ReadUInt32BigEndian();
-            volumeDescriptor.VolumeBlockCount = data.ReadUInt32BigEndian();
-            volumeDescriptor.RootUniqueIdentifier = data.ReadUInt32BigEndian();
-            volumeDescriptor.RootDirectoryBlockCount = data.ReadUInt32BigEndian();
-            volumeDescriptor.RootDirectoryBlockSize = data.ReadUInt32BigEndian();
-            volumeDescriptor.RootDirectoryLastAvatarIndex = data.ReadUInt32BigEndian();
+            obj.RecordType = data.ReadByteValue();
+            obj.VolumeSyncBytes = data.ReadBytes(5);
+            obj.StructureVersion = data.ReadByteValue();
+            obj.VolumeFlags = (VolumeFlags)data.ReadByteValue();
+            obj.VolumeCommentary = data.ReadBytes(32);
+            obj.VolumeIdentifier = data.ReadBytes(32);
+            obj.VolumeUniqueIdentifier = data.ReadUInt32BigEndian();
+            obj.VolumeBlockSize = data.ReadUInt32BigEndian();
+            obj.VolumeBlockCount = data.ReadUInt32BigEndian();
+            obj.RootUniqueIdentifier = data.ReadUInt32BigEndian();
+            obj.RootDirectoryBlockCount = data.ReadUInt32BigEndian();
+            obj.RootDirectoryBlockSize = data.ReadUInt32BigEndian();
+            obj.RootDirectoryLastAvatarIndex = data.ReadUInt32BigEndian();
 
             for (int i = 0; i < 8; i++)
             {
-                volumeDescriptor.RootDirectoryAvatarList[i] = data.ReadUInt32BigEndian();
+                obj.RootDirectoryAvatarList[i] = data.ReadUInt32BigEndian();
             }
 
-            if ((volumeDescriptor.VolumeFlags & VolumeFlags.M2) == VolumeFlags.M2)
+            if ((obj.VolumeFlags & VolumeFlags.M2) == VolumeFlags.M2)
             {
-                volumeDescriptor.RomTagCount = data.ReadUInt32BigEndian();
-                volumeDescriptor.ApplicationID = data.ReadUInt32BigEndian();
-                volumeDescriptor.Reserved = data.ReadBytes(36);
-                volumeDescriptor.Padding = data.ReadBytes(0x750);
+                obj.RomTagCount = data.ReadUInt32BigEndian();
+                obj.ApplicationID = data.ReadUInt32BigEndian();
+                obj.Reserved = data.ReadBytes(36);
+                obj.Padding = data.ReadBytes(0x750);
             }
             else
             {
-                volumeDescriptor.Padding = data.ReadBytes(0x77C);
+                obj.Padding = data.ReadBytes(0x77C);
             }
 
-            return volumeDescriptor;
+            return obj;
         }
 
         /// <summary>
@@ -241,19 +242,19 @@ namespace SabreTools.Serialization.Readers
         /// <returns>Filled Directory on success, null on error</returns>
         public static DirectoryDescriptor ParseDirectory(Stream data)
         {
-            var directory = new DirectoryDescriptor();
+            var obj = new DirectoryDescriptor();
 
             // The first free byte is relative to the start of the block
             long startPosition = data.Position;
-            directory.NextBlock = data.ReadInt32BigEndian();
-            directory.PreviousBlock = data.ReadInt32BigEndian();
-            directory.Flags = data.ReadUInt32BigEndian();
-            directory.FirstFreeByte = data.ReadUInt32BigEndian();
-            directory.FirstEntryOffset = data.ReadUInt32BigEndian();
+            obj.NextBlock = data.ReadInt32BigEndian();
+            obj.PreviousBlock = data.ReadInt32BigEndian();
+            obj.Flags = data.ReadUInt32BigEndian();
+            obj.FirstFreeByte = data.ReadUInt32BigEndian();
+            obj.FirstEntryOffset = data.ReadUInt32BigEndian();
 
             var directoryRecords = new List<DirectoryRecord>();
 
-            while (data.Position < startPosition + directory.FirstFreeByte)
+            while (data.Position < startPosition + obj.FirstFreeByte)
             {
                 var directoryRecord = ParseDirectoryRecord(data);
                 directoryRecords.Add(directoryRecord);
@@ -268,9 +269,9 @@ namespace SabreTools.Serialization.Readers
                 }
             }
 
-            directory.DirectoryRecords = [.. directoryRecords];
+            obj.DirectoryRecords = [.. directoryRecords];
 
-            return directory;
+            return obj;
         }
 
         /// <summary>
@@ -280,26 +281,26 @@ namespace SabreTools.Serialization.Readers
         /// <returns>Filled Directory Record on success, null on error</returns>
         public static DirectoryRecord ParseDirectoryRecord(Stream data)
         {
-            var directoryRecord = new DirectoryRecord();
+            var obj = new DirectoryRecord();
 
-            directoryRecord.DirectoryRecordFlags = (DirectoryRecordFlags)data.ReadUInt32BigEndian();
-            directoryRecord.UniqueIdentifier = data.ReadBytes(4);
-            directoryRecord.Type = data.ReadBytes(4);
-            directoryRecord.BlockSize = data.ReadUInt32BigEndian();
-            directoryRecord.ByteCount = data.ReadUInt32BigEndian();
-            directoryRecord.BlockCount = data.ReadUInt32BigEndian();
-            directoryRecord.Burst = data.ReadUInt32BigEndian();
-            directoryRecord.Gap = data.ReadUInt32BigEndian();
-            directoryRecord.Filename = data.ReadBytes(32);
-            directoryRecord.LastAvatarIndex = data.ReadUInt32BigEndian();
+            obj.DirectoryRecordFlags = (DirectoryRecordFlags)data.ReadUInt32BigEndian();
+            obj.UniqueIdentifier = data.ReadBytes(4);
+            obj.Type = data.ReadBytes(4);
+            obj.BlockSize = data.ReadUInt32BigEndian();
+            obj.ByteCount = data.ReadUInt32BigEndian();
+            obj.BlockCount = data.ReadUInt32BigEndian();
+            obj.Burst = data.ReadUInt32BigEndian();
+            obj.Gap = data.ReadUInt32BigEndian();
+            obj.Filename = data.ReadBytes(32);
+            obj.LastAvatarIndex = data.ReadUInt32BigEndian();
 
-            directoryRecord.AvatarList = new uint[directoryRecord.LastAvatarIndex + 1];
-            for (int i = 0; i <= directoryRecord.LastAvatarIndex; i++)
+            obj.AvatarList = new uint[obj.LastAvatarIndex + 1];
+            for (int i = 0; i <= obj.LastAvatarIndex; i++)
             {
-                directoryRecord.AvatarList[i] = data.ReadUInt32BigEndian();
+                obj.AvatarList[i] = data.ReadUInt32BigEndian();
             }
 
-            return directoryRecord;
+            return obj;
         }
     }
 }

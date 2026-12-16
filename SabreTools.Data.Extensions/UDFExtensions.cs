@@ -58,11 +58,11 @@ namespace SabreTools.Data.Extensions
             LogicalVolumeDescriptor? prevailing = null;
             foreach (var descriptor in volume.VolumeDescriptorSequence)
             {
-                if (descriptor is LogicalVolumeDescriptor lvd
-                    && (prevailing is null || lvd.VolumeDescriptorSequenceNumber > prevailing.VolumeDescriptorSequenceNumber))
-                {
+                if (descriptor is not LogicalVolumeDescriptor lvd)
+                    continue;
+
+                if (prevailing is null || lvd.VolumeDescriptorSequenceNumber > prevailing.VolumeDescriptorSequenceNumber)
                     prevailing = lvd;
-                }
             }
 
             return prevailing;
@@ -88,12 +88,13 @@ namespace SabreTools.Data.Extensions
             PartitionDescriptor? prevailing = null;
             foreach (var descriptor in volume.VolumeDescriptorSequence)
             {
-                if (descriptor is PartitionDescriptor pd
-                    && pd.PartitionNumber == partitionNumber
-                    && (prevailing is null || pd.VolumeDescriptorSequenceNumber > prevailing.VolumeDescriptorSequenceNumber))
-                {
+                if (descriptor is not PartitionDescriptor pd)
+                    continue;
+                else if (pd.PartitionNumber != partitionNumber)
+                    continue;
+
+                if (prevailing is null || pd.VolumeDescriptorSequenceNumber > prevailing.VolumeDescriptorSequenceNumber)
                     prevailing = pd;
-                }
             }
 
             return prevailing;
