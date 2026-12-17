@@ -86,7 +86,6 @@ namespace SabreTools.Wrappers
 
                     var blockLength = vd.GetLogicalBlockSize(sectorLength);
 
-                    // TODO: Better encoding detection (EscapeSequences)
                     encoding = vd.GetEncoding(UTF8OrLatin1);
 
                     RecursivePrint(builder, rootDirectoryRecord.ExtentLocation.LittleEndian, "\\", encoding, blockLength, initialOffset);

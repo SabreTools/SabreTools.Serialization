@@ -27,6 +27,7 @@ namespace SabreTools.Data.Extensions
             if (HasJolietEscapeSequence(svd))
                 return Encoding.BigEndianUnicode;
 
+            // TODO: Better encoding detection (EscapeSequences)
             // Other or zeroed escape sequences designate UCS-2 unless the identifiers are single-byte
             return IsSingleByte(svd) ? fallback : Encoding.BigEndianUnicode;
         }
