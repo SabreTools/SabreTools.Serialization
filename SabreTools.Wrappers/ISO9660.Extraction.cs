@@ -601,9 +601,10 @@ namespace SabreTools.Wrappers
                 byte[]? linkTarget = rockRidge ? GetSymbolicLinkTarget(dr) : null;
 
                 // Get the length, and make sure it won't EOF
+                // Nothing is read for an empty file or a symbolic link, so their extent can start past the end
                 uint length = linkTarget is null ? dr.ExtentLength : 0;
                 long lastUnit = length == 0 ? 0 : (length - 1) / unitLength;
-                if (fileOffset + (lastUnit * unitDistance) + (length - (lastUnit * unitLength)) > _dataSource.Length)
+                if (length > 0 && fileOffset + (lastUnit * unitDistance) + (length - (lastUnit * unitLength)) > _dataSource.Length)
                     return false;
 
                 // Write the output file
@@ -711,10 +712,11 @@ namespace SabreTools.Wrappers
             lock (_dataSourceLock)
             {
                 // Make sure no extent will EOF
+                // Nothing is read for an empty extent, so it can start past the end
                 for (int i = first; i <= last; i++)
                 {
                     uint extentLength = records[i].ExtentLength;
-                    if (GetFileOffset(records[i], blockLength) + extentLength > _dataSource.Length)
+                    if (extentLength > 0 && GetFileOffset(records[i], blockLength) + extentLength > _dataSource.Length)
                         return false;
                 }
 

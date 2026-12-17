@@ -303,6 +303,19 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_EmptyAssociatedFileBeyondEndOfImage_IsWritten()
+        {
+            // An empty associated file reads nothing from its extent, which starts after the last of the 30 blocks
+            string outputDirectory = Extract(BuildImage(30,
+                ("APP", 40, 0, FileFlags.ASSOCIATED_FILE, AppleSystemUse("APPLAPPL", 0)),
+                ("APP", 27, 10, NoFlags, [])), expected: true);
+
+            Assert.Equal(ExpectedAppleDouble(FinderInfo("APPLAPPL", 0), []), File.ReadAllBytes(Path.Combine(outputDirectory, "._APP")));
+            Assert.Equal(ExpectedData(27, 10), File.ReadAllBytes(Path.Combine(outputDirectory, "APP")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_AgainAfterOutputRemoved_WritesAssociatedFileAgain()
         {
             var iso = ISO9660.Create(new MemoryStream(BuildImage(30,
