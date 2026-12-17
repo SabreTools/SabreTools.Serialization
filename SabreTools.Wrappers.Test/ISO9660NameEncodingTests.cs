@@ -80,7 +80,7 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
-        public void Extract_SupplementaryVolumeDescriptorWithoutJolietEscapeSequence_NamesDecodedAsPrimary()
+        public void Extract_EnhancedVolumeDescriptor_NamesDecodedAsPrimary()
         {
             // The enhanced volume descriptor shares the root directory of the primary volume descriptor
             var directories = new Dictionary<int, FileExtent>
@@ -151,7 +151,7 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
-        public void PrintInformation_SupplementaryVolumeDescriptorWithoutJolietEscapeSequence_PrintsNamesAsPrimary()
+        public void PrintInformation_EnhancedVolumeDescriptor_PrintsNamesAsPrimary()
         {
             var directories = new Dictionary<int, FileExtent>
             {

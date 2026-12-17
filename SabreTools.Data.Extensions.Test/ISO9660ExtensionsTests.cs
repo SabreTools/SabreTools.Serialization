@@ -1,3 +1,4 @@
+using System.Text;
 using SabreTools.Data.Models.ISO9660;
 using SabreTools.Numerics;
 using Xunit;
@@ -178,25 +179,86 @@ namespace SabreTools.Data.Extensions.Test
             Assert.Equal(expected, actual);
         }
 
+        [Fact]
+        public void GetEncoding_PrimaryVolumeDescriptor_ReturnsFallback()
+        {
+            VolumeDescriptor vd = new PrimaryVolumeDescriptor();
+
+            Encoding actual = vd.GetEncoding(Encoding.UTF8);
+            Assert.Same(Encoding.UTF8, actual);
+        }
+
         [Theory]
-        [InlineData("252F40", true)]
-        [InlineData("252F43", true)]
-        [InlineData("252F452020202020202020202020202020202020202020202020202020202020", true)]
-        [InlineData("252F46", false)]
-        [InlineData("252E45", false)]
-        [InlineData("242F45", false)]
-        [InlineData("000000", false)]
-        [InlineData("252F", false)]
-        [InlineData("", false)]
-        public void IsJoliet_EscapeSequences_ReadsJolietEscapeSequence(string escapeSequences, bool expected)
+        // Joliet escape sequences designate UCS-2, whatever the volume identifier
+        [InlineData("252F40", 1, "4344524F4D202020", true)]
+        [InlineData("252F43", 1, "4344524F4D202020", true)]
+        [InlineData("252F450000000000000000000000000000000000000000000000000000000000", 1, "4344524F4D202020", true)]
+        // Other, incomplete or no escape sequences with a space-padded single-byte volume identifier
+        [InlineData("252F46", 1, "4344524F4D202020", false)]
+        [InlineData("252E45", 1, "4344524F4D202020", false)]
+        [InlineData("242F45", 1, "4344524F4D202020", false)]
+        [InlineData("252F", 1, "4344524F4D202020", false)]
+        [InlineData("", 1, "4344524F4D202020", false)]
+        // Zeroed escape sequences: the volume identifier and the version decide
+        [InlineData("000000", 1, "004300440052004F004D0020", true)]
+        [InlineData("000000", 1, "20200043", true)]
+        [InlineData("000000", 1, "4E414D4520200000", false)]
+        [InlineData("000000", 1, "4100432020202020", false)]
+        [InlineData("000000", 1, "4120204100000000", true)]
+        [InlineData("000000", 1, "4142434445464748", true)]
+        [InlineData("000000", 2, "4142434445464748", false)]
+        [InlineData("000000", 2, "004300440052004F004D0020", true)]
+        [InlineData("000000", 1, "4344202020", false)]
+        public void GetEncoding_SupplementaryVolumeDescriptor_DetectsUcs2(string escapeSequences, byte version, string volumeIdentifier, bool expected)
         {
             VolumeDescriptor vd = new SupplementaryVolumeDescriptor
             {
-                EscapeSequences = System.Convert.FromHexString(escapeSequences)
+                Version = version,
+                EscapeSequences = System.Convert.FromHexString(escapeSequences),
+                VolumeIdentifier = System.Convert.FromHexString(volumeIdentifier),
             };
 
-            bool actual = vd.IsJoliet();
-            Assert.Equal(expected, actual);
+            Encoding actual = vd.GetEncoding(Encoding.UTF8);
+            Assert.Same(expected ? Encoding.BigEndianUnicode : Encoding.UTF8, actual);
+        }
+
+        [Theory]
+        // A UCS-2 character in any of the six identifiers designates UCS-2
+        [InlineData(0, "4142432020202020", true)]
+        [InlineData(1, "4142432020202020", true)]
+        [InlineData(2, "4142432020202020", true)]
+        [InlineData(3, "4142432020202020", true)]
+        [InlineData(4, "4142432020202020", true)]
+        [InlineData(5, "4142432020202020", true)]
+        // Single-byte spaces outside the volume identifier designate single-byte identifiers
+        [InlineData(-1, "4142434445464748", false)]
+        public void GetEncoding_SupplementaryVolumeDescriptor_ChecksEveryIdentifier(int ucs2Index, string volumeIdentifier, bool expected)
+        {
+            byte[][] identifiers = new byte[6][];
+            for (int i = 0; i < identifiers.Length; i++)
+            {
+                if (i == ucs2Index)
+                    identifiers[i] = System.Convert.FromHexString("0041004200430020");
+                else if (i == 1)
+                    identifiers[i] = System.Convert.FromHexString(volumeIdentifier);
+                else
+                    identifiers[i] = System.Convert.FromHexString("4142432020202020");
+            }
+
+            VolumeDescriptor vd = new SupplementaryVolumeDescriptor
+            {
+                Version = 1,
+                EscapeSequences = new byte[32],
+                SystemIdentifier = identifiers[0],
+                VolumeIdentifier = identifiers[1],
+                VolumeSetIdentifier = identifiers[2],
+                PublisherIdentifier = identifiers[3],
+                DataPreparerIdentifier = identifiers[4],
+                ApplicationIdentifier = identifiers[5],
+            };
+
+            Encoding actual = vd.GetEncoding(Encoding.UTF8);
+            Assert.Same(expected ? Encoding.BigEndianUnicode : Encoding.UTF8, actual);
         }
     }
 }
