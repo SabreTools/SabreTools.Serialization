@@ -721,6 +721,26 @@ namespace SabreTools.Serialization.Readers.Test
         }
 
         [Fact]
+        public void FindDirectoryRecords_EnhancedVolumeDescriptor_UsesPrimaryNames()
+        {
+            // An enhanced volume descriptor (version 2) without a Joliet escape sequence records single-byte names
+            byte[] image = new byte[32 * 2048];
+            WriteDirectory(image, 20, Encoding.ASCII, ("SUB", 30, FileFlags.DIRECTORY));
+            WriteDirectory(image, 30, Encoding.ASCII, ("FILE.TXT;1", 25, NoFlags));
+            var svd = new SupplementaryVolumeDescriptor
+            {
+                Version = 2,
+                LogicalBlockSize = 2048,
+                RootDirectoryRecord = CreatePrimaryVolumeDescriptor(20).RootDirectoryRecord,
+            };
+
+            var actual = ISO9660.FindDirectoryRecords(new MemoryStream(image), 2048, svd, "SUB/FILE.TXT");
+
+            Assert.NotNull(actual);
+            Assert.Equal(25, Assert.Single(actual).ExtentLocation.LittleEndian);
+        }
+
+        [Fact]
         public void HighSierra_ReadsVolumeDescriptors()
         {
             byte[] image = CreateHighSierraImage(false);

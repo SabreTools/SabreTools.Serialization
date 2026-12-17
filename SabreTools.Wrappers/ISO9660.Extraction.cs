@@ -152,10 +152,7 @@ namespace SabreTools.Wrappers
                 var blockLength = vd.GetLogicalBlockSize(sectorLength);
                 rockRidge = GetRockRidgeRootDirectory(vd) is not null;
 
-                // TODO: Better encoding detection (EscapeSequences)
-                var encoding = UTF8OrLatin1;
-                if (vd is SupplementaryVolumeDescriptor)
-                    encoding = Encoding.BigEndianUnicode;
+                var encoding = vd.GetEncoding(UTF8OrLatin1);
 
                 // Note the files extracted from the directory hierarchies before this one
                 foreach (var writtenFile in writtenFiles)

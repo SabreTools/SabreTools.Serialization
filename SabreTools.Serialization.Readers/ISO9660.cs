@@ -1226,8 +1226,7 @@ namespace SabreTools.Serialization.Readers
             short blockLength = vd.GetLogicalBlockSize(sectorLength);
             bool highSierra = vd is HighSierraVolumeDescriptor;
 
-            // TODO: Better encoding detection (EscapeSequences)
-            var encoding = vd is SupplementaryVolumeDescriptor ? Encoding.BigEndianUnicode : Encoding.UTF8;
+            var encoding = vd.GetEncoding(Encoding.UTF8);
 
             string[] names = path.Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries);
             if (names.Length == 0)

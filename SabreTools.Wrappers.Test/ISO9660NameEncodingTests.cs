@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
@@ -79,6 +80,26 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_EnhancedVolumeDescriptor_NamesDecodedAsPrimary()
+        {
+            // The enhanced volume descriptor shares the root directory of the primary volume descriptor
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = Listing(RootDirectory, RootDirectory, DirectoryEntry("SUB", 30), FileEntry("a_data.bin", 25)),
+                [30] = Listing(30, RootDirectory, FileEntry("b_data.bin", 26)),
+            };
+
+            var volume = CreateVolume(directories, [PathTableEntry(RootDirectory, 1, "\0"), PathTableEntry(30, 1, "SUB")]);
+            volume.VolumeDescriptorSet = [.. volume.VolumeDescriptorSet, EnhancedVolumeDescriptor()];
+
+            string outputDirectory = Extract(volume);
+
+            Assert.Equal(new[] { "SUB", "SUB/b_data.bin", "a_data.bin" }, Entries(outputDirectory));
+            Assert.Equal(ExpectedData(25), File.ReadAllBytes(Path.Combine(outputDirectory, "a_data.bin")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void PrintInformation_NamesNotUtf8_PrintsLatin1Characters()
         {
             var directories = new Dictionary<int, FileExtent>
@@ -129,6 +150,33 @@ namespace SabreTools.Wrappers.Test
             Assert.DoesNotContain("�", printed);
         }
 
+        [Fact]
+        public void PrintInformation_EnhancedVolumeDescriptor_PrintsNamesAsPrimary()
+        {
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = Listing(RootDirectory, RootDirectory, FileEntry("a_data.bin", 25)),
+            };
+
+            var volume = CreateVolume(directories, [PathTableEntry(RootDirectory, 1, "\0")]);
+            var evd = EnhancedVolumeDescriptor();
+            evd.VolumeIdentifier = Encoding.ASCII.GetBytes("ENHANCED");
+            volume.VolumeDescriptorSet = [.. volume.VolumeDescriptorSet, evd];
+
+            // The file holds a BFPK archive without files, which is printed with the path of the file
+            byte[] data = CreateData();
+            data.AsSpan(25 * BlockLength, BlockLength).Clear();
+            Encoding.ASCII.GetBytes("BFPK").CopyTo(data, 25 * BlockLength);
+
+            var builder = new StringBuilder();
+            new ISO9660(volume, data).PrintInformation(builder, recursive: true);
+            string printed = builder.ToString();
+
+            Assert.Contains("ENHANCED", printed);
+            Assert.Contains("Information for", printed);
+            Assert.Equal(2, printed.Split("a_data.bin;1").Length - 1);
+        }
+
         #region Helpers
 
         /// <summary>
@@ -159,6 +207,19 @@ namespace SabreTools.Wrappers.Test
                 ],
                 PathTableGroups = [new PathTableGroup { PathTableL = pathTable }],
                 DirectoryDescriptors = directories,
+            };
+        }
+
+        /// <summary>
+        /// Create an enhanced volume descriptor without escape sequences that shares the root directory of the primary volume descriptor
+        /// </summary>
+        private static SupplementaryVolumeDescriptor EnhancedVolumeDescriptor()
+        {
+            return new SupplementaryVolumeDescriptor
+            {
+                Version = 2,
+                LogicalBlockSize = BlockLength,
+                RootDirectoryRecord = DirectoryEntry(Constants.CurrentDirectory, RootDirectory),
             };
         }
 
