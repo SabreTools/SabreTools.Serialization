@@ -68,6 +68,9 @@ namespace SabreTools.Wrappers
 
                         // Directories
                         case TypeFlag.DIRTYPE:
+
+                        // Older archives record a directory as a file with a name that ends with "/"
+                        case TypeFlag.REGTYPE or TypeFlag.AREGTYPE or TypeFlag.CONTTYPE when header.FileName.TrimEnd('\0').EndsWith("/", StringComparison.Ordinal):
                             string? entryDirectory = header.FileName?.TrimEnd('\0');
                             if (entryDirectory is null)
                             {
@@ -76,12 +79,7 @@ namespace SabreTools.Wrappers
                             }
 
                             // Ensure directory separators are consistent
-                            entryDirectory = Path.Combine(outputDirectory, entryDirectory);
-                            entryDirectory = entryDirectory.TrimStart(['\\', '/']);
-                            if (Path.DirectorySeparatorChar == '\\')
-                                entryDirectory = entryDirectory.Replace('/', '\\');
-                            else if (Path.DirectorySeparatorChar == '/')
-                                entryDirectory = entryDirectory.Replace('\\', '/');
+                            entryDirectory = Path.Combine(outputDirectory, GetSafePath(entryDirectory));
 
                             // Create the directory
                             Directory.CreateDirectory(entryDirectory);
@@ -136,12 +134,11 @@ namespace SabreTools.Wrappers
                     }
 
                     // Ensure directory separators are consistent
-                    string filename = header.FileName?.TrimEnd('\0') ?? $"entry_{i}";
-                    filename = filename.TrimStart(['\\', '/']);
-                    if (Path.DirectorySeparatorChar == '\\')
-                        filename = filename.Replace('/', '\\');
-                    else if (Path.DirectorySeparatorChar == '/')
-                        filename = filename.Replace('\\', '/');
+                    string filename = GetSafePath(header.FileName.TrimEnd('\0'));
+
+                    // An entry without a usable name is written under its index
+                    if (filename.Length == 0)
+                        filename = $"entry_{i}";
 
                     // Ensure the full output directory exists
                     filename = Path.Combine(outputDirectory, filename);
@@ -163,5 +160,31 @@ namespace SabreTools.Wrappers
                 return false;
             }
         }
+
+        #region Helpers
+
+        /// <summary>
+        /// Get the path of an entry, relative to the output directory
+        /// </summary>
+        /// <remarks>
+        /// Both "/" and "\" separate the components of the name of an entry. The components "." are left out, and
+        /// every other component is made safe with <see cref="ISO9660.GetSafeName"/>, so that the path of every entry
+        /// stays below the output directory.
+        /// </remarks>
+        private static string GetSafePath(string name)
+        {
+            string path = string.Empty;
+            foreach (string component in name.Split('/', '\\'))
+            {
+                if (component == ".")
+                    continue;
+
+                path = Path.Combine(path, ISO9660.GetSafeName(component));
+            }
+
+            return path;
+        }
+
+        #endregion
     }
 }
