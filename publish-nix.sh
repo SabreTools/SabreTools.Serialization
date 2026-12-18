@@ -13,11 +13,10 @@ USE_ALL=false
 INCLUDE_DEBUG=false
 INCLUDE_RELEASE=false
 INCLUDE_UNPUBLISHED=false
-NO_BUILD=false
 NO_ARCHIVE=false
 HAS_VERSION=false
 BUILD_VERSION="NONE"
-while getopts "udrpbav:" OPTION; do
+while getopts "udrpav:" OPTION; do
     case $OPTION in
     u)
         USE_ALL=true
@@ -30,9 +29,6 @@ while getopts "udrpbav:" OPTION; do
         ;;
     p)
         INCLUDE_UNPUBLISHED=true
-        ;;
-    b)
-        NO_BUILD=true
         ;;
     a)
         NO_ARCHIVE=true
@@ -78,7 +74,6 @@ echo "  Use all frameworks (-u)               $USE_ALL"
 echo "  Include debug builds (-d)             $INCLUDE_DEBUG"
 echo "  Include release builds (-r)           $INCLUDE_RELEASE"
 echo "  Include unpublished packages (-p)     $INCLUDE_UNPUBLISHED"
-echo "  No build (-b)                         $NO_BUILD"
 echo "  No archive (-a)                       $NO_ARCHIVE"
 echo "  Version (-v)                          $HAS_VERSION ($BUILD_VERSION)"
 echo " "
@@ -97,66 +92,63 @@ VALID_APPLE_FRAMEWORKS=("net6.0" "net7.0" "net8.0" "net9.0" "net10.0" "net11.0")
 VALID_CROSS_PLATFORM_FRAMEWORKS=("netcoreapp3.1" "net5.0" "net6.0" "net7.0" "net8.0" "net9.0" "net10.0" "net11.0")
 VALID_CROSS_PLATFORM_RUNTIMES=("win-arm64" "linux-x64" "linux-arm64" "osx-x64" "osx-arm64")
 
-# Only build if requested
-if [ $NO_BUILD = false ]; then
-    # Restore Nuget packages for all builds
-    echo "Restoring Nuget packages"
-    dotnet restore
+# Restore Nuget packages for all builds
+echo "Restoring Nuget packages"
+dotnet restore
 
-    # Create published Nuget Package
-    dotnet pack SabreTools.Serialization/SabreTools.Serialization.csproj --output $BUILD_FOLDER -c Debug
+# Create published Nuget Package
+dotnet pack SabreTools.Serialization/SabreTools.Serialization.csproj --output $BUILD_FOLDER -c Debug
 
-    # Create unpublished Nuget Packages
-    if [ $INCLUDE_UNPUBLISHED = true ]; then
-        dotnet pack SabreTools.Data.Extensions/SabreTools.Data.Extensions.csproj --output $BUILD_FOLDER -c Debug
-        dotnet pack SabreTools.Data.Models/SabreTools.Data.Models.csproj --output $BUILD_FOLDER -c Debug
-        dotnet pack SabreTools.Metadata.DatFiles/SabreTools.Metadata.DatFiles.csproj --output $BUILD_FOLDER -c Debug
-        dotnet pack SabreTools.Metadata.DatItems/SabreTools.Metadata.DatItems.csproj --output $BUILD_FOLDER -c Debug
-        dotnet pack SabreTools.Metadata.Filter/SabreTools.Metadata.Filter.csproj --output $BUILD_FOLDER -c Debug
-        dotnet pack SabreTools.Metadata.Reports/SabreTools.Metadata.Reports.csproj --output $BUILD_FOLDER -c Debug
-        dotnet pack SabreTools.ObjectIdentifier/SabreTools.ObjectIdentifier.csproj --output $BUILD_FOLDER -c Debug
-        dotnet pack SabreTools.Serialization.CrossModel/SabreTools.Serialization.CrossModel.csproj --output $BUILD_FOLDER -c Debug
-        dotnet pack SabreTools.Serialization.Readers/SabreTools.Serialization.Readers.csproj --output $BUILD_FOLDER -c Debug
-        dotnet pack SabreTools.Serialization.Writers/SabreTools.Serialization.Writers.csproj --output $BUILD_FOLDER -c Debug
-        dotnet pack SabreTools.Wrappers/SabreTools.Wrappers.csproj --output $BUILD_FOLDER -c Debug
-    fi
-
-    # Build ExtractionTool and InfoPrint
-    for FRAMEWORK in "${FRAMEWORKS[@]}"; do
-        for RUNTIME in "${RUNTIMES[@]}"; do
-            # Output the current build
-            echo "===== Build ExtractionTool and InfoPrint - $FRAMEWORK, $RUNTIME ====="
-
-            # If we have an invalid combination of framework and runtime
-            if [[ ! $(echo ${VALID_CROSS_PLATFORM_FRAMEWORKS[@]} | fgrep -w $FRAMEWORK) ]]; then
-                if [[ $(echo ${VALID_CROSS_PLATFORM_RUNTIMES[@]} | fgrep -w $RUNTIME) ]]; then
-                    echo "Skipped due to invalid combination"
-                    continue
-                fi
-            fi
-
-            # If we have Apple silicon but an unsupported framework
-            if [[ ! $(echo ${VALID_APPLE_FRAMEWORKS[@]} | fgrep -w $FRAMEWORK) ]]; then
-                if [ $RUNTIME = "osx-arm64" ]; then
-                    echo "Skipped due to no Apple Silicon support"
-                    continue
-                fi
-            fi
-
-            # Only include Debug if set
-            if [ $INCLUDE_DEBUG = true ]; then
-                dotnet publish ExtractionTool/ExtractionTool.csproj -f $FRAMEWORK -r $RUNTIME -c Debug --version-suffix $COMMIT
-                dotnet publish InfoPrint/InfoPrint.csproj -f $FRAMEWORK -r $RUNTIME -c Debug --version-suffix $COMMIT
-            fi
-
-            # Only include Release if set
-            if [ $INCLUDE_RELEASE = true ]; then
-                dotnet publish ExtractionTool/ExtractionTool.csproj -f $FRAMEWORK -r $RUNTIME -c Release --version-suffix $COMMIT
-                dotnet publish InfoPrint/InfoPrint.csproj -f $FRAMEWORK -r $RUNTIME -c Release --version-suffix $COMMIT
-            fi
-        done
-    done
+# Create unpublished Nuget Packages
+if [ $INCLUDE_UNPUBLISHED = true ]; then
+    dotnet pack SabreTools.Data.Extensions/SabreTools.Data.Extensions.csproj --output $BUILD_FOLDER -c Debug
+    dotnet pack SabreTools.Data.Models/SabreTools.Data.Models.csproj --output $BUILD_FOLDER -c Debug
+    dotnet pack SabreTools.Metadata.DatFiles/SabreTools.Metadata.DatFiles.csproj --output $BUILD_FOLDER -c Debug
+    dotnet pack SabreTools.Metadata.DatItems/SabreTools.Metadata.DatItems.csproj --output $BUILD_FOLDER -c Debug
+    dotnet pack SabreTools.Metadata.Filter/SabreTools.Metadata.Filter.csproj --output $BUILD_FOLDER -c Debug
+    dotnet pack SabreTools.Metadata.Reports/SabreTools.Metadata.Reports.csproj --output $BUILD_FOLDER -c Debug
+    dotnet pack SabreTools.ObjectIdentifier/SabreTools.ObjectIdentifier.csproj --output $BUILD_FOLDER -c Debug
+    dotnet pack SabreTools.Serialization.CrossModel/SabreTools.Serialization.CrossModel.csproj --output $BUILD_FOLDER -c Debug
+    dotnet pack SabreTools.Serialization.Readers/SabreTools.Serialization.Readers.csproj --output $BUILD_FOLDER -c Debug
+    dotnet pack SabreTools.Serialization.Writers/SabreTools.Serialization.Writers.csproj --output $BUILD_FOLDER -c Debug
+    dotnet pack SabreTools.Wrappers/SabreTools.Wrappers.csproj --output $BUILD_FOLDER -c Debug
 fi
+
+# Build ExtractionTool and InfoPrint
+for FRAMEWORK in "${FRAMEWORKS[@]}"; do
+    for RUNTIME in "${RUNTIMES[@]}"; do
+        # Output the current build
+        echo "===== Build ExtractionTool and InfoPrint - $FRAMEWORK, $RUNTIME ====="
+
+        # If we have an invalid combination of framework and runtime
+        if [[ ! $(echo ${VALID_CROSS_PLATFORM_FRAMEWORKS[@]} | fgrep -w $FRAMEWORK) ]]; then
+            if [[ $(echo ${VALID_CROSS_PLATFORM_RUNTIMES[@]} | fgrep -w $RUNTIME) ]]; then
+                echo "Skipped due to invalid combination"
+                continue
+            fi
+        fi
+
+        # If we have Apple silicon but an unsupported framework
+        if [[ ! $(echo ${VALID_APPLE_FRAMEWORKS[@]} | fgrep -w $FRAMEWORK) ]]; then
+            if [ $RUNTIME = "osx-arm64" ]; then
+                echo "Skipped due to no Apple Silicon support"
+                continue
+            fi
+        fi
+
+        # Only include Debug if set
+        if [ $INCLUDE_DEBUG = true ]; then
+            dotnet publish ExtractionTool/ExtractionTool.csproj -f $FRAMEWORK -r $RUNTIME -c Debug --version-suffix $COMMIT
+            dotnet publish InfoPrint/InfoPrint.csproj -f $FRAMEWORK -r $RUNTIME -c Debug --version-suffix $COMMIT
+        fi
+
+        # Only include Release if set
+        if [ $INCLUDE_RELEASE = true ]; then
+            dotnet publish ExtractionTool/ExtractionTool.csproj -f $FRAMEWORK -r $RUNTIME -c Release --version-suffix $COMMIT
+            dotnet publish InfoPrint/InfoPrint.csproj -f $FRAMEWORK -r $RUNTIME -c Release --version-suffix $COMMIT
+        fi
+    done
+done
 
 # Only create archives if requested
 if [ $NO_ARCHIVE = false ]; then
