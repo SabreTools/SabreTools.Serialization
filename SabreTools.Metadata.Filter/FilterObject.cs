@@ -1,4 +1,7 @@
 using System;
+#if NETCOREAPP || NETSTANDARD2_1_OR_GREATER
+using System.Diagnostics.CodeAnalysis;
+#endif
 using System.Globalization;
 using System.Text.RegularExpressions;
 using SabreTools.Data.Extensions;
@@ -367,13 +370,17 @@ namespace SabreTools.Metadata.Filter
         /// <summary>
         /// Get the check value for a field
         /// </summary>
+#if NETCOREAPP || NETSTANDARD2_1_OR_GREATER
+        private static bool GetCheckValue(object obj, string fieldName, [NotNullWhen(true)] out string? checkValue)
+#else
         private static bool GetCheckValue(object obj, string fieldName, out string? checkValue)
+#endif
         {
             // Special case for item type
             if (obj is DatItem datItem
                 && string.Equals(fieldName, "type", StringComparison.OrdinalIgnoreCase))
             {
-                checkValue = datItem.ItemType.AsStringValue();
+                checkValue = datItem.ItemType.AsStringValue()!;
                 return true;
             }
 
@@ -462,7 +469,17 @@ namespace SabreTools.Metadata.Filter
         /// <summary>
         /// Derive a key, operation, and value from the input string, if possible
         /// </summary>
-        private static bool SplitFilterString(string? filterString, out string? key, out Operation operation, out string? value)
+#if NETCOREAPP || NETSTANDARD2_1_OR_GREATER
+        private static bool SplitFilterString(string? filterString,
+            [NotNullWhen(true)] out string? key,
+            out Operation operation,
+            out string? value)
+#else
+        private static bool SplitFilterString(string? filterString,
+            out string? key,
+            out Operation operation,
+            out string? value)
+#endif
         {
             // Set default values
             key = null; operation = Operation.NONE; value = null;
