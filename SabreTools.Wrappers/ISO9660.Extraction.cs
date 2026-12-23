@@ -177,7 +177,7 @@ namespace SabreTools.Wrappers
                 }
 
                 // Also extract the directories that are only recorded in a path table
-                ExtractPathTableDirectories(rootDirectoryRecord, encoding, blockLength, outputDirectory, includeDebug);
+                allExtracted &= ExtractPathTableDirectories(rootDirectoryRecord, encoding, blockLength, outputDirectory, includeDebug);
             }
 
             return allExtracted;
@@ -295,12 +295,15 @@ namespace SabreTools.Wrappers
                         Directory.CreateDirectory(outputPath);
 
                     // Recursively extract from LittleEndian extent location
+                    // Note: If only the BigEndian extent location holds a directory, the LittleEndian one is not a failure
                     var location = childLink?.ChildDirectoryLocation ?? dr.ExtentLocation;
-                    ExtractExtent(location.LittleEndian, encoding, blockLength, outputPath, includeDebug);
+                    bool extractBigEndian = !location.IsValid && DirectoryDescriptors.ContainsKey(location.BigEndian);
+                    if (!extractBigEndian || DirectoryDescriptors.ContainsKey(location.LittleEndian))
+                        succeeded &= ExtractExtent(location.LittleEndian, encoding, blockLength, outputPath, includeDebug);
 
                     // Also extract from BigEndian values if ambiguous
-                    if (!location.IsValid)
-                        ExtractExtent(location.BigEndian, encoding, blockLength, outputPath, includeDebug);
+                    if (extractBigEndian)
+                        succeeded &= ExtractExtent(location.BigEndian, encoding, blockLength, outputPath, includeDebug);
                 }
                 else
                 {
@@ -336,8 +339,10 @@ namespace SabreTools.Wrappers
         /// <summary>
         /// Extract the directories that are recorded in the path tables of a directory hierarchy but not extracted yet
         /// </summary>
-        private void ExtractPathTableDirectories(DirectoryRecord rootDirectoryRecord, Encoding encoding, int blockLength, string outputDirectory, bool includeDebug)
+        private bool ExtractPathTableDirectories(DirectoryRecord rootDirectoryRecord, Encoding encoding, int blockLength, string outputDirectory, bool includeDebug)
         {
+            bool succeeded = true;
+
             foreach (var group in PathTableGroups)
             {
                 foreach (var pathTable in new[] { group.PathTableL, group.OptionalPathTableL, group.PathTableM, group.OptionalPathTableM })
@@ -349,7 +354,7 @@ namespace SabreTools.Wrappers
                     // A root directory that is only recorded in the path table is extracted into the output directory
                     int rootLocation = pathTable[0].ExtentLocation;
                     if (!extractedDirectories.Contains(rootLocation))
-                        ExtractExtent(rootLocation, encoding, blockLength, outputDirectory, includeDebug);
+                        succeeded &= ExtractExtent(rootLocation, encoding, blockLength, outputDirectory, includeDebug);
 
                     // Each directory follows its parent directory, which is numbered from 1 in path table order
                     var paths = new string?[pathTable.Length];
@@ -376,10 +381,12 @@ namespace SabreTools.Wrappers
                         if (!Directory.Exists(outputPath) && !IsExtractedDirectory(extentLocation))
                             Directory.CreateDirectory(outputPath);
 
-                        ExtractExtent(extentLocation, encoding, blockLength, outputPath, includeDebug);
+                        succeeded &= ExtractExtent(extentLocation, encoding, blockLength, outputPath, includeDebug);
                     }
                 }
             }
+
+            return succeeded;
         }
 
         /// <summary>
