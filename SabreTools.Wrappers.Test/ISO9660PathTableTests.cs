@@ -38,6 +38,24 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_DirectoryOnlyInPathTableRecordingItself_IsExtractedOnce()
+        {
+            // The root directory does not hold HIDDEN at block 30, which records itself as LOOP
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = Listing(RootDirectory, RootDirectory, FileEntry("ROOT.TXT", 25)),
+                [30] = Listing(30, RootDirectory, DirectoryEntry("LOOP", 30), FileEntry("FILE.TXT", 26)),
+            };
+
+            PathTableRecord[] pathTable = [PathTableEntry(RootDirectory, 1, "\0"), PathTableEntry(30, 1, "HIDDEN"), PathTableEntry(30, 2, "LOOP")];
+
+            string outputDirectory = Extract(CreateVolume(RootDirectory, directories, pathTable));
+
+            Assert.Equal(new[] { "HIDDEN", "HIDDEN/FILE.TXT", "HIDDEN/LOOP", "ROOT.TXT" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_RootDirectoryOnlyInPathTable_ExtractsItIntoOutputDirectory()
         {
             // The root directory record points to block 20, which holds no directory,

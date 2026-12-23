@@ -245,6 +245,25 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_ChildLinkToOpenDirectory_IsExtractedOnce()
+        {
+            // The file LOOP in DEEP links to DEEP
+            var childLink = new DirectoryRecord { ExtentLocation = 40, FileIdentifier = Encoding.ASCII.GetBytes("LOOP") };
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = RockRidgeListing(RootDirectory, WithEntries(DirectoryEntry("DEEP", 30), Name("deep"))),
+                [30] = Listing(30, RootDirectory,
+                    WithEntries(FileEntry("FILE.TXT", 25), Name("file.txt")),
+                    WithEntries(childLink, Name("loop"), new ChildLink { ChildDirectoryLocation = 30 })),
+            };
+
+            string outputDirectory = Extract(CreateVolume(directories));
+
+            Assert.Equal(new[] { "deep", "deep/file.txt", "deep/loop" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_SymbolicLinkToParentDirectory_WritesRelativePath()
             => AssertLinkTarget("../lib", Link(Component(ComponentFlags.PARENT), Component("lib")));
 
