@@ -122,7 +122,12 @@ namespace SabreTools.Serialization.Readers
         /// <param name="reader">StreamReader to get lines from</param>
         /// <param name="session">Session from the REM lines read so far</param>
         /// <param name="densityArea">Density area from the REM lines read so far</param>
-        private static CueFile? CreateCueFile(string fileName, string fileType, StreamReader reader, ref int session, ref CueDensityArea densityArea, out string? lastLine)
+        private static CueFile? CreateCueFile(string fileName,
+            string fileType,
+            StreamReader reader,
+            ref int session,
+            ref CueDensityArea densityArea,
+            out string? lastLine)
         {
             // Check the required parameters
             if (reader is null || reader.BaseStream.Length == 0 || !reader.BaseStream.CanRead)
@@ -233,7 +238,12 @@ namespace SabreTools.Serialization.Readers
         /// <param name="reader">StreamReader to get lines from</param>
         /// <param name="session">Session from the REM lines read so far</param>
         /// <param name="densityArea">Density area from the REM lines read so far</param>
-        private static CueTrack? CreateCueTrack(string number, string dataType, StreamReader reader, ref int session, ref CueDensityArea densityArea, out string? lastLine)
+        private static CueTrack? CreateCueTrack(string number,
+            string dataType,
+            StreamReader reader,
+            ref int session,
+            ref CueDensityArea densityArea,
+            out string? lastLine)
         {
             // Check the required parameters
             if (reader is null || reader.BaseStream.Length == 0 || !reader.BaseStream.CanRead)
