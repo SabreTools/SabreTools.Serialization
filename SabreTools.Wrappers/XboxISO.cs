@@ -104,7 +104,7 @@ namespace SabreTools.Wrappers
                     0 or 1 => 0, // XGD1
                     2 or 3 or 4 or 5 => 1, // XGD2
                     6 => 2, // XGD2 (Hybrid)
-                    7 or 8 => 3, // XGD3
+                    7 or 8 or 9 => 3, // XGD3
                     _ => -1,
                 };
 
