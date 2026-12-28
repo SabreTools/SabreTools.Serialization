@@ -136,15 +136,30 @@ namespace SabreTools.Serialization.Readers
         /// <returns>Filled Dictionary of int to DirectoryDescriptors on success, null on error</returns>
         public static Dictionary<uint, DirectoryDescriptor>? ParseDirectoryDescriptors(Stream data, long initialOffset, uint offset, uint size)
         {
+            Dictionary<uint, DirectoryDescriptor> obj = [];
+            if (!ParseDirectoryDescriptors(data, initialOffset, offset, size, obj))
+                return null;
+
+            return obj;
+        }
+
+        /// <summary>
+        /// Parse a Stream into an existing Dictionary of int to DirectoryDescriptors
+        /// </summary>
+        /// <param name="data">Stream to parse</param>
+        /// <param name="offset">Sector number descriptor is located at</param>
+        /// <param name="size">Number of bytes descriptor contains</param>
+        /// <param name="obj">Dictionary to add the descriptor and all of its child descriptors to</param>
+        /// <returns>True if the descriptor could be parsed, false otherwise</returns>
+        private static bool ParseDirectoryDescriptors(Stream data, long initialOffset, uint offset, uint size, Dictionary<uint, DirectoryDescriptor> obj)
+        {
             // Ensure descriptor size is valid
             if (size < 14)
-                return null;
+                return false;
 
             // Ensure offset is valid
             if ((offset * Constants.SectorSize) + size > data.Length)
-                return null;
-
-            Dictionary<uint, DirectoryDescriptor>? obj = [];
+                return false;
 
             // Seek to current descriptor
             data.SeekIfPossible(initialOffset + (((long)offset) * Constants.SectorSize), SeekOrigin.Begin);
@@ -152,7 +167,7 @@ namespace SabreTools.Serialization.Readers
             // Parse current descriptor
             var dd = ParseDirectoryDescriptor(data, initialOffset, offset, size);
             if (dd is null)
-                return null;
+                return false;
 
             obj.Add(offset, dd);
 
@@ -168,19 +183,10 @@ namespace SabreTools.Serialization.Readers
                     continue;
 
                 // Get all descriptors from child
-                var descriptors = ParseDirectoryDescriptors(data, initialOffset, dr.ExtentOffset, dr.ExtentSize);
-                if (descriptors is null)
-                    continue;
-
-                // Merge dictionaries
-                foreach (var kvp in descriptors)
-                {
-                    if (!obj.ContainsKey(kvp.Key))
-                        obj.Add(kvp.Key, kvp.Value);
-                }
+                ParseDirectoryDescriptors(data, initialOffset, dr.ExtentOffset, dr.ExtentSize, obj);
             }
 
-            return obj;
+            return true;
         }
 
         /// <summary>

@@ -10,7 +10,7 @@ namespace SabreTools.Wrappers
             long initialOffset = _dataSource.Position;
 
             bool success = ExtractVideoPartition(outputDirectory, includeDebug, initialOffset);
-            success |= ExtractGamePartition(outputDirectory, includeDebug);
+            success &= ExtractGamePartition(outputDirectory, includeDebug);
 
             return success;
         }
