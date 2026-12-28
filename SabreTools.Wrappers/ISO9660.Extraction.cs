@@ -43,6 +43,16 @@ namespace SabreTools.Wrappers
         private readonly HashSet<int> extractedDirectories = [];
 
         /// <summary>
+        /// List of the directories that are being extracted, from the root directory to the current one, by their sector offset
+        /// </summary>
+        private readonly HashSet<int> openDirectories = [];
+
+        /// <summary>
+        /// Indicates if a directory was found that is recorded in itself or in one of its subdirectories
+        /// </summary>
+        private bool loopFound;
+
+        /// <summary>
         /// List of extracted files by their sector offset, with the kinds of the files extracted from that sector offset
         /// </summary>
         private readonly Dictionary<int, FileKinds> extractedFiles = [];
@@ -109,6 +119,8 @@ namespace SabreTools.Wrappers
 
             // Clear the extraction state
             extractedDirectories.Clear();
+            openDirectories.Clear();
+            loopFound = false;
             extractedFiles.Clear();
             writtenFiles.Clear();
             multiExtentFiles.Clear();
@@ -262,6 +274,18 @@ namespace SabreTools.Wrappers
             if (value is not DirectoryExtent dir)
                 return succeeded;
 
+            // After a loop was found, each directory is extracted once
+            // Note: The number of paths to directories that record each other grows factorially
+            if (loopFound && extractedDirectories.Contains(extentLocation))
+                return succeeded;
+
+            // A directory that is recorded in itself or in one of its subdirectories is not extracted again
+            if (!openDirectories.Add(extentLocation))
+            {
+                loopFound = true;
+                return succeeded;
+            }
+
             var records = dir.DirectoryRecords;
             for (int i = 0; i < records.Length; i++)
             {
@@ -331,6 +355,7 @@ namespace SabreTools.Wrappers
             }
 
             // Mark the directory as extracted
+            openDirectories.Remove(extentLocation);
             extractedDirectories.Add(extentLocation);
 
             return succeeded;
