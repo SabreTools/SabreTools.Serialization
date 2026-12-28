@@ -302,7 +302,7 @@ namespace SabreTools.Wrappers
             try
             {
                 // Loop through the folders
-                bool allExtracted = true;
+                int extractedCount = 0;
                 while (true)
                 {
                     // Loop through the current folders
@@ -317,6 +317,10 @@ namespace SabreTools.Wrappers
                         var folder = cabinet.Folders[f];
                         var files = cabinet.GetSpannedFilesArray(currentCabFilename, f, includeDebug);
 
+                        // Skip folders without files
+                        if (files.Length == 0)
+                            continue;
+
                         // Ensure folder contains data
                         if (folder.DataCount == 0)
                             return false;
@@ -330,13 +334,13 @@ namespace SabreTools.Wrappers
 
                         var reader = new Reader(cabinet, folder, files);
 
-                        reader.ExtractData(outputDirectory, compressionType, f, includeDebug);
+                        extractedCount += reader.ExtractData(outputDirectory, compressionType, f, includeDebug);
                     }
 
                     // Move to the next cabinet, if possible
                     cabinet = cabinet.Next;
-                    if (cabinet is null) // If the next cabinet is missing, there's no better way to handle this
-                        return false;
+                    if (cabinet is null)
+                        break;
 
                     currentCabFilename = cabinet.Filename;
 
@@ -344,7 +348,27 @@ namespace SabreTools.Wrappers
                         break;
                 }
 
-                return allExtracted;
+                // Count the files that have to be extracted
+                bool completeSet = string.IsNullOrEmpty(CabinetPrev);
+                int fileCount = Files.Length;
+                var last = this;
+                while (last.Next is not null)
+                {
+                    int toNext = Array.FindAll(last.Files, f => f.FolderIndex == FolderIndex.CONTINUED_TO_NEXT
+                        || f.FolderIndex == FolderIndex.CONTINUED_PREV_AND_NEXT).Length;
+
+                    last = last.Next;
+                    int fromPrev = Array.FindAll(last.Files, f => f.FolderIndex == FolderIndex.CONTINUED_FROM_PREV
+                        || f.FolderIndex == FolderIndex.CONTINUED_PREV_AND_NEXT).Length;
+
+                    // Continued files are listed in both cabinets
+                    completeSet &= toNext == fromPrev;
+                    fileCount += last.Files.Length - fromPrev;
+                }
+
+                completeSet &= string.IsNullOrEmpty(last.CabinetNext);
+
+                return completeSet && extractedCount == fileCount;
             }
             catch (Exception ex)
             {
@@ -395,6 +419,21 @@ namespace SabreTools.Wrappers
             /// </summary>
             private FileStream? _fileStream;
 
+            /// <summary>
+            /// Current offset in the uncompressed data of the folder
+            /// </summary>
+            private long _folderOffset;
+
+            /// <summary>
+            /// Number of files that have been extracted correctly
+            /// </summary>
+            private int _extractedCount;
+
+            /// <summary>
+            /// Indicates if a datablock did not match its checksum or was too short
+            /// </summary>
+            private bool _invalidBlock;
+
             #endregion
 
             #region Constructors
@@ -408,6 +447,9 @@ namespace SabreTools.Wrappers
                 _fileCounter = 0;
                 _offset = folder.CabStartOffset;
                 _fileStream = null;
+                _folderOffset = 0;
+                _extractedCount = 0;
+                _invalidBlock = false;
             }
 
             #endregion
@@ -465,6 +507,14 @@ namespace SabreTools.Wrappers
 
                         _offset = _cabinet._dataSource.Position;
 
+                        // A checksum of 0 means that it was not supplied
+                        if (dataBlock.Checksum != 0 && dataBlock.Checksum != ChecksumBlock(dataBlock))
+                        {
+                            if (includeDebug) Console.Error.WriteLine($"Data block ending at {_offset} does not match its checksum");
+
+                            _invalidBlock = true;
+                        }
+
                         return dataBlock;
                     }
                 }
@@ -482,7 +532,8 @@ namespace SabreTools.Wrappers
             /// <param name="compressionType">Type of compression that the folder uses</param>
             /// <param name="folderIndex">Index of the folder in the cabinet</param>
             /// <param name="includeDebug">True to include debug data, false otherwise</param>
-            public void ExtractData(string outputDirectory, CompressionType compressionType, int folderIndex, bool includeDebug)
+            /// <returns>Number of files that have been extracted correctly</returns>
+            public int ExtractData(string outputDirectory, CompressionType compressionType, int folderIndex, bool includeDebug)
             {
                 var mszip = Decompressor.Create();
 
@@ -499,7 +550,7 @@ namespace SabreTools.Wrappers
                         if (dataBlock is null)
                         {
                             if (includeDebug) Console.Error.WriteLine($"Error extracting file {filename}");
-                            return;
+                            return _extractedCount;
                         }
 
                         // Get the data to be processed
@@ -521,7 +572,7 @@ namespace SabreTools.Wrappers
                             if (nextBlock is null)
                             {
                                 if (includeDebug) Console.Error.WriteLine($"Error extracting file {filename}");
-                                return;
+                                return _extractedCount;
                             }
 
                             byte[] nextData = nextBlock.CompressedData;
@@ -549,6 +600,10 @@ namespace SabreTools.Wrappers
                             _ => [],
                         };
 
+                        // Files after a block that is too short do not start at their offset
+                        if (data.Length < dataBlock.UncompressedSize)
+                            _invalidBlock = true;
+
                         WriteData(data, outputDirectory);
 
                         if (continuedBlock)
@@ -559,6 +614,12 @@ namespace SabreTools.Wrappers
                 {
                     if (includeDebug) Console.Error.WriteLine(ex);
                 }
+                finally
+                {
+                    _fileStream?.Dispose();
+                }
+
+                return _extractedCount;
             }
 
             /// <summary>
@@ -624,7 +685,15 @@ namespace SabreTools.Wrappers
                     return false;
 
                 _fileStream.Flush();
+                long writtenSize = _fileStream.Position;
                 _fileStream.Close();
+
+                // The data is only correct if it was read from the offset of the file
+                var file = _files[_fileCounter];
+                if (!_invalidBlock && writtenSize == file.FileSize && (file.FileSize == 0 || file.FolderStartOffset == _folderOffset))
+                    _extractedCount++;
+
+                _folderOffset += file.FileSize;
 
                 // reached end of folder
                 if (_fileCounter + 1 == _files.Length)
@@ -648,34 +717,46 @@ namespace SabreTools.Wrappers
         /// not supplied by the cabinet file creating application, the checksum field is set to 0 (zero). Cabinet
         /// extracting applications do not compute or verify the checksum if the field is set to 0 (zero).
         /// </summary>
-#pragma warning disable IDE0051
-        private static uint ChecksumData(byte[] data)
+        /// <param name="block">Data block to calculate the checksum of</param>
+        /// <returns>Checksum of the sizes, the reserved data and the compressed data</returns>
+        private static uint ChecksumBlock(CFDATA block)
         {
-            uint[] C =
+            byte[] sizes =
             [
-                S(data, 1, data.Length),
-                S(data, 2, data.Length),
-                S(data, 3, data.Length),
-                S(data, 4, data.Length),
+                (byte)block.CompressedSize,
+                (byte)(block.CompressedSize >> 8),
+                (byte)block.UncompressedSize,
+                (byte)(block.UncompressedSize >> 8),
             ];
 
-            return C[0] ^ C[1] ^ C[2] ^ C[3];
+            return ChecksumData([.. sizes, .. block.ReservedData], ChecksumData(block.CompressedData, 0));
         }
-#pragma warning restore IDE0051
 
         /// <summary>
-        /// Individual algorithmic step
+        /// Calculate the checksum of a byte array
         /// </summary>
-        private static uint S(byte[] a, int b, int x)
+        /// <param name="data">Data to calculate the checksum of</param>
+        /// <param name="seed">Checksum to combine with the checksum of the data</param>
+        /// <returns>Combined checksum</returns>
+        private static uint ChecksumData(byte[] data, uint seed)
         {
-            int n = a.Length;
+            uint checksum = seed;
 
-            if (x < 4 && b > n % 4)
-                return 0;
-            else if (x < 4 && b <= n % 4)
-                return a[n - b + 1];
-            else // if (x >= 4)
-                return a[n - x + b] ^ S(a, b, x - 4);
+            // Full little-endian 32-bit values
+            int offset = 0;
+            for (; offset + 4 <= data.Length; offset += 4)
+            {
+                checksum ^= (uint)(data[offset] | (data[offset + 1] << 8) | (data[offset + 2] << 16) | (data[offset + 3] << 24));
+            }
+
+            // The remaining bytes are in big-endian order
+            uint remainder = 0;
+            for (; offset < data.Length; offset++)
+            {
+                remainder = (remainder << 8) | data[offset];
+            }
+
+            return checksum ^ remainder;
         }
 
         #endregion
