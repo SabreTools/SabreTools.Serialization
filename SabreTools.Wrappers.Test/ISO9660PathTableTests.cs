@@ -38,6 +38,24 @@ namespace SabreTools.Wrappers.Test
         }
 
         [Fact]
+        public void Extract_DirectoryOnlyInPathTableRecordingItself_IsExtractedOnce()
+        {
+            // The root directory does not hold HIDDEN at block 30, which records itself as LOOP
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = Listing(RootDirectory, RootDirectory, FileEntry("ROOT.TXT", 25)),
+                [30] = Listing(30, RootDirectory, DirectoryEntry("LOOP", 30), FileEntry("FILE.TXT", 26)),
+            };
+
+            PathTableRecord[] pathTable = [PathTableEntry(RootDirectory, 1, "\0"), PathTableEntry(30, 1, "HIDDEN"), PathTableEntry(30, 2, "LOOP")];
+
+            string outputDirectory = Extract(CreateVolume(RootDirectory, directories, pathTable));
+
+            Assert.Equal(new[] { "HIDDEN", "HIDDEN/FILE.TXT", "HIDDEN/LOOP", "ROOT.TXT" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
         public void Extract_RootDirectoryOnlyInPathTable_ExtractsItIntoOutputDirectory()
         {
             // The root directory record points to block 20, which holds no directory,
@@ -253,7 +271,79 @@ namespace SabreTools.Wrappers.Test
             Directory.Delete(secondOutputDirectory, recursive: true);
         }
 
+        [Fact]
+        public void Extract_FilePastEndOfImageInSubdirectory_ReturnsFalse()
+        {
+            // CUT.TXT starts after the last of the 64 blocks, two directories below the root directory
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = Listing(RootDirectory, RootDirectory, DirectoryEntry("SUB", 30), FileEntry("ROOT.TXT", 25)),
+                [30] = Listing(30, RootDirectory, DirectoryEntry("DEEP", 31), FileEntry("FILE.TXT", 26)),
+                [31] = Listing(31, 30, FileEntry("CUT.TXT", 64), FileEntry("NEXT.TXT", 27)),
+            };
+
+            AssertExtractFails(CreateVolume(RootDirectory, directories, [PathTableEntry(RootDirectory, 1, "\0")]), "ROOT.TXT", "SUB", "SUB/DEEP", "SUB/DEEP/NEXT.TXT", "SUB/FILE.TXT");
+        }
+
+        [Fact]
+        public void Extract_FilePastEndOfImageInBigEndianSubdirectory_ReturnsFalse()
+        {
+            // The big-endian location of SUB points to block 31, which holds CUT.TXT after the last of the 64 blocks
+            var sub = DirectoryEntry("SUB", 30);
+            sub.ExtentLocation = new BothInt32(30, 31);
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = Listing(RootDirectory, RootDirectory, sub),
+                [30] = Listing(30, RootDirectory, FileEntry("FILE.TXT", 26)),
+                [31] = Listing(31, RootDirectory, FileEntry("CUT.TXT", 64)),
+            };
+
+            AssertExtractFails(CreateVolume(RootDirectory, directories, [PathTableEntry(RootDirectory, 1, "\0")]), "SUB", "SUB/FILE.TXT");
+        }
+
+        [Fact]
+        public void Extract_FilePastEndOfImageInDirectoryOnlyInPathTable_ReturnsFalse()
+        {
+            // The root directory does not hold HIDDEN, which holds CUT.TXT after the last of the 64 blocks
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = Listing(RootDirectory, RootDirectory),
+                [30] = Listing(30, RootDirectory, FileEntry("CUT.TXT", 64), FileEntry("FILE.TXT", 26)),
+            };
+
+            PathTableRecord[] pathTable = [PathTableEntry(RootDirectory, 1, "\0"), PathTableEntry(30, 1, "HIDDEN")];
+
+            AssertExtractFails(CreateVolume(RootDirectory, directories, pathTable), "HIDDEN", "HIDDEN/FILE.TXT");
+        }
+
+        [Fact]
+        public void Extract_FilePastEndOfImageInRootDirectoryOnlyInPathTable_ReturnsFalse()
+        {
+            // The root directory record points to block 20, which holds no directory,
+            // the root directory of the path table holds CUT.TXT after the last of the 64 blocks
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [RootDirectory] = new FileExtent(),
+                [22] = Listing(22, 22, FileEntry("CUT.TXT", 64), FileEntry("ROOT.TXT", 25)),
+            };
+
+            AssertExtractFails(CreateVolume(RootDirectory, directories, [PathTableEntry(22, 1, "\0")]), "ROOT.TXT");
+        }
+
         #region Helpers
+
+        /// <summary>
+        /// Assert that the extraction of a volume reports a failure, and that the given entries are extracted
+        /// </summary>
+        private static void AssertExtractFails(Volume volume, params string[] entries)
+        {
+            string outputDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            Directory.CreateDirectory(outputDirectory);
+
+            Assert.False(CreateWrapper(volume).Extract(outputDirectory, includeDebug: false));
+            Assert.Equal(entries, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
 
         /// <summary>
         /// Extract a volume whose blocks are filled with the low byte of their block number into a new directory

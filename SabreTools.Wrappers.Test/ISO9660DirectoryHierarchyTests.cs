@@ -312,8 +312,11 @@ namespace SabreTools.Wrappers.Test
                 [32] = Listing(32, SupplementaryRootDirectory, EmptyFileEntry("Empty file.txt", 40, Unicode), unicodeInterleavedFile),
             };
 
-            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+            var iso = new ISO9660(CreateVolume(directories), CreateData());
+            string outputDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            Directory.CreateDirectory(outputDirectory);
 
+            Assert.False(iso.Extract(outputDirectory, includeDebug: false));
             Assert.Equal(new[] { "Movies", "Movies/Empty file.txt" }, Entries(outputDirectory));
             Directory.Delete(outputDirectory, recursive: true);
         }
@@ -358,6 +361,50 @@ namespace SabreTools.Wrappers.Test
             string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
 
             Assert.Equal(new[] { "BGM", "BGM/EXTRA.WAV", "Background music", "Background music/Theme.wav" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Theory]
+        [InlineData(30, 50)]
+        [InlineData(50, 30)]
+        public void Extract_AmbiguousDirectoryLocationWithOneDirectory_ReturnsTrue(int littleEndian, int bigEndian)
+        {
+            // Block 50 holds no directory
+            var bgm = DirectoryEntry("BGM", 30);
+            bgm.ExtentLocation = new BothInt32(littleEndian, bigEndian);
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, bgm),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("THEME.WAV", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "BGM", "BGM/THEME.WAV" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Theory]
+        [InlineData(50, 50)]
+        [InlineData(50, 51)]
+        public void Extract_DirectoryLocationWithoutDirectory_ReturnsFalse(int littleEndian, int bigEndian)
+        {
+            // Blocks 50 and 51 hold no directory
+            var bgm = DirectoryEntry("BGM", 50);
+            bgm.ExtentLocation = new BothInt32(littleEndian, bigEndian);
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, bgm, FileEntry("THEME.WAV", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory),
+            };
+
+            var iso = new ISO9660(CreateVolume(directories), CreateData());
+            string outputDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            Directory.CreateDirectory(outputDirectory);
+
+            Assert.False(iso.Extract(outputDirectory, includeDebug: false));
+            Assert.Equal(new[] { "BGM", "THEME.WAV" }, Entries(outputDirectory));
             Directory.Delete(outputDirectory, recursive: true);
         }
 
@@ -477,7 +524,7 @@ namespace SabreTools.Wrappers.Test
         [Fact]
         public void Extract_DirectoryRecordingItself_IsCreated()
         {
-            // BGM records itself as LOOP_BACK_TO_BGM, so it is extracted into itself until the path is too long
+            // BGM records itself as LOOP_BACK_TO_BGM
             var directories = new Dictionary<int, FileExtent>
             {
                 [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("BGM", 30)),
@@ -486,12 +533,117 @@ namespace SabreTools.Wrappers.Test
                 [32] = Listing(32, SupplementaryRootDirectory, FileEntry("Theme.wav", 40, Unicode)),
             };
 
-            var iso = new ISO9660(CreateVolume(directories), CreateData());
-            string outputDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-            Directory.CreateDirectory(outputDirectory);
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
 
-            Assert.ThrowsAny<IOException>(() => iso.Extract(outputDirectory, includeDebug: false));
-            Assert.True(Directory.Exists(Path.Combine(outputDirectory, "BGM")));
+            Assert.Equal(new[] { "BGM", "BGM/LOOP_BACK_TO_BGM", "Background music", "Background music/Theme.wav" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Theory]
+        [InlineData(31, 31)]
+        [InlineData(30, 30)]
+        [InlineData(PrimaryRootDirectory, PrimaryRootDirectory)]
+        [InlineData(30, 50)]
+        [InlineData(50, 30)]
+        [InlineData(31, 30)]
+        public void Extract_DirectoryRecordingOpenDirectory_IsExtractedOnce(int littleEndian, int bigEndian)
+        {
+            // INTRO records itself, BGM or the root directory as LOOP, block 50 holds no directory
+            var loop = DirectoryEntry("LOOP", 30);
+            loop.ExtentLocation = new BothInt32(littleEndian, bigEndian);
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("BGM", 30), FileEntry("README.TXT", 40)),
+                [30] = Listing(30, PrimaryRootDirectory, DirectoryEntry("INTRO", 31), FileEntry("THEME.WAV", 41)),
+                [31] = Listing(31, 30, FileEntry("A.WAV", 42), loop, FileEntry("Z.WAV", 43)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "BGM", "BGM/INTRO", "BGM/INTRO/A.WAV", "BGM/INTRO/LOOP", "BGM/INTRO/Z.WAV", "BGM/THEME.WAV", "README.TXT" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_DirectoriesRecordingEachOther_ExtractsEachOnce()
+        {
+            // BGM and SFX are recorded in the root directory and in each other
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("BGM", 30), DirectoryEntry("SFX", 31)),
+                [30] = Listing(30, PrimaryRootDirectory, DirectoryEntry("SFX", 31), FileEntry("THEME.WAV", 40)),
+                [31] = Listing(31, PrimaryRootDirectory, DirectoryEntry("BGM", 30), FileEntry("JUMP.WAV", 41)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "BGM", "BGM/SFX", "BGM/SFX/BGM", "BGM/SFX/JUMP.WAV", "BGM/THEME.WAV", "SFX" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_LoopAgain_CreatesTheSameEntries()
+        {
+            // BGM and MUSIC are the same directory, SFX records itself as LOOP
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("BGM", 30), DirectoryEntry("MUSIC", 30), DirectoryEntry("SFX", 31)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("THEME.WAV", 40)),
+                [31] = Listing(31, PrimaryRootDirectory, DirectoryEntry("LOOP", 31)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory),
+            };
+
+            var iso = new ISO9660(CreateVolume(directories), CreateData());
+            string firstOutputDirectory = Extract(iso);
+            string secondOutputDirectory = Extract(iso);
+
+            Assert.Equal(new[] { "BGM", "BGM/THEME.WAV", "MUSIC", "MUSIC/THEME.WAV", "SFX", "SFX/LOOP" }, Entries(firstOutputDirectory));
+            Assert.Equal(Entries(firstOutputDirectory), Entries(secondOutputDirectory));
+            Directory.Delete(firstOutputDirectory, recursive: true);
+            Directory.Delete(secondOutputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_DirectoryRecordedTwice_IsExtractedTwice()
+        {
+            // BGM and MUSIC are the same directory, and neither is recorded in the other
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("BGM", 30), DirectoryEntry("MUSIC", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("THEME.WAV", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory),
+            };
+
+            string outputDirectory = Extract(new ISO9660(CreateVolume(directories), CreateData()));
+
+            Assert.Equal(new[] { "BGM", "BGM/THEME.WAV", "MUSIC", "MUSIC/THEME.WAV" }, Entries(outputDirectory));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
+        [Fact]
+        public void Extract_AfterException_ExtractsAllDirectories()
+        {
+            var directories = new Dictionary<int, FileExtent>
+            {
+                [PrimaryRootDirectory] = Listing(PrimaryRootDirectory, PrimaryRootDirectory, DirectoryEntry("BGM", 30)),
+                [30] = Listing(30, PrimaryRootDirectory, FileEntry("THEME.WAV", 40)),
+                [SupplementaryRootDirectory] = Listing(SupplementaryRootDirectory, SupplementaryRootDirectory),
+            };
+
+            var iso = new ISO9660(CreateVolume(directories), CreateData());
+
+            // The directory BGM cannot be created, as a file has its name
+            string blockedOutputDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            Directory.CreateDirectory(blockedOutputDirectory);
+            File.WriteAllText(Path.Combine(blockedOutputDirectory, "BGM"), string.Empty);
+            Assert.ThrowsAny<IOException>(() => iso.Extract(blockedOutputDirectory, includeDebug: false));
+
+            string outputDirectory = Extract(iso);
+
+            Assert.Equal(new[] { "BGM", "BGM/THEME.WAV" }, Entries(outputDirectory));
+            Directory.Delete(blockedOutputDirectory, recursive: true);
             Directory.Delete(outputDirectory, recursive: true);
         }
 
