@@ -138,10 +138,18 @@ namespace SabreTools.Wrappers
             stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
 
             // Try to get a PC Engine CDROM wrapper
-            // This reads a lot for detection, do this step last
+            // This reads a lot for detection, do this step later
             var pcEngineDiscImageWrapper = PCEngineDiscImage.Create(stream);
             if (pcEngineDiscImageWrapper is not null)
                 return pcEngineDiscImageWrapper;
+
+            // Reset position in stream
+            stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
+
+            // Try to get an XDVDFS disc image wrapper (Xbox game partition recorded on a CD)
+            var xdvdfsDiscImageWrapper = XDVDFSDiscImage.Create(stream);
+            if (xdvdfsDiscImageWrapper is not null)
+                return xdvdfsDiscImageWrapper;
 
             // No known filesystems found
             return null;

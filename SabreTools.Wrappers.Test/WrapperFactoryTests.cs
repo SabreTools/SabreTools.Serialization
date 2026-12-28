@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using SabreTools.Data.Models.XDVDFS;
 using SabreTools.Serialization.Readers.Test;
 using Xunit;
@@ -20,13 +21,7 @@ namespace SabreTools.Wrappers.Test
         public void ISO9660_XDVDFSImageWithISO9660Descriptor_XDVDFS()
         {
             byte[] image = CreateXDVDFSImage();
-
-            // Primary volume descriptor with a logical block size of 2048 but without a root directory,
-            // followed by the set terminator, as extract-xiso writes them
-            WriteISO9660Descriptor(image, 16, 0x01);
-            image[(16 * Constants.SectorSize) + 129] = 0x08;
-            image[(16 * Constants.SectorSize) + 130] = 0x08;
-            WriteISO9660Descriptor(image, 17, 0xFF);
+            WriteISO9660DescriptorsWithoutRoot(image);
 
             Stream data = new MemoryStream(image);
             var actual = WrapperFactory.CreateWrapper(WrapperType.ISO9660, data);
@@ -79,6 +74,62 @@ namespace SabreTools.Wrappers.Test
             Assert.IsType<ISO9660>(actual);
         }
 
+        [Fact]
+        public void CDROM_XDVDFSImageWithISO9660Descriptor_XDVDFSDiscImage()
+        {
+            // The data of the only file is recorded after the root directory and ends in its second sector
+            byte[] fileData = [.. Enumerable.Range(0, 3000).Select(i => (byte)(i % 251))];
+            byte[] image = [.. CreateXDVDFSImage(), .. fileData, .. new byte[(2 * Constants.SectorSize) - fileData.Length]];
+            WriteISO9660DescriptorsWithoutRoot(image);
+
+            var stream = new MemoryStream(image);
+            stream.Position = RootDirectory * Constants.SectorSize;
+            Serialization.Writers.XDVDFS.SerializeDirectoryRecord(stream, XDVDFSTests.FileRecord("DATA.BIN", RootDirectory + 1, (uint)fileData.Length));
+
+            Stream data = new MemoryStream(HFSImageBuilder.ToRawSectors(image));
+            var actual = WrapperFactory.CreateWrapper(WrapperType.CDROM, data);
+            var xdvdfsDiscImage = Assert.IsType<XDVDFSDiscImage>(actual);
+
+            string output = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            try
+            {
+                Directory.CreateDirectory(output);
+                Assert.True(xdvdfsDiscImage.Extract(output, false));
+                Assert.Equal(fileData, File.ReadAllBytes(Path.Combine(output, "DATA.BIN")));
+            }
+            finally
+            {
+                if (Directory.Exists(output))
+                    Directory.Delete(output, true);
+            }
+        }
+
+        [Fact]
+        public void CDROM_ISO9660AndXDVDFSImage_CDROM()
+        {
+            // The volume descriptors and the root directory of ISO9660 are in the reserved area of the XDVDFS volume
+            byte[] image = CreateXDVDFSImage();
+            ISO9660ImageBuilder.BuildImage(Constants.ReservedSectors).CopyTo(image, 0);
+            byte[] rawSectors = HFSImageBuilder.ToRawSectors(image);
+            Assert.NotNull(XDVDFSDiscImage.Create(new MemoryStream(rawSectors)));
+
+            var actual = WrapperFactory.CreateWrapper(WrapperType.CDROM, new MemoryStream(rawSectors));
+            Assert.IsType<CDROM>(actual);
+        }
+
+        [Fact]
+        public void CDROM_PCEngineAndXDVDFSImage_PCEngineCDROM()
+        {
+            // The header of a PC Engine disc is in the reserved area of the XDVDFS volume
+            byte[] image = CreateXDVDFSImage();
+            Data.Models.PCEngineCDROM.Constants.MagicBytes.CopyTo(image, 0);
+            byte[] rawSectors = HFSImageBuilder.ToRawSectors(image);
+            Assert.NotNull(XDVDFSDiscImage.Create(new MemoryStream(rawSectors)));
+
+            var actual = WrapperFactory.CreateWrapper(WrapperType.CDROM, new MemoryStream(rawSectors));
+            Assert.IsType<PCEngineCDROM>(actual);
+        }
+
         #region Helpers
 
         /// <summary>
@@ -105,6 +156,18 @@ namespace SabreTools.Wrappers.Test
 
             image.AsSpan((int)RootDirectory * Constants.SectorSize, Constants.SectorSize).Fill(0xFF);
             return image;
+        }
+
+        /// <summary>
+        /// Write a primary volume descriptor with a logical block size of 2048 but without a root directory,
+        /// followed by the set terminator, as extract-xiso writes them
+        /// </summary>
+        private static void WriteISO9660DescriptorsWithoutRoot(byte[] image)
+        {
+            WriteISO9660Descriptor(image, 16, 0x01);
+            image[(16 * Constants.SectorSize) + 129] = 0x08;
+            image[(16 * Constants.SectorSize) + 130] = 0x08;
+            WriteISO9660Descriptor(image, 17, 0xFF);
         }
 
         /// <summary>
