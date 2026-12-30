@@ -60,7 +60,8 @@ namespace SabreTools.Data.Models.Metadata
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("itemtype", DefaultValueHandling = DefaultValueHandling.Ignore)]
 #else
-        [JsonPropertyName("itemtype"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("itemtype")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
 #endif
         [XmlElement("itemtype")]
         public ItemType ItemType { get; protected set; }

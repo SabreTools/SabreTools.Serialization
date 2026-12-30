@@ -55,7 +55,7 @@ namespace SabreTools.Wrappers
         public Dictionary<long, long>? Manifests => Sku?.Manifests;
 
         /// <inheritdoc cref="Models.VDF.Sku.Chunkstores"/>
-        public Dictionary<long, Dictionary<long, long>?>? Chunkstores => Sku?.Chunkstores;
+        public Dictionary<long, Chunkstore?>? Chunkstores => Sku?.Chunkstores;
 
         /// <inheritdoc cref="Models.VDF.Sku.EverythingElse"/>
 #if NET20 || NET35 || NET40 || NET452

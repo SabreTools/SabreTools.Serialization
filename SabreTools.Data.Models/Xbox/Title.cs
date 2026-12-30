@@ -20,7 +20,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("locale", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("locale"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("locale")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? Locale { get; set; }
 
@@ -31,7 +32,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("title", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("title"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("title")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? Name { get; set; }
     }

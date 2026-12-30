@@ -31,7 +31,8 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("name", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("name"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("name")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? Name { get; set; }
 
@@ -44,7 +45,8 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("productname", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("productname"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("productname")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? ProductName { get; set; }
 
@@ -57,7 +59,9 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("subscriptionID", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("subscriptionID"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("subscriptionID")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
 #endif
         public long? SubscriptionId { get; set; }
 
@@ -70,7 +74,9 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("appID", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("appID"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("appID")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
 #endif
         public long? AppId { get; set; }
 
@@ -82,7 +88,9 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("disks", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("disks"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("disks")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
 #endif
         public uint? Disks { get; set; }
 
@@ -95,7 +103,8 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("language", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("language"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("language")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? Language { get; set; }
 
@@ -108,7 +117,9 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("disk", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("disk"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("disk")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
 #endif
         public uint? Disk { get; set; }
 
@@ -120,7 +131,9 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("backup", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("backup"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("backup")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
 #endif
         public uint? Backup { get; set; }
 
@@ -132,7 +145,9 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("contenttype", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("nacontenttypeme"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("nacontenttypeme")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
 #endif
         public uint? ContentType { get; set; }
 
@@ -161,7 +176,9 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("apps", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("apps"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("apps")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
 #endif
         public Dictionary<long, long>? Apps { get; set; }
 
@@ -173,7 +190,9 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("depots", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("depots"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("depots")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
 #endif
         public Dictionary<long, long>? Depots { get; set; }
 
@@ -188,7 +207,9 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("manifests", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("manifests"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("manifests")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
 #endif
         public Dictionary<long, long>? Manifests { get; set; }
 
@@ -202,9 +223,10 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("chunkstores", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("chunkstores"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("chunkstores")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
-        public Dictionary<long, Dictionary<long, long>?>? Chunkstores { get; set; }
+        public Dictionary<long, Chunkstore?>? Chunkstores { get; set; }
 
         /// <summary>
         /// All remaining data not matched above.

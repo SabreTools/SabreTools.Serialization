@@ -45,7 +45,8 @@ namespace SabreTools.Metadata.DatItems.Formats
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("id", DefaultValueHandling = DefaultValueHandling.Ignore)]
 #else
-        [JsonPropertyName("id"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("id")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
 #endif
         [XmlElement("id")]
         public string? Id { get; set; }
@@ -56,7 +57,8 @@ namespace SabreTools.Metadata.DatItems.Formats
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("extension", DefaultValueHandling = DefaultValueHandling.Ignore)]
 #else
-        [JsonPropertyName("extension"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("extension")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
 #endif
         [XmlElement("extension")]
         public string? Extension { get; set; }
@@ -67,7 +69,9 @@ namespace SabreTools.Metadata.DatItems.Formats
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("size", DefaultValueHandling = DefaultValueHandling.Ignore)]
 #else
-        [JsonPropertyName("size"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("size")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
 #endif
         [XmlElement("size")]
         public long? Size { get; set; } = null;
@@ -78,7 +82,8 @@ namespace SabreTools.Metadata.DatItems.Formats
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("crc", DefaultValueHandling = DefaultValueHandling.Ignore)]
 #else
-        [JsonPropertyName("crc"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("crc")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
 #endif
         [XmlElement("crc")]
         public string? CRC
@@ -93,7 +98,8 @@ namespace SabreTools.Metadata.DatItems.Formats
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("md5", DefaultValueHandling = DefaultValueHandling.Ignore)]
 #else
-        [JsonPropertyName("md5"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("md5")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
 #endif
         [XmlElement("md5")]
         public string? MD5
@@ -108,7 +114,8 @@ namespace SabreTools.Metadata.DatItems.Formats
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("sha1", DefaultValueHandling = DefaultValueHandling.Ignore)]
 #else
-        [JsonPropertyName("sha1"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("sha1")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
 #endif
         [XmlElement("sha1")]
         public string? SHA1
@@ -123,7 +130,8 @@ namespace SabreTools.Metadata.DatItems.Formats
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("sha256", DefaultValueHandling = DefaultValueHandling.Ignore)]
 #else
-        [JsonPropertyName("sha256"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("sha256")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
 #endif
         [XmlElement("sha256")]
         public string? SHA256
@@ -138,7 +146,8 @@ namespace SabreTools.Metadata.DatItems.Formats
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("format", DefaultValueHandling = DefaultValueHandling.Ignore)]
 #else
-        [JsonPropertyName("format"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+        [JsonPropertyName("format")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
 #endif
         [XmlElement("format")]
         public string? Format { get; set; }

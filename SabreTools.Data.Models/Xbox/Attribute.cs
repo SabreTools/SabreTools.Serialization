@@ -18,7 +18,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("supports4k", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("supports4k"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("supports4k")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public bool? Supports4K { get; set; }
 
@@ -29,7 +30,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("supportsHdr", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("supportsHdr"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("supportsHdr")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public bool? SupportsHDR { get; set; }
 
@@ -40,7 +42,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("isXboxOneXEnhanced", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("isXboxOneXEnhanced"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("isXboxOneXEnhanced")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public bool? IsXboxOneXEnhanced { get; set; }
     }

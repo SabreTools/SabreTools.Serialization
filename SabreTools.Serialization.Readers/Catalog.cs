@@ -9,7 +9,7 @@ namespace SabreTools.Serialization.Readers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonSerializable(typeof(Data.Models.Xbox.Catalog))]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(AllowTrailingCommas = true, WriteIndented = true)]
     internal partial class XboxCatalogReaderContext : JsonSerializerContext { }
 #endif
 

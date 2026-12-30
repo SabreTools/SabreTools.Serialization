@@ -14,7 +14,7 @@ namespace SabreTools.Serialization.Readers
 {
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonSerializable(typeof(Data.Models.VDF.SkuSis))]
-    [JsonSourceGenerationOptions(WriteIndented = true)]
+    [JsonSourceGenerationOptions(AllowTrailingCommas = true, WriteIndented = true)]
     internal partial class VDFSkuSisReaderContext : JsonSerializerContext { }
 #endif
 

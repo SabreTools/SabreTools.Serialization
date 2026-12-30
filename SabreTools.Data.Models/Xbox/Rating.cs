@@ -20,7 +20,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("system", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("system"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("system")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? System { get; set; }
 
@@ -31,7 +32,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("value", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("value"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("value")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? Value { get; set; }
     }

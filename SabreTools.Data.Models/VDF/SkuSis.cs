@@ -29,7 +29,8 @@ namespace SabreTools.Data.Models.VDF
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("sku", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("sku"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("sku")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public Sku? Sku { get; set; }
 

@@ -19,7 +19,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("size", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("size"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("size")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? Size { get; set; }
 
@@ -30,7 +31,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("image", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("image"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("image")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? Name { get; set; }
     }

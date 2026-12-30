@@ -21,7 +21,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("packageName", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("packageName"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("packageName")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? PackageName { get; set; }
 
@@ -33,7 +34,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("productId", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("productId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("productId")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? ProductID { get; set; }
 
@@ -45,7 +47,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("contentId", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("contentId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("contentId")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? ContentID { get; set; }
 
@@ -57,7 +60,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("xboxProductId", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("xboxProductId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("xboxProductId")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? XboxProductID { get; set; }
 
@@ -70,7 +74,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("oneStoreProductId", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("oneStoreProductId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("oneStoreProductId")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? OneStoreProductID { get; set; }
 
@@ -83,7 +88,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("allowedOneStoreProductIds", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("allowedOneStoreProductIds"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("allowedOneStoreProductIds")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string[]? AllowedOneStoreProductIDs { get; set; }
 
@@ -96,7 +102,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("franchiseGameHubId", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("franchiseGameHubId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("franchiseGameHubId")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? FranchiseGameHubID { get; set; }
 
@@ -109,7 +116,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("associatedFranchiseGameHubId", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("associatedFranchiseGameHubId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("associatedFranchiseGameHubId")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? AssociatedFranchiseGameHubID { get; set; }
 
@@ -121,7 +129,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("titleId", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("titleId"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("titleId")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? TitleID { get; set; }
 
@@ -133,7 +142,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("titles", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("titles"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("titles")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public Title[]? Titles { get; set; }
 
@@ -145,7 +155,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("vui", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("vui"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("vui")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public Title[]? VUI { get; set; }
 
@@ -157,7 +168,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("images", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("images"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("images")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public Image[]? Images { get; set; }
 
@@ -169,7 +181,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("ratings", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("ratings"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("ratings")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public Rating[]? Ratings { get; set; }
 
@@ -181,7 +194,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("attributes", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("attributes"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("attributes")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public Attribute[]? Attributes { get; set; }
 
@@ -193,7 +207,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("variants", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("variants"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("variants")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public Package[]? Variants { get; set; }
 
@@ -206,7 +221,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("generation", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("generation"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("generation")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? Generation { get; set; }
 
@@ -218,7 +234,9 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("size", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("size"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("size")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonNumberHandling(JsonNumberHandling.AllowReadingFromString)]
 #endif
         public long? Size { get; set; }
 
@@ -231,7 +249,8 @@ namespace SabreTools.Data.Models.Xbox
 #if NET20 || NET35 || NET40 || NET452
         [JsonProperty("type", NullValueHandling = NullValueHandling.Ignore)]
 #else
-        [JsonPropertyName("type"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        [JsonPropertyName("type")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 #endif
         public string? Type { get; set; }
     }
