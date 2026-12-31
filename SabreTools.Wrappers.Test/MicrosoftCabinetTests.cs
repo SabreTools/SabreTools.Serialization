@@ -303,6 +303,38 @@ namespace SabreTools.Wrappers.Test
             Directory.Delete(outputDirectory, recursive: true);
         }
 
+        [Fact]
+        public void Extract_FileCannotBeWritten_OtherFolders()
+        {
+            // Writing to "/dev/full" always fails
+            if (!OperatingSystem.IsLinux())
+                return;
+
+            // "single.cab" with a second folder that has the file "b.txt"
+            byte[] data = File.ReadAllBytes(Path.Combine(Environment.CurrentDirectory, "TestData", "MicrosoftCabinet", "single.cab"));
+            data[0x10] = 0x34;
+            data[0x1A] = 0x02;
+            data[0x1C] = 0x02;
+            data[0x24] = 0x60;
+            byte[] folder = [0x6D, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00];
+            byte[] file = [.. data.Skip(0x2C).Take(0x16)];
+            byte[] block = [.. data.Skip(0x42)];
+            byte[] secondFile = [.. file];
+            secondFile[0x08] = 0x01;
+            secondFile[0x10] = (byte)'b';
+            var cabinet = MicrosoftCabinet.Create([.. data.Take(0x2C), .. folder, .. file, .. secondFile, .. block, .. block], 0);
+            Assert.NotNull(cabinet);
+
+            string outputDirectory = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+            Directory.CreateDirectory(outputDirectory);
+            File.CreateSymbolicLink(Path.Combine(outputDirectory, "a.txt"), "/dev/full");
+            bool actual = cabinet.Extract(outputDirectory, includeDebug: false);
+
+            Assert.False(actual);
+            Assert.Equal("alpha", File.ReadAllText(Path.Combine(outputDirectory, "b.txt")));
+            Directory.Delete(outputDirectory, recursive: true);
+        }
+
         [Theory]
         [InlineData(0x2A, 0x02, 0x71)] // Quantum compression
         [InlineData(0x2A, 0x03, 0x71)] // LZX compression
@@ -310,6 +342,8 @@ namespace SabreTools.Wrappers.Test
         [InlineData(0x4A, 0x05, 0x71)] // Folder of the second file does not exist
         [InlineData(0x58, 0x01, 0x71)] // Wrong checksum
         [InlineData(0x62, 0xFF, 0x71)] // Block cannot be decompressed
+        [InlineData(0x5C, 0x00, 0x71)] // Block has no compressed data
+        [InlineData(0x5F, 0x81, 0x71)] // Block is shorter than its size
         [InlineData(0x00, 0x4D, 0x68)] // Block ends past the end of the cabinet
         [InlineData(0x00, 0x4D, 0x5A)] // Block header ends past the end of the cabinet
         public void Extract_InvalidFolder_False(int offset, byte value, int length)
