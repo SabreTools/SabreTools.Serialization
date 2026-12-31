@@ -113,6 +113,14 @@ namespace SabreTools.Wrappers
             // Reset position in stream
             stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
 
+            // Try to get a UDF disc image wrapper (discs without an ISO9660 file system)
+            var udfDiscImageWrapper = UDFDiscImage.Create(stream);
+            if (udfDiscImageWrapper is not null)
+                return udfDiscImageWrapper;
+
+            // Reset position in stream
+            stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
+
             // Try to get a 3DO / M2 disc image wrapper
             var operaDiscImageWrapper = OperaDiscImage.Create(stream);
             if (operaDiscImageWrapper is not null)
@@ -121,7 +129,7 @@ namespace SabreTools.Wrappers
             // Reset position in stream
             stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
 
-            // Try to get an Apple Partition Map disc image wrapper (discs without an ISO9660 file system)
+            // Try to get an Apple Partition Map disc image wrapper (discs without an ISO9660 or UDF file system)
             var applePartitionMapDiscImageWrapper = ApplePartitionMapDiscImage.Create(stream);
             if (applePartitionMapDiscImageWrapper is not null)
                 return applePartitionMapDiscImageWrapper;
@@ -133,6 +141,14 @@ namespace SabreTools.Wrappers
             var hfsDiscImageWrapper = HFSDiscImage.Create(stream);
             if (hfsDiscImageWrapper is not null)
                 return hfsDiscImageWrapper;
+
+            // Reset position in stream
+            stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
+
+            // Try to get an HFS Plus disc image wrapper (HFS Plus volumes without an ISO9660 file system or an Apple Partition Map)
+            var hfsPlusDiscImageWrapper = HFSPlusDiscImage.Create(stream);
+            if (hfsPlusDiscImageWrapper is not null)
+                return hfsPlusDiscImageWrapper;
 
             // Reset position in stream
             stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);

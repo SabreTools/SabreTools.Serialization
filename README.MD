@@ -73,6 +73,7 @@ Options:
 | RAR archive (RAR) | .NET Framework 4.6.2 and greater |
 | SGA game archive | |
 | Tape archive (TAR) | |
+| Universal Disk Format (UDF) | ISO and BIN files |
 | Valve Package File (VPK) | |
 | XBox Package File (XZP) | |
 | Xbox DVD Filesystem (XISO) | |
