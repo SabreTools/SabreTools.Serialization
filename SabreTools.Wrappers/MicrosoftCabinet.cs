@@ -185,14 +185,24 @@ namespace SabreTools.Wrappers
         /// <param name="block">Block data to be used for decompression</param>
         /// <param name="blockData">Block data to be used for decompression</param>
         /// <param name="includeDebug">True to include debug data, false otherwise</param>
-        /// <returns>Byte array representing the decompressed data, empty on error</returns>
-        private static byte[] DecompressMSZIPBlock(int folderIndex, Decompressor mszip, int blockIndex, CFDATA block, byte[] blockData, bool includeDebug)
+        /// <param name="valid">True if the block was decompressed without an error, false otherwise</param>
+        /// <returns>Byte array representing the decompressed data, empty if nothing could be decompressed</returns>
+        private static byte[] DecompressMSZIPBlock(int folderIndex,
+            Decompressor mszip,
+            int blockIndex,
+            CFDATA block,
+            byte[] blockData,
+            bool includeDebug,
+            out bool valid)
         {
+            valid = false;
             try
             {
                 // Decompress to a temporary stream
                 using var stream = new MemoryStream();
-                mszip.CopyTo(blockData, stream);
+                valid = mszip.CopyTo(blockData, stream);
+                if (!valid && includeDebug)
+                    Console.Error.WriteLine($"Data block {blockIndex} in folder {folderIndex} could not be fully decompressed");
 
                 // Pad to the correct size but throw a warning about this
                 if (stream.Length < block.UncompressedSize)
@@ -202,6 +212,7 @@ namespace SabreTools.Wrappers
 
                     byte[] padding = new byte[block.UncompressedSize - stream.Length];
                     stream.Write(padding);
+                    valid = false;
                 }
 
                 // Return the byte array data

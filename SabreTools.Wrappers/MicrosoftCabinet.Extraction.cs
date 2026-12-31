@@ -430,7 +430,7 @@ namespace SabreTools.Wrappers
             private int _extractedCount;
 
             /// <summary>
-            /// Indicates if a datablock did not match its checksum or was too short
+            /// Indicates if a datablock did not match its checksum, was too short or could not be decompressed
             /// </summary>
             private bool _invalidBlock;
 
@@ -586,10 +586,11 @@ namespace SabreTools.Wrappers
                         }
 
                         // Get the uncompressed data block
+                        bool valid = true;
                         byte[] data = compressionType switch
                         {
                             CompressionType.TYPE_NONE => blockData,
-                            CompressionType.TYPE_MSZIP => DecompressMSZIPBlock(folderIndex, mszip, j, dataBlock, blockData, includeDebug),
+                            CompressionType.TYPE_MSZIP => DecompressMSZIPBlock(folderIndex, mszip, j, dataBlock, blockData, includeDebug, out valid),
 
                             // TODO: Unsupported
                             CompressionType.TYPE_QUANTUM => [], //uint quantumWindowBits = (uint)(((ushort)folder.CompressionType >> 8) & 0x1f);
@@ -600,8 +601,9 @@ namespace SabreTools.Wrappers
                             _ => [],
                         };
 
+                        // Damaged blocks can have wrong data
                         // Files after a block that is too short do not start at their offset
-                        if (data.Length < dataBlock.UncompressedSize)
+                        if (!valid || data.Length < dataBlock.UncompressedSize)
                             _invalidBlock = true;
 
                         WriteData(data, outputDirectory);
@@ -616,10 +618,27 @@ namespace SabreTools.Wrappers
                 }
                 finally
                 {
-                    _fileStream?.Dispose();
+                    CloseFileStream(includeDebug);
                 }
 
                 return _extractedCount;
+            }
+
+            /// <summary>
+            /// Close the current output file, even if it could not be written
+            /// </summary>
+            /// <param name="includeDebug">True to include debug data, false otherwise</param>
+            private void CloseFileStream(bool includeDebug)
+            {
+                try
+                {
+                    _fileStream?.Dispose();
+                }
+                catch (Exception ex)
+                {
+                    // Disposing tries to write the remaining data again
+                    if (includeDebug) Console.Error.WriteLine(ex);
+                }
             }
 
             /// <summary>
