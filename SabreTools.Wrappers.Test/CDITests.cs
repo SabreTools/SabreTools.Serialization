@@ -161,6 +161,33 @@ namespace SabreTools.Wrappers.Test
             Assert.Equal([.. Sectors(raw, 22, 1), .. Sectors(raw, 24, 1)], Extract(CDIDiscImage.Create(new MemoryStream(raw)), expected: true)["VIDEO.RTF"][44..]);
         }
 
+        [Theory]
+        [InlineData(0)]
+        [InlineData(2)]
+        public void WrapperFactory_ScrambledSectors_ExtractsSameFiles(int sectorsBeforeVolume)
+        {
+            byte[] image = new CDIImageBuilder(30)
+                .PathTableEntry("\0", RootBlock)
+                .Directory(RootBlock, [Record("DATA.BIN", 21, BlockSize + 100), Record("SONG.CDA", 26, BlockSize, FileAttributeFlags.CDDA), Record("VIDEO.RTF", 23, 2 * BlockSize)])
+                .Build();
+            byte[] raw = ToRawSectors([.. new byte[sectorsBeforeVolume * BlockSize], .. image], sectorsBeforeVolume + 24);
+            byte[] scrambled = ToScrambledSectors(raw, 150 - sectorsBeforeVolume);
+
+            // Audio samples are not scrambled
+            byte[] audio = [.. Enumerable.Repeat<byte>(0xA5, SectorSize)];
+            audio.CopyTo(scrambled, (sectorsBeforeVolume + 26) * SectorSize);
+
+            var files = Extract(Assert.IsType<CDIDiscImage>(WrapperFactory.CreateCDROMImageWrapper(new MemoryStream(scrambled))), expected: true);
+
+            Assert.Equal(Blocks(image, 21, 2)[..(BlockSize + 100)], files["DATA.BIN"]);
+            Assert.Equal(audio, files["SONG.CDA"][44..]);
+
+            // The sectors of a file are written descrambled
+            byte[] video = files["VIDEO.RTF"][44..];
+            Assert.Equal(Sectors(raw, sectorsBeforeVolume + 23, 1)[15..], video[15..SectorSize]);
+            Assert.Equal(Sectors(raw, sectorsBeforeVolume + 24, 1)[15..], video[(SectorSize + 15)..]);
+        }
+
         [Fact]
         public void Extract_FileBeforeForm2Sector_WritesUserData()
         {

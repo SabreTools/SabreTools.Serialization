@@ -12,6 +12,15 @@ namespace SabreTools.Data.Models.CDROM
         public const long CDROMSectorSize = 2352;
 
         /// <summary>
+        /// Sync pattern at the start of a CDROM data sector
+        /// </summary>
+        public static readonly byte[] SyncPattern =
+        [
+            0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+            0xFF, 0xFF, 0xFF, 0x00,
+        ];
+
+        /// <summary>
         /// Size of user data length for Mode0 / Mode2 Formless
         /// </summary>
         public const long Mode0DataSize = 2336;

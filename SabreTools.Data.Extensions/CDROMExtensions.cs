@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using SabreTools.Data.Models.CDROM;
 using SabreTools.IO.Extensions;
+using SabreTools.Matching;
 using SabreTools.Numerics.Extensions;
 
 namespace SabreTools.Data.Extensions
@@ -103,6 +104,41 @@ namespace SabreTools.Data.Extensions
                 _ => Constants.Mode0UserDataStart,
             };
         }
+
+        /// <summary>
+        /// Check if a CD-ROM stream starts with a scrambled sector
+        /// </summary>
+        /// <param name="stream">Stream to check, the position does not change</param>
+        /// <returns>True if the first sector is scrambled, false otherwise</returns>
+        public static bool HasScrambledSector(this Stream stream)
+        {
+            if (!stream.CanRead || !stream.CanSeek)
+                return false;
+
+            long position = stream.Position;
+            try
+            {
+                return stream.PeekBytes(16).IsScrambledSector();
+            }
+            catch
+            {
+                // Ignore the actual error
+                stream.SeekIfPossible(position, SeekOrigin.Begin);
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// Check if a CD-ROM sector is scrambled
+        /// </summary>
+        /// <param name="sector">First bytes of the sector, or the complete sector</param>
+        /// <returns>True if the sector is scrambled, false otherwise</returns>
+        /// <remarks>
+        /// The sync pattern is never scrambled. Scrambling inverts the highest bit of the seconds in the sector
+        /// address, which is not set in a valid address (00 to 59, binary-coded decimal).
+        /// </remarks>
+        internal static bool IsScrambledSector(this byte[] sector)
+            => sector.Length >= 16 && sector.StartsWith(Constants.SyncPattern) && (sector[13] & 0x80) != 0;
 
         /// <summary>
         /// Creates a stream that provides only the user data of a CDROM stream

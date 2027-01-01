@@ -102,6 +102,10 @@ namespace SabreTools.Wrappers
             if (stream is null)
                 return null;
 
+            // Descramble the sectors of a data area that was dumped as an audio track (CD-i Ready discs)
+            if (stream.HasScrambledSector())
+                stream = new DescrambledStream(stream);
+
             // Cache the current offset
             long initialOffset = stream.Position;
 
@@ -443,7 +447,7 @@ namespace SabreTools.Wrappers
 
             // Must come before skeleton extension check for ISO9660
             // CDROM skeletons have same extension as ISO9660 skeletons
-            if (magic.StartsWith([0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00])
+            if (magic.StartsWith(Data.Models.CDROM.Constants.SyncPattern)
                 && (extension.Equals("bin", StringComparison.OrdinalIgnoreCase)
                     || extension.Equals("skeleton", StringComparison.OrdinalIgnoreCase)))
             {

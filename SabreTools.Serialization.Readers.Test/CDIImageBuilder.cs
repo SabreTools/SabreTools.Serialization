@@ -175,6 +175,39 @@ namespace SabreTools.Serialization.Readers.Test
             return raw;
         }
 
+        /// <summary>
+        /// Write the addresses of raw sectors and scramble them, as they are recorded on the disc
+        /// </summary>
+        /// <param name="raw">Raw sectors with a sync pattern</param>
+        /// <param name="firstAddress">Address of the first sector, the first block of a volume has the address 150</param>
+        public static byte[] ToScrambledSectors(byte[] raw, int firstAddress)
+        {
+            // Every bit is the exclusive or of the bits 15 and 14 places before it, starting with a one and 14 zeroes
+            byte[] bits = new byte[(SectorSize - 12) * 8];
+            bits[0] = 1;
+            for (int i = 15; i < bits.Length; i++)
+            {
+                bits[i] = (byte)(bits[i - 15] ^ bits[i - 14]);
+            }
+
+            byte[] scrambled = [.. raw];
+            for (int i = 0; i < raw.Length / SectorSize; i++)
+            {
+                int address = firstAddress + i;
+                scrambled[(i * SectorSize) + 12] = ToBCD(address / 4500);
+                scrambled[(i * SectorSize) + 13] = ToBCD(address / 75 % 60);
+                scrambled[(i * SectorSize) + 14] = ToBCD(address % 75);
+                for (int j = 0; j < bits.Length; j++)
+                {
+                    scrambled[(i * SectorSize) + 12 + (j / 8)] ^= (byte)(bits[j] << (j % 8));
+                }
+            }
+
+            return scrambled;
+        }
+
+        private static byte ToBCD(int value) => (byte)((value / 10 * 16) + (value % 10));
+
         private void Write(ref int offset, DirectoryRecord record)
         {
             int start = offset;
