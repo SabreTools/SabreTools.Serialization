@@ -21,6 +21,7 @@ Below is a list of all existing namespaces with the `SabreTools.Data.Models` pre
 | `Bitmap` | Bitmap graphics |
 | `BSP` | Valve BSP and VBSP level file formats |
 | `BZip2` | BZip2 archive |
+| `CDI` | CD-i file system |
 | `CDROM` | ISO 10149 / ECMA-130 CD-ROM images |
 | `CFB` | Microsoft Compound File Binary (CFB) file format |
 | `Charts` | Rhythm game song and career formats |
@@ -110,6 +111,7 @@ Not all of this information was able to be gathered directly from the files in q
 | [Atari 7800 Development Wiki](https://7800.8bitdev.org/index.php/Main_Page) | Atari7800Cart |
 | [BYTE*](https://web.archive.org/web/20240703222951/https://bytepointer.com/index.htm) | NewExecutable |
 | [cabextract/libmspack](https://www.cabextract.org.uk/) | LZ |
+| [CD-i Full Functional Specification](http://www.icdia.co.uk/docs/funcspec.html) | CDI |
 | [cxbx](https://www.caustik.com/cxbx/) | XboxExecutable |
 | [Cxbx-Reloaded](https://github.com/Cxbx-Reloaded/Cxbx-Reloaded/) | XboxExecutable |
 | [Dat-o-Matic Upload XSD](https://datomatic.no-intro.org/stuff/example_upload_custom.xsd) | NoIntroDatabase |
