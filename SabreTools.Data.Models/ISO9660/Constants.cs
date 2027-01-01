@@ -42,6 +42,11 @@ namespace SabreTools.Data.Models.ISO9660
         /// </summary>
         public static readonly byte[] StandardIdentifierCDI = [0x43, 0x44, 0x2D, 0x49, 0x20];
 
+        /// <summary>
+        /// Identifier present on a CD-i prototype disc from 1988, "CD_I "
+        /// </summary>
+        public static readonly byte[] PrototypeIdentifierCDI = [0x43, 0x44, 0x5F, 0x49, 0x20];
+
         #endregion
 
         #region High Sierra Constants

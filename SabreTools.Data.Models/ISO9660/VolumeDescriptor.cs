@@ -12,6 +12,7 @@ namespace SabreTools.Data.Models.ISO9660
     /// <see href="https://ecma-international.org/wp-content/uploads/ECMA-119_5th_edition_december_2024.pdf"/>
 #if NET462_OR_GREATER || NETCOREAPP || NETSTANDARD2_0_OR_GREATER
     [JsonDerivedType(typeof(BootRecordVolumeDescriptor))]
+    [JsonDerivedType(typeof(CDI.FileStructureVolumeDescriptor))]
     [JsonDerivedType(typeof(GenericVolumeDescriptor))]
     [JsonDerivedType(typeof(HighSierraGenericVolumeDescriptor))]
     [JsonDerivedType(typeof(HighSierraPrimaryVolumeDescriptor))]
@@ -32,6 +33,7 @@ namespace SabreTools.Data.Models.ISO9660
         /// 5-byte magic
         /// Set to Constants.StandardIdentifier ("CD001")
         /// On non-ISO9660 CD-i discs, set to Constants.StandardIdentifierCDI ("CD-I ")
+        /// On a CD-i prototype disc from 1988, set to Constants.PrototypeIdentifierCDI ("CD_I ")
         /// </summary>
         public byte[] Identifier { get; set; } = new byte[5];
 

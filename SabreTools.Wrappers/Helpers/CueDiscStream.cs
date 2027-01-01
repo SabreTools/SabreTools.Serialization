@@ -36,11 +36,6 @@ namespace SabreTools.Wrappers
         private const int BlockSize = 2048;
 
         /// <summary>
-        /// Sync pattern at the start of a raw data sector
-        /// </summary>
-        private static readonly byte[] Sync = [0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00];
-
-        /// <summary>
         /// Part of a track file that maps onto consecutive sector addresses
         /// </summary>
         private sealed class Extent
@@ -404,9 +399,9 @@ namespace SabreTools.Wrappers
         /// </summary>
         private bool HasSync()
         {
-            for (int i = 0; i < Sync.Length; i++)
+            for (int i = 0; i < Data.Models.CDROM.Constants.SyncPattern.Length; i++)
             {
-                if (_raw[i] != Sync[i])
+                if (_raw[i] != Data.Models.CDROM.Constants.SyncPattern[i])
                     return false;
             }
 

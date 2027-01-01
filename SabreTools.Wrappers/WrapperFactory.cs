@@ -102,6 +102,10 @@ namespace SabreTools.Wrappers
             if (stream is null)
                 return null;
 
+            // Descramble the sectors of a data area that was dumped as an audio track (CD-i Ready discs)
+            if (stream.HasScrambledSector())
+                stream = new DescrambledStream(stream);
+
             // Cache the current offset
             long initialOffset = stream.Position;
 
@@ -125,6 +129,14 @@ namespace SabreTools.Wrappers
             var applePartitionMapDiscImageWrapper = ApplePartitionMapDiscImage.Create(stream);
             if (applePartitionMapDiscImageWrapper is not null)
                 return applePartitionMapDiscImageWrapper;
+
+            // Reset position in stream
+            stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
+
+            // Try to get a CD-i disc image wrapper (discs without an ISO9660 file system)
+            var cdiDiscImageWrapper = CDIDiscImage.Create(stream);
+            if (cdiDiscImageWrapper is not null)
+                return cdiDiscImageWrapper;
 
             // Reset position in stream
             stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
@@ -197,6 +209,14 @@ namespace SabreTools.Wrappers
             var applePartitionMapWrapper = ApplePartitionMap.Create(stream);
             if (applePartitionMapWrapper is not null)
                 return applePartitionMapWrapper;
+
+            // Reset position in stream
+            stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
+
+            // Try to get a CD-i wrapper (discs without an ISO9660 file system)
+            var cdiWrapper = CDI.Create(stream);
+            if (cdiWrapper is not null)
+                return cdiWrapper;
 
             // Reset position in stream
             stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
@@ -427,7 +447,7 @@ namespace SabreTools.Wrappers
 
             // Must come before skeleton extension check for ISO9660
             // CDROM skeletons have same extension as ISO9660 skeletons
-            if (magic.StartsWith([0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00])
+            if (magic.StartsWith(Data.Models.CDROM.Constants.SyncPattern)
                 && (extension.Equals("bin", StringComparison.OrdinalIgnoreCase)
                     || extension.Equals("skeleton", StringComparison.OrdinalIgnoreCase)))
             {

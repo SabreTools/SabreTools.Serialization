@@ -225,20 +225,7 @@ namespace SabreTools.Wrappers
 
             using var fs = File.Open(filepath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite);
 
-            // TODO: Add a model for the RIFF/WAVE header
-            fs.WriteLittleEndian(0x46464952u); // "RIFF"
-            fs.WriteLittleEndian(dataSize + 36); // Size of the file - 8
-            fs.WriteLittleEndian(0x45564157u); // "WAVE"
-            fs.WriteLittleEndian(0x20746D66u); // "fmt "
-            fs.WriteLittleEndian(16u); // Size of the format chunk
-            fs.WriteLittleEndian((ushort)1); // PCM
-            fs.WriteLittleEndian((ushort)2); // Channels
-            fs.WriteLittleEndian(44100u); // Samples per second
-            fs.WriteLittleEndian((uint)(Data.Models.CDROM.Constants.CDROMSectorSize * 75)); // Bytes per second
-            fs.WriteLittleEndian((ushort)4); // Block align
-            fs.WriteLittleEndian((ushort)16); // Bits per sample
-            fs.WriteLittleEndian(0x61746164u); // "data"
-            fs.WriteLittleEndian(dataSize); // Size of the file - 44
+            WriteWaveHeader(fs, dataSize);
 
             rawSectorSource.SeekIfPossible(firstSector * Data.Models.CDROM.Constants.CDROMSectorSize, SeekOrigin.Begin);
             for (long written = 0; written < sectorsToWrite; written += sectorsPerChunk)
@@ -259,6 +246,29 @@ namespace SabreTools.Wrappers
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Write the 44-byte RIFF/WAVE header of a CD-DA file
+        /// </summary>
+        /// <param name="fs">Stream to write to</param>
+        /// <param name="dataSize">Number of bytes in the raw sectors that follow the header</param>
+        internal static void WriteWaveHeader(Stream fs, uint dataSize)
+        {
+            // TODO: Add a model for the RIFF/WAVE header
+            fs.WriteLittleEndian(0x46464952u); // "RIFF"
+            fs.WriteLittleEndian(dataSize + 36); // Size of the file - 8
+            fs.WriteLittleEndian(0x45564157u); // "WAVE"
+            fs.WriteLittleEndian(0x20746D66u); // "fmt "
+            fs.WriteLittleEndian(16u); // Size of the format chunk
+            fs.WriteLittleEndian((ushort)1); // PCM
+            fs.WriteLittleEndian((ushort)2); // Channels
+            fs.WriteLittleEndian(44100u); // Samples per second
+            fs.WriteLittleEndian((uint)(Data.Models.CDROM.Constants.CDROMSectorSize * 75)); // Bytes per second
+            fs.WriteLittleEndian((ushort)4); // Block align
+            fs.WriteLittleEndian((ushort)16); // Bits per sample
+            fs.WriteLittleEndian(0x61746164u); // "data"
+            fs.WriteLittleEndian(dataSize); // Size of the file - 44
         }
 
         /// <summary>

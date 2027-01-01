@@ -40,7 +40,7 @@ namespace SabreTools.Wrappers
         /// A name that is not valid UTF-8 is decoded as ISO 8859-1 instead of replacing its invalid bytes with U+FFFD,
         /// so names in a single-byte code page keep every byte and stay distinct
         /// </remarks>
-        protected static readonly Encoding UTF8OrLatin1 = new UTF8OrLatin1Encoding();
+        protected internal static readonly Encoding UTF8OrLatin1 = new UTF8OrLatin1Encoding();
 
         #endregion
 
