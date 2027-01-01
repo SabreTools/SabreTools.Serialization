@@ -129,6 +129,14 @@ namespace SabreTools.Wrappers
             // Reset position in stream
             stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
 
+            // Try to get a CD-i disc image wrapper (discs without an ISO9660 file system)
+            var cdiDiscImageWrapper = CDIDiscImage.Create(stream);
+            if (cdiDiscImageWrapper is not null)
+                return cdiDiscImageWrapper;
+
+            // Reset position in stream
+            stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
+
             // Try to get an HFS disc image wrapper (HFS volumes without an ISO9660 file system or an Apple Partition Map)
             var hfsDiscImageWrapper = HFSDiscImage.Create(stream);
             if (hfsDiscImageWrapper is not null)
@@ -197,6 +205,14 @@ namespace SabreTools.Wrappers
             var applePartitionMapWrapper = ApplePartitionMap.Create(stream);
             if (applePartitionMapWrapper is not null)
                 return applePartitionMapWrapper;
+
+            // Reset position in stream
+            stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
+
+            // Try to get a CD-i wrapper (discs without an ISO9660 file system)
+            var cdiWrapper = CDI.Create(stream);
+            if (cdiWrapper is not null)
+                return cdiWrapper;
 
             // Reset position in stream
             stream.SeekIfPossible(initialOffset, SeekOrigin.Begin);
