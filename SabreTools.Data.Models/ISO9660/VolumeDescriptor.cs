@@ -33,6 +33,7 @@ namespace SabreTools.Data.Models.ISO9660
         /// 5-byte magic
         /// Set to Constants.StandardIdentifier ("CD001")
         /// On non-ISO9660 CD-i discs, set to Constants.StandardIdentifierCDI ("CD-I ")
+        /// On a CD-i prototype disc from 1988, set to Constants.PrototypeIdentifierCDI ("CD_I ")
         /// </summary>
         public byte[] Identifier { get; set; } = new byte[5];
 

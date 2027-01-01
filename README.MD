@@ -48,6 +48,7 @@ Options:
 | Atari Lynx (LNX) Cart Image | Header and ROM data |
 | BFPK custom archive format | |
 | bzip2 archive | .NET Framework 4.6.2 and greater |
+| CD-i | ISO and BIN files. From BIN files, files with Form 2 sectors as CDXA files of the raw sectors, and CD-DA files as WAVE files |
 | Compound File Binary (CFB) | Only CFB common pieces extractable |
 | fwNES FDS file | Header and disk data |
 | gzip archive | |

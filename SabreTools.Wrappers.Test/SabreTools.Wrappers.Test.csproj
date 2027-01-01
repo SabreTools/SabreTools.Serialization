@@ -33,6 +33,7 @@
     </ItemGroup>
 
     <ItemGroup>
+        <Compile Include="..\SabreTools.Serialization.Readers.Test\CDIImageBuilder.cs" Link="CDIImageBuilder.cs" />
         <Compile Include="..\SabreTools.Serialization.Readers.Test\HFSImageBuilder.cs" Link="HFSImageBuilder.cs" />
         <Compile Include="..\SabreTools.Serialization.Readers.Test\HFSPlusImageBuilder.cs" Link="HFSPlusImageBuilder.cs" />
         <Compile Include="..\SabreTools.Serialization.Readers.Test\OperaFSImageBuilder.cs" Link="OperaFSImageBuilder.cs" />
